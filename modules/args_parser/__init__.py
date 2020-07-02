@@ -2,7 +2,7 @@ import os
 import sys
 import argparse
 
-from ..module import Module
+from module import Module
 
 class ArgsParser(Module):
 
