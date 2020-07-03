@@ -28,31 +28,31 @@ class TemplateFormatter(string.Formatter):
 			return super(TemplateFormatter, self).format_field(value, spec)
 
 class Module:
-	APPNAME = ""
-	AUTHOR = ""
 	modules = {}
 	config = None
 	args = None
+	window = None
+	js_in_queue = []
+	
+	def setAppInfos(name, author, version):
+		Module.APPNAME = name
+		Module.AUTHOR = author
+		Module.VERSION = version
 	
 	def __init__(self):
+		self.id = type(self).__name__
+		self.links = {}
+		self.tf = TemplateFormatter()
+
 		self.http = urllib3.PoolManager(cert_reqs="CERT_REQUIRED",  ca_certs=certifi.where())
 		if Module.config == None:
+			print("Reading %s..." % (self._getConfigPath()+"/prefs.cfg"))
 			Module.config = configparser.ConfigParser()
 			Module.config.read(self._getConfigPath()+"/prefs.cfg")
+			print(Module.config.sections())
 		
 	def infos(self):
 		print("infos")
-
-	def setAppInfos(self, name, author):
-		Module.APPNAME = name
-		Module.AUTHOR = author
-
-	def init(self, id, window):
-		self.id = id
-		self.window = window
-		self.links = {}
-		self.tf = TemplateFormatter()
-		self.log("Init")
 
 ### Config Management
 	def _getConfigPath(self):
@@ -76,8 +76,6 @@ class Module:
 		with open(self._getConfigPath()+"/prefs.cfg", "w") as configfile:
 			Module.config.write(configfile)
 
-
-
 	def setApp(self, app, webview):
 		self.app = app
 		self.webview = webview
@@ -86,7 +84,7 @@ class Module:
 		pass
 
 	def stop(self):
-		pass
+		self.saveConfig()
 
 	def call(self, method, args=""):
 		func = getattr(Module.modules[self.id], "call_"+method, None)
@@ -138,16 +136,25 @@ class Module:
 		if os.path.isfile(css_file):
 			return "modules/%s/main.css" % self.id
 
+	def _onDomReady(self):
+		for js in Module.js_in_queue:
+			print(js)
+			self.eval(js)
+		Module.js_in_queue = []
 
 	def eval(self, js):
+		if not Module.window:
+			Module.js_in_queue.append(js)
+			return
+
 		try:
-			self.window.evaluate_js(js)
-		except Error as e:
+			Module.window.evaluate_js(js)
+		except Exception as e:
 			self.error(e)
 		
 
 	def getE(self, name):
-		e = self.window.get_elements(name)
+		e = Module.window.get_elements(name)
 		if e:
 			return e[0]
 		else:

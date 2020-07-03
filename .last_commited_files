@@ -1,2 +1,5 @@
  M .last_commited_files
-A  modules/updater/__init__.py
+A  VERSION
+M  modules/api/__init__.py
+M  modules/module.py
+M  modules/updater/__init__.py

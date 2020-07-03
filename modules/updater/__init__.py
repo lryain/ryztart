@@ -3,13 +3,18 @@ import sys
 import pkgutil
 import gitlab
 import base64
+import locale
+import datetime
 from pathlib import Path
 
 from module import Module
 
-sys.path.append(os.path.dirname(__file__))
+locale.setlocale(locale.LC_ALL, locale.getdefaultlocale())
 
 class Updater(Module):
+
+	def getUsedZones(self):
+		return {"footer": 1}
 
 	def _updateModule(self, project, name):
 		for item in items:
@@ -42,21 +47,47 @@ class Updater(Module):
 
  
 	def updateModules(self):
+		Module.modules["Updater"] = self
 		gl = gitlab.Gitlab("https://gitlab.com")
 		project = gl.projects.get(19710616)
+		last_local_commit_date = self.getConfig("repository", "last_commit_date")
+		print(last_local_commit_date)
+		last_commit_time = datetime.datetime.fromisoformat(last_local_commit_date)
+		if not last_local_commit_date:
+			commits = project.commits.list(ref="master")[1:]
+		else:
+			commits = project.commits.list(since=last_local_commit_date)[:-1]
+	
+		if not commits:
+			self.log("Up to date !")
+			self.setHtml("footer", "Up to date !<br />%s" % last_commit_time.strftime('%x %X'))#last_local_commit_date)
+		else:
+			self.setConfig("repository", "last_commit_date", commits[0].committed_date)
+
+		return
+
+		updated_files = {}
+		for commit in commits:
+			for line in project.files.raw(".last_commited_files", ref=commit.id).decode("utf-8").split("\n"):
+				if line:
+					updated_files[line[3:]] = line[:3].strip()
+		print(updated_files)
+		
+		
+		return
+		
+		commits = project.commits.list(ref="master")
+		print(commits[1])
+		last_remote_commit = commits[0].id
+
+		print(commits)
 		items = project.repository_tree(ref="master")
 		for item in items:
 			if item["name"] == ".last_commited_files":
-				file_info = project.files.blame(item["name"], ref="master")
+				file_info = project.files.get(item["name"], ref="master")
 				print(file_info)
-				
-				
-		commits = project.commits.list(ref_name="master") 
-		last_remote_commit = commits[0].id
 
-		last_local_commit = self.getConfig("repository", "last_commit")
-		if not last_local_commit:
-			last_local_commit = commits[-1].id
+		
 		
 		if last_local_commit != last_remote_commit:
 			# Update all files

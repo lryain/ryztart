@@ -13,15 +13,10 @@ from Crypto.PublicKey import RSA
 
 class Api(Module):
 
-	def __init__(self, args=None):
-		if args:
-			Module.args = args
-
 	def init(self, webview, window):
-		self.id = "api"
 		self.links = {}
 		self.webview = webview
-		self.window = window
+		Module.window = window
 		with open("data/pub.pem", "rb") as f:
 			self.key = RSA.importKey(f.read())
 		self.key_verifier = PKCS1_v1_5.new(self.key)
@@ -29,14 +24,12 @@ class Api(Module):
 
 
 	def loadModules(self):
-		Module.modules = {"api": self}
+		Module.modules["Api"] = self
 		# Load the main module : app
 		module = import_module("app", package=__name__)
 		self.app = module.instance
-		self.app.init("app", self.window)
-		self.app.setApp(self.app, self.webview)
-		Module.modules["app"] = self.app
-		
+		Module.modules["App"] = self.app
+
 		for (_, name, _) in pkgutil.iter_modules([os.path.join(Path(__file__).parent.parent.parent, "modules/")]):
 			self.log(name)
 			if name != "module" and name != "api"  and name != "app":
@@ -44,8 +37,6 @@ class Api(Module):
 				module = import_module(name, package=__name__)
 				if hasattr(module, "instance"):
 					Module.modules[name] = module.instance
-					Module.modules[name].init(name, self.window)
-					Module.modules[name].setApp(self.app, self.webview)
 
 	def stopModules(self):
 		for name, module in Module.modules.items():
@@ -57,7 +48,7 @@ class Api(Module):
 		return None
 
 	def run(self, signature, module, method, args=""):
-		url = self.app.window.get_current_url()
+		url = Module.window.get_current_url()
 		
 		if url[:8] != "file:///" :
 			sign = b64decode(signature)
