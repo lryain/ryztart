@@ -36,6 +36,9 @@ class Module:
 	
 	def __init__(self):
 		self.http = urllib3.PoolManager(cert_reqs="CERT_REQUIRED",  ca_certs=certifi.where())
+		if Module.config == None:
+			Module.config = configparser.ConfigParser()
+			Module.config.read(self._getConfigPath()+"/prefs.cfg")
 		
 	def infos(self):
 		print("infos")
@@ -49,9 +52,6 @@ class Module:
 		self.window = window
 		self.links = {}
 		self.tf = TemplateFormatter()
-		if Module.config == None:
-			Module.config = configparser.ConfigParser()
-			Module.config.read(self._getConfigPath()+"/prefs.cfg")
 		self.log("Init")
 
 ### Config Management
@@ -60,7 +60,7 @@ class Module:
 		if not os.path.isdir(path):
 			os.makedirs(path)
 		return path
-		
+	
 	def getConfig(self, section, name):
 		if section in Module.config and name in Module.config[section]:
 			return Module.config[section][name]
