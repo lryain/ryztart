@@ -33,16 +33,22 @@ class Module:
 	args = None
 	window = None
 	js_in_queue = []
+	StopAsked = False
+
 	
 	def setAppInfos(name, author, version):
 		Module.APPNAME = name
 		Module.AUTHOR = author
 		Module.VERSION = version
 	
+	def _init(self):
+		pass
+	
 	def __init__(self):
 		self.id = type(self).__name__
 		self.links = {}
 		self.tf = TemplateFormatter()
+		self._init()
 
 		self.http = urllib3.PoolManager(cert_reqs="CERT_REQUIRED",  ca_certs=certifi.where())
 		if Module.config == None:
@@ -50,6 +56,7 @@ class Module:
 			Module.config = configparser.ConfigParser()
 			Module.config.read(self._getConfigPath()+"/prefs.cfg")
 			print(Module.config.sections())
+
 		
 	def infos(self):
 		print("infos")
@@ -83,8 +90,12 @@ class Module:
 	def setup(self):
 		pass
 
+	def _stop(self):
+		pass
+
 	def stop(self):
-		self.saveConfig()
+		self.StopAsked = True
+		self._stop()
 
 	def call(self, method, args=""):
 		func = getattr(Module.modules[self.id], "call_"+method, None)
@@ -142,15 +153,25 @@ class Module:
 			self.eval(js)
 		Module.js_in_queue = []
 
+	def newThread(self, name, callback, args):
+		self.module["app"].threadQueue.put((name, callback, args,))
+
 	def eval(self, js):
 		if not Module.window:
+			self.log("Queuing...")
 			Module.js_in_queue.append(js)
 			return
-
+		
+		if self.StopAsked:
+			print("NO EVAL")
+			return
+		
 		try:
+			print("EVAK JS")
 			Module.window.evaluate_js(js)
 		except Exception as e:
-			self.error(e)
+			pass
+			#self.error(e)
 		
 
 	def getE(self, name):
@@ -205,6 +226,14 @@ class Module:
 		 """ % (zone, self.id, html.replace("\"", "\\\"").replace("\n", ""))
 		self.eval(js)
 
+	def downloadFile(self, url, method="GET"):
+		# Todo manage fails
+		response = self.http.request(method, url, preload_content=False)
+		if not response.status == 200:
+			self.error("Downloading %s" % url)
+			return None;
+		return response.read()
+	
 
 	def log(self, text):
 		print("[%s:%s]" % (self.id, traceback.format_stack()[-2].strip().split("\n")[0].split(" ")[-1]), text)

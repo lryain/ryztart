@@ -1,7 +1,6 @@
  M .last_commited_files
 M  VERSION
-M  data/main.css
  M modules/api/__init__.py
  M modules/installer/__init__.py
- M modules/module.py
+M  modules/module.py
  M modules/updater/__init__.py
