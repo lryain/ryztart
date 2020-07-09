@@ -1,8 +1,5 @@
  M .last_commited_files
 M  VERSION
-M  modules/app/app.py
- M modules/installer/installer.py
- M modules/module.py
- M modules/ryzomcfg/__init__.py
  M modules/updater/updater.py
  M ryztart.py
+M  start.sh
