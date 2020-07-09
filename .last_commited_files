@@ -1,8 +1,6 @@
  M .last_commited_files
 M  VERSION
-M  data/main.css
- M modules/api/api.py
- M modules/app/app.py
+M  modules/app/app.py
  M modules/installer/installer.py
  M modules/module.py
  M modules/ryzomcfg/__init__.py

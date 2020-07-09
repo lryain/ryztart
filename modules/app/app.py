@@ -71,6 +71,7 @@ class App(Module):
 			time.sleep(0.1)
 
 		print("Dom ready !")
+		self._onDomReady()
 		self.modules_threads = {}
 		for module in Module.modules:
 			print("Start setuping %s..." % module)
@@ -96,7 +97,6 @@ class App(Module):
 
 	def onLoaded(self):
 		print("Dom Ready")
-		self._onDomReady()
 		self.dom_ready = True
 		Module.window.loaded -= self.onLoaded
 	
@@ -111,3 +111,5 @@ class App(Module):
 		Module.StopAsked = True
 		Module.modules["Api"].stopModules()
 		#self.exit()
+
+instance = 	App()
