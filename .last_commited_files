@@ -1,7 +1,15 @@
  M .last_commited_files
 M  VERSION
- M modules/api/__init__.py
- M modules/installer/__init__.py
- M modules/updater/__init__.py
-A  ryztart.py
-A  ryztart.spec
+M  modules/api/__init__.py
+A  modules/api/api.py
+A  modules/app/__init__.py
+A  modules/app/app.py
+M  modules/args_parser/__init__.py
+A  modules/args_parser/args_parser.py
+M  modules/installer/__init__.py
+A  modules/installer/installer.py
+A  modules/ryzomcfg/__init__.py
+A  modules/ryzomcfg/ryzomcfg.py
+M  modules/updater/__init__.py
+A  modules/updater/updater.py
+A  start.sh
