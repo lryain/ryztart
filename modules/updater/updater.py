@@ -10,7 +10,7 @@ from pathlib import Path
 
 from module import Module
 
-locale.setlocale(locale.LC_ALL, locale.getdefaultlocale())
+locale.setlocale(locale.LC_ALL, "")
 
 class Updater(Module):
 
@@ -73,7 +73,7 @@ class Updater(Module):
 		last_local_commit_date = self.getConfig("repository", "last_commit_date")
 		if not last_local_commit_date:
 			last_local_commit_date = "2020-01-01"
-		
+
 		last_commit_time = datetime.datetime.fromisoformat(last_local_commit_date)
 		if not last_local_commit_date:
 			commits = project.commits.list(ref="master")[1:]
@@ -92,7 +92,6 @@ class Updater(Module):
 				last_commited_files = project.files.raw(".last_commited_files", ref=commit.id)
 			except:
 				continue
-			
 			for line in last_commited_files.decode("utf-8").split("\n"):
 				if line and not line[3:] in (".last_commited_files", "VERSION"):
 					updated_files[line[3:]] = line[:3].strip()

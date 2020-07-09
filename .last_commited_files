@@ -1,5 +1,4 @@
  M .last_commited_files
 M  VERSION
- M modules/updater/updater.py
+MM modules/updater/updater.py
  M ryztart.py
-M  start.sh
