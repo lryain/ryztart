@@ -76,7 +76,6 @@ body {
 	flex: 1;
 	margin: 5px;
 	border-radius: 2px;
-	width: 100px;
 	background-color: #000000cc;
 }
 
@@ -119,61 +118,20 @@ body {
 	margin: auto;
 }
 
-.friend img {
-	border: 1px solid gray;
+.tooltip {
+	visibility: hidden;
+	color: white;
+	border: 1 px solid orange;
+	text-align: center;
+	border-radius: 6px;
+	padding: 5px;
+	background-color: black;
+	position: absolute;
+	top: 10px;
+	right: 10px;
+	z-index: 1;
 }
 
-.friend.rw {
-	color: lightgreen;
-}
-
-.friend.ro {
-	color: orange;
-}
-
-.friend.rw::after {
-	content: " (Modifications possibles)";
-}
-
-
-.friend.ro::after {
-	content: " (Lecture seule)";
-}
-
-.friend.rw {
-	background-image: url(rw.png);
-	background-repeat: no-repeat;
-	background-position: right;
-}
-
-.friend.ro {
-	background-image: url(ro.png);
-	background-repeat: no-repeat;
-	background-position: right;
-}
-
-.friend.ro img {
-	border: 1px solid orange;
-}
-
-.friend.rw img {
-	border: 1px solid lightgreen;
-}
-
-.share.ro {
-	border: 1px solid orange;
-}
-
-.share.rw {
-	border: 1px solid lightgreen;
-}
-
-
-.friend:hover {
-	background-color: #555;
-	color: #2F9CDF;
-}
-
-.friend:hover img {
-	border: 1px solid #2F9CDF;
+.installer-file:hover .tooltip {
+	visibility: visible;
 }
