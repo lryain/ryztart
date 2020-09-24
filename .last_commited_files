@@ -1,11 +1,10 @@
  M .last_commited_files
 M  VERSION
-A  build_windows.bat
- M create_env_windows.bat
+M  create_env_windows.bat
  M data/main.css
  M modules/api/api.py
  M modules/installer/installer.py
  M modules/installer/ryzom_not_found.html
  M modules/updater/updater.py
- M ryztart.spec
- M start.bat
+M  ryztart.spec
+M  start.bat
