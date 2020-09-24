@@ -24,21 +24,20 @@ class Api(Module):
 
 
 	def loadModules(self):
-		Module.modules["api"] = self
+		Module.modules["Api"] = self
 		# Load the main module : app
 		module = import_module("app", package=__name__)
 		self.app = module.instance
-		Module.modules["app"] = self.app
+		Module.modules["App"] = self.app
 
 		for (_, name, _) in pkgutil.iter_modules([os.path.join(Path(__file__).parent.parent.parent, "modules/")]):
 			self.log(name)
 			if name != "module" and name != "api"  and name != "app":
 				print("Load module: %s" % name)
 				module = import_module(name, package=__name__)
-				name = name.lower()
+				name = name[0].upper()+name[1:]
 				if hasattr(module, "instance"):
 					Module.modules[name] = module.instance
-					module.instance.setApp(self.app, self.webview)
 
 	def stopModules(self):
 		self.saveConfig()
@@ -67,7 +66,6 @@ class Api(Module):
 			module = signature
 		
 		if module in Module.modules:
-			
 			Module.modules[module].call(method, args)
 		else:
 			print("ERROR: no module found : %s" % module)

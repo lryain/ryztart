@@ -2,14 +2,13 @@ import os
 import sys
 import webview
 import threading
-import platform
 
 APP_NAME="Ryzom-Starter"
-AUTHOR="Nuneo"
+AUTHOR="Ulukyn (Ryzom Team)"
 with open("VERSION", "r") as f:
 	VERSION=f.read()
 
-sys.path.append(os.getcwd()+os.path.sep+"modules")
+sys.path.append(os.getcwd()+"/modules")
 print("start")
 
 from module import Module
@@ -31,17 +30,14 @@ if __name__ == "__main__":
 
 	api.init(webview, window)
 	api.loadModules()
-	app = api.getModule("app")
+	app = api.getModule("App")
 
 	window.loaded += app.onLoaded
 	window.closed += app.onClosed
 	window.closing += app.onClosing
 	
 	#window.confirm_close = True
-	if platform.system() == "Windows":
-		webview.start(app.call_Refresh, gui="mshtml", debug=True)
-	else:
-		webview.start(app.call_Refresh, gui="gtk", debug=True)
+	webview.start(app.call_Refresh)
 	api.stopModules()
 	app.exit()
 	print("See you later later...")

@@ -27,34 +27,6 @@ class TemplateFormatter(string.Formatter):
 		else:
 			return super(TemplateFormatter, self).format_field(value, spec)
 
-class ConfigIni:
-	
-	def __init__(self, filename):
-		self.file = filename
-		self.config = configparser.ConfigParser()
-		if os.path.isfile(filename):
-			self.config.read(filename)
-	
-	def getSections(self):
-		return self.config.sections()
-
-	def get(self, section, name):
-		if section in self.config and name in self.config[section]:
-			return self.config[section][name]
-		return None
-	
-	def set(self, section, name, value):
-		if not section in self.config:
-			self.config[section] = {}
-		self.config[section][name] = value
-		return self
-	
-	def save(self):
-		# Todo : manage errors
-		with open(self.file, "w") as configfile:
-			self.config.write(configfile)
-
-
 class Module:
 	modules = {}
 	config = None
@@ -73,15 +45,17 @@ class Module:
 		pass
 	
 	def __init__(self):
-		self.id = type(self).__name__.lower()
+		self.id = type(self).__name__
 		self.links = {}
 		self.tf = TemplateFormatter()
 		self._init()
 
 		self.http = urllib3.PoolManager(cert_reqs="CERT_REQUIRED",  ca_certs=certifi.where())
 		if Module.config == None:
-			print("Reading {}...".format((self._getConfigPath()+"/prefs.cfg")))
-			Module.config = ConfigIni(self._getConfigPath()+"/prefs.cfg")
+			print("Reading %s..." % (self._getConfigPath()+"/prefs.cfg"))
+			Module.config = configparser.ConfigParser()
+			Module.config.read(self._getConfigPath()+"/prefs.cfg")
+			print(Module.config.sections())
 
 		
 	def infos(self):
@@ -95,17 +69,23 @@ class Module:
 		return path
 	
 	def getConfig(self, section, name):
-		return Module.config.get(section, name)
+		if section in Module.config and name in Module.config[section]:
+			return Module.config[section][name]
+		return None
 	
 	def setConfig(self, section, name, value):
-		Module.config.set(section, name, value)
+		if not section in Module.config:
+			Module.config[section] = {}
+		Module.config[section][name] = value
+		return self
 	
 	def saveConfig(self):
-		Module.config.save()
+		with open(self._getConfigPath()+"/prefs.cfg", "w") as configfile:
+			Module.config.write(configfile)
 
 	def setApp(self, app, webview):
 		self.app = app
-		Module.webview = webview
+		self.webview = webview
 
 	def setup(self):
 		pass
@@ -126,7 +106,7 @@ class Module:
 			except Exception as e:
 				self.error(e)
 		else:
-			print("ERROR: no method call_{} in module {} found".format(method, self.id))
+			print("ERROR: no method call_%s in module %s found" % (method, self.id))
 
 
 	def getTemplate(self, name, **values):
@@ -134,14 +114,12 @@ class Module:
 			module, name = name.split(":")
 		else:
 			module = self.id
-			
-		filename = "modules/"+module+"/"+name+".html"
 
-		if os.path.isfile(filename):
-			with open(filename) as f:
+		if os.path.isfile("modules/"+module+"/"+name+".html"):
+			with open("modules/"+module+"/"+name+".html") as f:
 				template = f.read()
 				return self.tf.format(template, **values)
-		return "{} not found".format(filename)
+		return ""
 
 	def getUsedZones(self):
 		return ()
@@ -167,7 +145,7 @@ class Module:
 	def getCssFile(self):
 		css_file = os.path.abspath(os.path.join("modules", self.id, "main.css"))
 		if os.path.isfile(css_file):
-			return "modules/{}/main.css".format(self.id)
+			return "modules/%s/main.css" % self.id
 
 	def _onDomReady(self):
 		for js in Module.js_in_queue:
@@ -176,10 +154,7 @@ class Module:
 		Module.js_in_queue = []
 
 	def newThread(self, name, callback, args):
-		self.module["app"].threadQueue.put((name, callback, args, True,))
-	
-	def newCall(self, name, callback, args):
-		self.module["app"].threadQueue.put((name, callback, args, False,))
+		self.module["app"].threadQueue.put((name, callback, args,))
 
 	def eval(self, js):
 		if not Module.window:
@@ -204,7 +179,7 @@ class Module:
 		if e:
 			return e[0]
 		else:
-			self.log("Dom Element not found : {}".format(name))
+			self.log("Dom Element not found : %s" % name)
 			return ()
 
 	def setE(self, element, html):
@@ -214,27 +189,12 @@ class Module:
 		}
 		 """ % (element, html.replace("\"", "\\\"").replace("\n", ""))
 		self.eval(js)
-
-	def setupE(self, element, param, value):
-		js = r"""let div = document.getElementById("%s")
-		if (div != undefined) {
-			div.%s = %s
-		}
-		 """ % (element, param, value)
-		self.eval(js)
-
-	def addToE(self, element, html):
-		js = r"""let div = document.getElementById("%s")
-		if (div != undefined) {
-			div.innerHTML += "%s"
-		}
-		 """ % (element, html.replace("\"", "\\\"").replace("\n", ""))
-		self.eval(js)
+		
 
 	def showE(self, element):
 		js = r"""let div = document.getElementById("%s")
 		if (div != undefined) {
-			div.style.visibility = "visible"
+			div.style.display = "block"
 		}
 		 """ % element
 		self.eval(js)
@@ -242,20 +202,18 @@ class Module:
 	def hideE(self, element):
 		js = r"""let div = document.getElementById("%s")
 		if (div != undefined) {
-			div.style.visibility = "hidden"
+			div.style.display = "none"
 		}
 		 """ % element
 		self.eval(js)
 		
 	def setHtml(self, zone, html):
-		if zone != "popup-content":
-			zone += "-" + self.id
-		js = r"""let div = document.getElementById("%s")
+		js = r"""let div = document.getElementById("%s-%s")
 		console.log(div)
 		if (div != undefined) {
 			div.innerHTML = "%s"
 		}
-		 """ % (zone, html.replace("\"", "\\\"").replace("\n", ""))
+		 """ % (zone, self.id, html.replace("\"", "\\\"").replace("\n", ""))
 		self.eval(js)
 
 	def addHtml(self, zone, html):
@@ -268,15 +226,6 @@ class Module:
 		 """ % (zone, self.id, html.replace("\"", "\\\"").replace("\n", ""))
 		self.eval(js)
 
-	def call_ClosePopup(self, args):
-		self.hideE("popup")
-
-	def openFileDialog(self, file_types, allow_multiple=False):
-		return Module.window.create_file_dialog(self.webview.OPEN_DIALOG, allow_multiple=allow_multiple, file_types=file_types)
-
-	def openFolderDialog(self):
-		return Module.window.create_file_dialog(self.webview.FOLDER_DIALOG)
-
 	def downloadFile(self, url, method="GET"):
 		# Todo manage fails
 		response = self.http.request(method, url, preload_content=False)
@@ -284,6 +233,7 @@ class Module:
 			self.error("Downloading %s" % url)
 			return None;
 		return response.read()
+	
 
 	def log(self, text):
 		print("[%s:%s]" % (self.id, traceback.format_stack()[-2].strip().split("\n")[0].split(" ")[-1]), text)
