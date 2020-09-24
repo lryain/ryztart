@@ -1,35 +1,11 @@
-A  .gitignore
  M .last_commited_files
-A  Icon.icns
-A  Info.plist
-A  Readme.md
 M  VERSION
-A  app.entitlements
-A  build-linux.sh
-A  build-osx.sh
-A  code-signing-config.sh
-A  create_env.sh
-A  create_env_linux.sh
-A  create_env_windows.bat
-M  data/footer.html
-M  data/main.css
-M  modules/api/api.py
-A  modules/api/dialog.html
-M  modules/app/app.py
-M  modules/installer/installer.py
-A  modules/installer/main.css
-A  modules/installer/main.html
-A  modules/installer/not_valid_path.html
-A  modules/installer/progression.html
-A  modules/installer/ryzom_client_patcher
-A  modules/installer/ryzom_client_patcher.exe
-A  modules/installer/ryzom_not_found.html
-A  modules/installer/servers.html
-M  modules/module.py
-A  modules/news/__init__.py
-A  modules/news/main.css
-A  modules/news/news.py
-M  modules/updater/updater.py
-M  ryztart.py
-A  setup.py
-A  start.bat
+A  build_windows.bat
+ M create_env_windows.bat
+ M data/main.css
+ M modules/api/api.py
+ M modules/installer/installer.py
+ M modules/installer/ryzom_not_found.html
+ M modules/updater/updater.py
+ M ryztart.spec
+ M start.bat
