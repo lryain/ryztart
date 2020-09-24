@@ -79,7 +79,7 @@ class Updater(Module):
 			commits = project.commits.list(ref="master")[1:]
 		else:
 			commits = project.commits.list(since=last_local_commit_date)[:-1]
-	
+		print(commits)
 		if not commits:
 			self.log("Up to date !")
 			self.setHtml("footer", "Up to date !<br />%s" % last_commit_time.strftime('%x %X'))#last_local_commit_date)
