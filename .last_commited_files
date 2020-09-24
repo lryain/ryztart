@@ -1,10 +1,8 @@
  M .last_commited_files
 M  VERSION
-M  create_env_windows.bat
- M data/main.css
- M modules/api/api.py
- M modules/installer/installer.py
- M modules/installer/ryzom_not_found.html
- M modules/updater/updater.py
-M  ryztart.spec
-M  start.bat
+M  data/main.css
+A  git-hook-pre-commit.sh
+M  modules/api/api.py
+M  modules/installer/installer.py
+M  modules/installer/ryzom_not_found.html
+M  modules/updater/updater.py

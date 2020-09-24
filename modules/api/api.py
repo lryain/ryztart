@@ -53,8 +53,7 @@ class Api(Module):
 
 	def run(self, signature, module, method, args=""):
 		url = Module.window.get_current_url()
-		
-		if url[:8] != "file:///" :
+		if url and url[:8] != "file:///" :
 			sign = b64decode(signature)
 			digest = SHA256.new()
 			digest.update((module+":"+method+":"+args).encode())

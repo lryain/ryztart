@@ -27,6 +27,16 @@ def toRyzomPatchHex(xml_version):
 		final += h[6:8]+h[4:6]+h[2:4]+h[0:2]
 	return final
 
+
+def getClientName():
+	if platform.system() == "Darwin":
+		client_name = "ryzom_client"
+	elif platform.system() == "Linux":
+		client_name = "ryzom_client"
+	else:
+		client_name = "ryzom_client_r.exe"
+	return client_name
+
 class ClientInstaller(Module):
 
 	def _removePatchFromList(self, filename):
@@ -327,8 +337,7 @@ class ClientInstaller(Module):
 		return domain
 
 	def checkInstallation(self, path):
-		# TODO: Set client name for each OS
-		client_name = "ryzom_client"
+		client_name = getClientName()
 		return os.path.isdir(path+"/cfg/") and os.path.isdir(path+"/data/") and os.path.isfile(path+"/client_default.cfg") and os.path.isfile(path+"/"+client_name)
 
 
@@ -362,6 +371,7 @@ class Installer(Module):
 		self.selectServer(domain)
 
 	def call_SelectRyzomPath(self, args):
+		print("ok")
 		file_types = ("All Files (*.*)", )
 		result = self.openFolderDialog()
 		print(result)
@@ -391,8 +401,8 @@ class Installer(Module):
 			with open("client.cfg", "w") as client:
 				client.write("RootConfigFilename = \"{}\";\nPatchWanted = \"0\";".format(self.ryzom_path))
 		
-		
-		subprocess.call(["./ryzom_client"])
+		client_name = getClientName()
+		subprocess.call(["./"+client_name])
 		print("STOP PLAYING")
 		self.setE("installer-infos", "Ryzom not running...<br />")
 		self.showE("installer-add-server")
@@ -407,10 +417,11 @@ class Installer(Module):
 		self.setE("installer-infos", "Looking for Ryzom installation...<br />")
 		missing_installation = "Ryzom not found!"
 		if ryzom_path:
-			print(ryzom_path)
+			print("added", ryzom_path)
 			# Check if it's a correct path
 			clientIntaller = ClientInstaller()
 			if clientIntaller.checkInstallation(ryzom_path):
+				print("Correct")
 				domain = clientIntaller.getDomainFromClientCfg(ryzom_path+"/client.cfg")
 				# TODO : save informations in ryzom_installer.ini
 				path = appdirs.user_data_dir("Ryzom", "", roaming=False)
@@ -419,6 +430,7 @@ class Installer(Module):
 				self.config.set("latest", "domain", domain)
 				self.config.save()
 			else:
+				print("BAD")
 				self.setHtml("popup-content", self.getTemplate("not_valid_path"))
 				self.showE("popup")
 				missing_installation = "Not valid Ryzom folder"

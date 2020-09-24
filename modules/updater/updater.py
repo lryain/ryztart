@@ -19,6 +19,7 @@ class Updater(Module):
 
 	def _updateFile(self, project, name, state):
 		# TODO : Manage state
+		return
 		if not Module.args.skip_update == 1:
 			self.log("UPDATING [%s] '%s'" % (state, name))
 			try:
