@@ -1,0 +1,2 @@
+<select id="installer-selected-server" onchange="pywebview.api.run('installer', 'SelectServer', this.value)">{servers:repeat:<option value="{{item}}">{{name}}</option>}</select>
+<a id="installer-add-server" href="#" onclick="pywebview.api.run('installer', 'SelectRyzomPath', '')" class="installer-button">Add another Ryzom installation</a>

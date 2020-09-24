@@ -12,7 +12,7 @@ class App(Module):
 
 	def exit(self):
 		print("EXIT")
-		self.threadQueue.put(("STOP","","",))
+		self.threadQueue.put(("STOP","","", False))
 		#for name, module in self.modules_threads.items():
 		#	module.join()
 	#	Module.window.destroy()
@@ -37,7 +37,7 @@ class App(Module):
 					zone_prio = zones[zone]
 					if not zone_prio in contents[zone]:
 						contents[zone][zone_prio] = []
-					contents[zone][zone_prio].append("<div class=\"zone\" id=\""+zone+"-"+name+"\"></div>")
+					contents[zone][zone_prio].append("<div class=\"zone\" id=\"{}-{}\"></div>".format(zone, name))
 
 		zones_html = {}
 		for zone in contents:
@@ -74,19 +74,24 @@ class App(Module):
 		self._onDomReady()
 		self.modules_threads = {}
 		for module in Module.modules:
-			print("Start setuping %s..." % module)
+			print("Start setup {}...".format(module))
 			t = threading.Thread(target=Module.modules[module].setup)
 			self.modules_threads[module] = t
 			t.start()
 		
 		print("Waiting...")
 		while True:
-			name, callback, args = self.threadQueue.get()
+			name, callback, args, new_thread = self.threadQueue.get()
 			if name == "STOP":
 				break
-			t = threading.Thread(name=name, target=callback, args=args)
-			self.modules_threads[name] = t
-			t.start()
+			if new_thread:
+				self.log("Star new thread {} {}...".format(name, callback))
+				t = threading.Thread(name=name, target=callback, args=args)
+				self.modules_threads[name] = t
+				t.start()
+			else:
+				self.log("Call {} {}...".format(name, callback))
+				Module.modules[name].call(callback, args)
 
 	def call_OpenInBrowser(self, args=""):
 		print("ooo")
@@ -103,13 +108,13 @@ class App(Module):
 	def onClosing(self):
 		print("Closing-----------------------------------------------------------------------------")
 		Module.StopAsked = True
-		Module.modules["Api"].stopModules()
+		Module.modules["api"].stopModules()
 		#self.exit()
 	
 	def onClosed(self):
 		print("Closed")
 		Module.StopAsked = True
-		Module.modules["Api"].stopModules()
+		Module.modules["api"].stopModules()
 		#self.exit()
 
 instance = 	App()

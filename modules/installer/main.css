@@ -1,0 +1,88 @@
+#main-installer {
+	margin: 0 10px;
+	font-family: 'Prosto One';
+}
+
+#main-ryzom_installer ul {
+	margin: 0;
+	padding-left: 10px;
+	list-style-type: none;
+}
+
+#main-ryzom_installer li {
+	background-color: #8EC7FF;
+	color: #000000;
+	padding: 4px;
+}
+
+
+#main-ryzom_installer h5 {
+	color: #000000;
+	background-color: #1E90FF;
+	margin: 10px 0 0 0;
+	padding: 5px;
+}
+
+#installer-button {
+	padding: 10px;
+	height: 40px;
+	color: black;
+	font-weight: bold;
+	background-color: orange;
+	border: 1px solid black;
+	border-radius: 5px;
+	line-height: 50px;
+	text-decoration: none;
+}
+
+.flex1 {
+	flex: 1;
+}
+
+#installer-content {
+	display: flex;
+	align-items: center;
+	flex: 1;
+}
+
+#installer-infos {
+	color: orange;
+}
+
+#installer-servers select {
+	margin: 5px;
+	padding: 0 10px;
+	height: 40px;
+	border-radius: 5px;
+}
+
+
+.installer-button {
+	margin: 5px;
+	padding: 10px;
+	height: 40px;
+	color: white;
+	font-weight: bold;
+	border: 1px solid black;
+	background-color: #08c;
+	border-radius: 5px;
+	line-height: 40px;
+	text-decoration: none;
+}
+
+#installer-progress {
+	display: inline-block;
+	margin-left: 10px;
+	height: 30px;
+	width: 300px;
+	background-color: black;
+	border: 1px solid orange;
+}
+
+#installer-progress-bar {
+	display: inline-block;
+	height: 28px;
+	width: 123px;
+	background-color: orange;
+	border: 1px solid orange;
+}

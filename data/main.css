@@ -1,3 +1,9 @@
+input:focus,
+select:focus,
+textarea:focus,
+button:focus {
+	outline: none;
+}
 
 body {
 	display: flex;
@@ -75,14 +81,25 @@ body {
 	flex: 1;
 	margin: 5px;
 	border-radius: 2px;
-	background-color: #000000cc;
 }
 
 #outer-footer {
 	font-size: 10pt;
 	background-color: black;
+	font-family: 'Share Tech Mono';
 	color: lightgreen;
 	padding: 4px;
+}
+
+.hbox {
+	display: flex;
+	flex-direction: row;
+}
+
+.vbox {
+	display: flex;
+	flex-direction: column;
+	flex: 1;
 }
 
 .float-left {
@@ -114,13 +131,13 @@ body {
 	left: 0;
 	width: 80vw;
 	height: 80vh;
-	margin: auto;
+	text-align: center;
 }
 
 .tooltip {
 	visibility: hidden;
 	color: white;
-	border: 1 px solid orange;
+	border: 1px solid orange;
 	text-align: center;
 	border-radius: 6px;
 	padding: 5px;
@@ -129,6 +146,14 @@ body {
 	top: 10px;
 	right: 10px;
 	z-index: 1;
+}
+
+.warning {
+	display: inline-block;
+	padding: 10px;
+	margin: 5px;
+	color: red;
+	font-weight: bold;
 }
 
 .installer-file:hover .tooltip {
