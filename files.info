@@ -4,8 +4,7 @@ modules/app/__init__.py 38 1594302720
 modules/ryzomcfg/__init__.py 53 1594305131
 modules/ryzomcfg/ryzomcfg.py 1684 1594174106
 modules/__init__.py 2 1593792960
-modules/updater/updater.py.tmp 3054 1601075467
-modules/updater/updater.py 3456 1601075465
+modules/updater/updater.py 3486 1601076099
 modules/updater/__init__.py 30 1594302622
 modules/args_parser/args_parser.py 409 1593793345
 modules/args_parser/__init__.py 37 1594302679
