@@ -67,7 +67,6 @@ class Updater(Module):
 				with open(destination, "wb") as f:
 					f.write(content)
 
- 
 	def updateModules(self):
 		try:
 			Module.modules["Updater"] = self
@@ -87,8 +86,8 @@ class Updater(Module):
 				infos = file_info.split(" ")
 				if os.path.isfile(infos[0]):
 					stats = os.stat(infos[0])
-					if int(infos[1]) != stats.st_size or int(infos[2]) != stats.st_mtime:
-						print("Checking...", infos[0]) 
+					if infos[0][-4:] != ".tmp" and (int(infos[1]) != stats.st_size or int(infos[2]) != stats.st_mtime):
+						print("Checking...", infos[0])
 						
 						with open(infos[0], "rb") as f:
 							local_sha1 = hashlib.sha1(f.read()).hexdigest()
