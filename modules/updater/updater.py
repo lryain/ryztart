@@ -111,9 +111,10 @@ class Updater(Module):
 							else:
 								print("ERROR! keeping old file!")
 							os.remove(infos[0]+".tmp")
-
 						else:
+							print("File is ok")
 							# Update modification time
 							os.utime(infos[0], (int(infos[2]),  int(infos[2])))
+
 		except Exception as inst:
 			print("Error in update!", sys.exc_info())
