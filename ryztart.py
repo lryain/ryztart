@@ -2,15 +2,19 @@ import os
 import sys
 import webview
 import threading
-import platform
+import os, platform
 
 APP_NAME="Ryzom-Starter"
 AUTHOR="Nuneo"
-with open("VERSION", "r") as f:
-	VERSION=f.read()
+
+if os.path.isfile("VERSION"):
+	with open("VERSION", "r") as f:
+		VERSION=f.read()
+else:
+	VERSION="?"
 
 sys.path.append(os.getcwd()+os.path.sep+"modules")
-print("start")
+print("START")
 
 from module import Module
 from updater import Updater
@@ -44,5 +48,5 @@ if __name__ == "__main__":
 		webview.start(app.call_Refresh, gui="gtk", debug=True)
 	api.stopModules()
 	app.exit()
-	print("See you later later...")
+	print("Bye...")
 

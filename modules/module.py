@@ -188,11 +188,9 @@ class Module:
 			return
 		
 		if self.StopAsked:
-			print("NO EVAL")
 			return
 		
 		try:
-			print("EVAK JS")
 			Module.window.evaluate_js(js)
 		except Exception as e:
 			pass
@@ -234,7 +232,11 @@ class Module:
 	def showE(self, element):
 		js = r"""let div = document.getElementById("%s")
 		if (div != undefined) {
-			div.style.visibility = "visible"
+			if (div.getAttribute("data-display") != "")
+				div.style.display = div.getAttribute("data-display")
+			else
+				div.style.display = "block"
+			
 		}
 		 """ % element
 		self.eval(js)
@@ -242,7 +244,8 @@ class Module:
 	def hideE(self, element):
 		js = r"""let div = document.getElementById("%s")
 		if (div != undefined) {
-			div.style.visibility = "hidden"
+			div.getAttribute("data-display", div.style.display)
+			div.style.display = "none"
 		}
 		 """ % element
 		self.eval(js)

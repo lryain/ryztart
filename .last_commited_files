@@ -1,8 +1,0 @@
- M .last_commited_files
-M  VERSION
-M  data/main.css
-A  git-hook-pre-commit.sh
-M  modules/api/api.py
-M  modules/installer/installer.py
-M  modules/installer/ryzom_not_found.html
-M  modules/updater/updater.py
