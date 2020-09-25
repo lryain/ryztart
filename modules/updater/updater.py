@@ -88,18 +88,27 @@ class Updater(Module):
 				if os.path.isfile(infos[0]):
 					stats = os.stat(infos[0])
 					if int(infos[1]) != stats.st_size or int(infos[2]) != stats.st_mtime:
-						print("Checking...", infos[0])
+						print("Checking...", infos[0]) 
+						
 						with open(infos[0], "rb") as f:
 							local_sha1 = hashlib.sha1(f.read()).hexdigest()
+						
 						if local_sha1 != files_sha1[infos[0]]:
 							print("BAD", infos[0])
+							
 							with open(infos[0]+".tmp","wb") as f:
-								f.write(project.files.raw(infos[0], ref="master"))
+								project.files.raw(infos[0], ref="master", streamed=True, action=f.write)
+
 							with open(infos[0]+".tmp", "rb") as f:
 								downloaded_sha1 = hashlib.sha1(f.read()).hexdigest()
-							if downloaded_sha1 ==  files_sha1[infos[0]]:
+
+							if downloaded_sha1 == files_sha1[infos[0]]:
+								print("SHA1 OK : GOOD")
 								shutil.copyfile(infos[0]+".tmp", infos[0])
-							os.remove(infos[0]+".tmp")
+							else:
+								print("Error in SHA1!!!!", downloaded_sha1, files_sha1[infos[0]])
+							#os.remove(infos[0]+".tmp")
+
 						else:
 							# Update modification time
 							os.utime(infos[0], (int(infos[2]),  int(infos[2])))
