@@ -1,11 +1,10 @@
 modules/module.py 7528 1600992342
-modules/__pycache__/module.cpython-38.pyc 8825 1594158009
 modules/app/app.py 3497 1599422060
 modules/app/__init__.py 38 1594302720
 modules/ryzomcfg/__init__.py 53 1594305131
 modules/ryzomcfg/ryzomcfg.py 1684 1594174106
 modules/__init__.py 2 1593792960
-modules/updater/updater.py 3054 1600983563
+modules/updater/updater.py 2860 1601035386
 modules/updater/__init__.py 30 1594302622
 modules/args_parser/args_parser.py 409 1593793345
 modules/args_parser/__init__.py 37 1594302679
@@ -26,3 +25,10 @@ modules/api/dialog.html 410 1593792960
 modules/news/__init__.py 42 1599399652
 modules/news/main.css 116 1599401575
 modules/news/news.py 332 1599401454
+data/fonts.css 6193 1594081108
+data/header.jpg 53792 1594081108
+data/pub.pem 451 1594081108
+data/footer.html 121 1600958183
+data/header.html 77 1594081108
+data/index.html 446 1594291938
+data/main.css 2473 1600974497
