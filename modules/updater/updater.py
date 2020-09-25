@@ -1,6 +1,7 @@
 import os
 import sys
 import pkgutil
+import shutil
 import gitlab
 import base64
 import locale
@@ -68,34 +69,39 @@ class Updater(Module):
 
  
 	def updateModules(self):
-		Module.modules["Updater"] = self
-		gl = gitlab.Gitlab("https://gitlab.com")
-		project = gl.projects.get(19710616)
-		last_local_commit_date = self.getConfig("repository", "last_commit_date")
-		if not last_local_commit_date:
-			last_local_commit_date = "2020-01-01"
-
-		last_commit_time = datetime.datetime.fromisoformat(last_local_commit_date)
-		if not last_local_commit_date:
-			commits = project.commits.list(ref="master")[1:]
-		else:
-			commits = project.commits.list(since=last_local_commit_date)[:-1]
-		print(commits)
-		if not commits:
-			self.log("Up to date !")
-			self.setHtml("footer", "Up to date !<br />%s" % last_commit_time.strftime('%x %X'))#last_local_commit_date)
-		else:
-			self.setConfig("repository", "last_commit_date", commits[0].committed_date)
-
-		updated_files = {}
-		for commit in commits:
-			try:
-				last_commited_files = project.files.raw(".last_commited_files", ref=commit.id)
-			except:
-				continue
-			for line in last_commited_files.decode("utf-8").split("\n"):
-				if line and not line[3:] in (".last_commited_files", "VERSION"):
-					updated_files[line[3:]] = line[:3].strip()
-		
-		for name, state in updated_files.items():
-			self._updateFile(project, name, state)
+		try:
+			Module.modules["Updater"] = self
+			gl = gitlab.Gitlab("https://gitlab.com")
+			project = gl.projects.get(19710616)
+			
+			files_infos = project.files.raw("files.info", ref="master").decode("utf-8").split("\n")
+			files_hashes = project.files.raw("files.sha1", ref="master").decode("utf-8").split("\n")
+			
+			files_sha1 = {}
+			for files_hash in files_hashes:
+				sline = files_hash.split(" ")
+				if len(sline) == 3:
+					files_sha1[sline[2]] = sline[0]
+			
+			for file_info in files_infos:
+				infos = file_info.split(" ")
+				if os.path.isfile(infos[0]):
+					stats = os.stat(infos[0])
+					if int(infos[1]) != stats.st_size or int(infos[2]) != stats.st_mtime:
+						print("Checking...", infos[0])
+						with open(infos[0], "rb") as f:
+							local_sha1 = hashlib.sha1(f.read()).hexdigest()
+						if local_sha1 != files_sha1[infos[0]]:
+							print("BAD", infos[0])
+							with open(infos[0]+".tmp","wb") as f:
+								f.write(project.files.raw(infos[0], ref="master"))
+							with open(infos[0]+".tmp", "rb") as f:
+								downloaded_sha1 = hashlib.sha1(f.read()).hexdigest()
+							if downloaded_sha1 ==  files_sha1[infos[0]]:
+								shutil.copyfile(infos[0]+".tmp", infos[0])
+							os.remove(infos[0]+".tmp")
+						else:
+							# Update modification time
+							os.utime(infos[0], (int(infos[2]),  int(infos[2])))
+		except Exception as inst:
+			print("Error in update!", sys.exc_info())
