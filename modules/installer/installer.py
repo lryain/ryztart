@@ -433,6 +433,7 @@ class Installer(Module):
 		self.log(tmpl)
 		self.setE("installer-infos", "Looking for Ryzom installation...<br />")
 		missing_installation = "Ryzom not found!"
+		self.profiles = {}
 		if ryzom_path:
 			print("added", ryzom_path)
 			# Check if it's a correct path
@@ -481,7 +482,6 @@ class Installer(Module):
 			
 			print("installer ini found", ryzom_intallation_path)
 
-			self.profiles = {}
 			if ryzom_intallation_path and p.isdir(ryzom_intallation_path):
 				dirs = os.listdir(ryzom_intallation_path)
 				servers = {}
