@@ -481,6 +481,7 @@ class Installer(Module):
 			
 			print("installer ini found", ryzom_intallation_path)
 
+			self.profiles = {}
 			if ryzom_intallation_path and p.isdir(ryzom_intallation_path):
 				dirs = os.listdir(ryzom_intallation_path)
 				servers = {}

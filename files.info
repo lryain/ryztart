@@ -10,7 +10,7 @@ modules/args_parser/args_parser.py 409 1593793345
 modules/args_parser/__init__.py 37 1594302679
 modules/installer/servers.html 384 1600995652
 modules/installer/main.html 230 1600906711
-modules/installer/installer.py 20378 1601030966
+modules/installer/installer.py 20401 1601078718
 modules/installer/profiles.html 181 1600995620
 modules/installer/not_valid_path.html 177 1600950861
 modules/installer/__init__.py 57 1594825506
