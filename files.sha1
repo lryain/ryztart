@@ -10,7 +10,7 @@ eb46b9b3d5431338b4612d578aca0c19ee9cd31a  modules/args_parser/args_parser.py
 51a16eddc41b6ad7ebb1661ffe5c1c9d1558c8a1  modules/args_parser/__init__.py
 f734784950cc4b0d72d459888d31c9af7bcf7193  modules/installer/servers.html
 c8576717519b7e61af4293a8d67d4bacc412f984  modules/installer/main.html
-aec1ed027d71fee01f3a53c31d83d1d961b5b977  modules/installer/installer.py
+a028e724932b97a3292452acd5549a98358f2f1d  modules/installer/installer.py
 75486448394a922988a0ecf484bbf2ef2022a01f  modules/installer/profiles.html
 94c6f9cfe5f09ceb91ef8e3840acfdd487652e90  modules/installer/not_valid_path.html
 b778f88638fe898399ee4af4680de62393d4c796  modules/installer/__init__.py
