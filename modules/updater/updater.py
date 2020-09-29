@@ -68,6 +68,11 @@ class Updater(Module):
 					f.write(content)
 
 	def updateModules(self):
+		if os.path.isdir(os.path.abspath(os.path.dirname(sys.argv[0]))+"/.git"):
+			self.log("DEVELOPER GIT PROJECT")
+			self.log("-- no update --")
+			return
+
 		try:
 			Module.modules["Updater"] = self
 			gl = gitlab.Gitlab("https://gitlab.com")
