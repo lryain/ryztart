@@ -1,5 +1,6 @@
 import os
 import sys
+import re
 import platform
 import glob
 import hashlib
@@ -356,11 +357,11 @@ class Installer(Module):
 		print("domain", domain)
 		self.selected_profile = ""
 		profiles = {}
-		for profile, infos in self.profiles.items():
-			if infos[1] == domain:
-				profiles[profile] = infos[0]
+		for i, infos in self.profiles.items():
+			if infos[2] == domain:
+				profiles[infos[1]] = i
 				if not self.selected_profile:
-					self.selected_profile = profile
+					self.selected_profile = i
 		
 		if len(profiles) > 1:
 			self.setE("installer-select-profiles", self.getTemplate("profiles", profiles=profiles))
@@ -379,6 +380,10 @@ class Installer(Module):
 
 	def call_SelectServer(self, domain):
 		self.selectServer(domain)
+
+	def call_SelectProfile(self, profile):
+		self.selected_profile = int(profile)
+		print(profile)
 
 	def call_SelectRyzomPath(self, args):
 		print("ok")
@@ -400,12 +405,17 @@ class Installer(Module):
 		os.chdir(self.ryzom_path)
 		
 		# TODO : Use Ryzom Cfg module
-		if p.isfile("client.cfg"):
-			with open("client.cfg", "r") as client:
+		if self.selected_profile != "":
+			client_cfg = appdirs.user_data_dir("Ryzom", "", roaming=True)+"/"+self.profiles[self.selected_profile][0]+"/client.cfg";
+		else:
+			client_cfg = "client.cfg";
+
+		if p.isfile(client_cfg):
+			with open(client_cfg, "r") as client:
 				lines = client.read()
-				lines.replace("PatchWanted = \"1\";", "")
+				lines = lines.replace("\nPatchWanted", "\n//PatchWanted")
 				lines += "\nPatchWanted = \"0\";"
-			with open("client.cfg", "w") as client:
+			with open(client_cfg, "w") as client:
 				client.write(lines)
 		else:
 			with open("client.cfg", "w") as client:
@@ -413,9 +423,10 @@ class Installer(Module):
 		
 		Module.window.minimize()
 		client_name = getClientName()
-		if self.selected_profile:
-			print("./"+client_name, "--profile", self.profiles[self.selected_profile][0], self.profiles[self.selected_profile][2])
-			subprocess.call(["./"+client_name, "--profile", self.profiles[self.selected_profile][0]]+self.profiles[self.selected_profile][2].split(" "))
+		print(self.selected_profile, self.profiles)
+		if self.selected_profile != "":
+			print("./"+client_name, "--profile", self.profiles[self.selected_profile][0], self.profiles[self.selected_profile][3])
+			subprocess.call(["./"+client_name, "--profile", self.profiles[self.selected_profile][0]]+self.profiles[self.selected_profile][3].split(" "))
 		else:
 			print("./"+client_name)
 			subprocess.call(["./"+client_name])
@@ -427,10 +438,9 @@ class Installer(Module):
 		self.showE("installer-button")
 	
 	def setup(self, ryzom_path=""):
-		self.log("setup Installer")
+		self.log("Setup...")
 		tmpl = self.getTemplate("main", button_label="CHECKING...")
 		self.setHtml("main", tmpl)
-		self.log(tmpl)
 		self.setE("installer-infos", "Looking for Ryzom installation...<br />")
 		missing_installation = "Ryzom not found!"
 		self.profiles = {}
@@ -472,21 +482,23 @@ class Installer(Module):
 				missing_installation = ""
 		
 		elif p.isfile(path+"/ryzom_installer.ini"): # Ryzom installer ini
+			self.log("ryzom_installer.ini found at {}".format(path))
 			self.config = ConfigIni(path+"/ryzom_installer.ini")
 			ryzom_intallation_path = self.config.get("common", "installation_directory")
-			profiles_config = {}
-			for i in range(int(self.config.get("profiles", "size"))):
+			
+			profiles = {}
+			profiles_size = int(self.config.get("profiles", "size"))
+			self.log("Found {} profiles: ".format(profiles_size))
+			for i in range(profiles_size):
 				profile_name = "profile_{}".format(i)
-				profiles_config[self.config.get(profile_name, "id")] = (self.config.get(profile_name, "name"), self.config.get(profile_name, "arguments"))
-			
-			
-			print("installer ini found", ryzom_intallation_path)
-
+				#profiles_config[self.config.get(profile_name, "id")] = (self.config.get(profile_name, "name"), self.config.get(profile_name, "arguments"))
+				profiles[i] = [self.config.get(profile_name, "id"), self.config.get(profile_name, "name"), self.config.get(profile_name, "server"), self.config.get(profile_name, "arguments")]
+				self.log("  Profile {}".format(profiles[i][1]))
+					
 			if ryzom_intallation_path and p.isdir(ryzom_intallation_path):
 				dirs = os.listdir(ryzom_intallation_path)
 				servers = {}
 				versions = {}
-				profiles = {}
 				for dirname in dirs:
 					root = ryzom_intallation_path+"/"+dirname
 					config_file = root + "/client.cfg"
@@ -504,13 +516,12 @@ class Installer(Module):
 									break
 								elif line[:11] == "Application":
 									mode = "application"
-									print(line)
 									app_line = line
 							if app_line:
-								if dirname in profiles_config:
-									profiles[profiles_config[dirname][0]] = (dirname, app_line.split("\"")[1], profiles_config[dirname][1])
-								else:
-									profiles[self.getDomainName(app_line.split("\"")[1])] = (dirname, app_line.split("\"")[1], "")
+								application_name = app_line.split("\"")[1]
+								for i, profile in profiles.items():
+									if dirname == profile[0] and profile[2] != application_name:
+										profiles[i][2] = application_name
 					elif p.isdir(root):
 						domain_name = self.getDomainName(dirname, "")
 						if domain_name != "":

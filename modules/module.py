@@ -5,6 +5,7 @@ import string
 import appdirs
 import urllib3
 import certifi
+import codecs
 
 class TemplateFormatter(string.Formatter):
 	def format_field(self, value, spec):
@@ -33,7 +34,8 @@ class ConfigIni:
 		self.file = filename
 		self.config = configparser.ConfigParser()
 		if os.path.isfile(filename):
-			self.config.read(filename)
+			with open(filename,"rb") as f:
+				self.config.read_string(f.read().decode("unicode_escape"))
 	
 	def getSections(self):
 		return self.config.sections()
