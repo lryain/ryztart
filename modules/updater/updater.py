@@ -101,8 +101,10 @@ class Updater(Module):
 							
 							with open(infos[0], "rb") as f:
 								local_sha1 = hashlib.sha1(f.read()).hexdigest()
+					else:
+						local_sha1 = "no file"
 							
-					if local_sha1 != files_sha1[infos[0]]:
+					if local_sha1 and local_sha1 != files_sha1[infos[0]]:
 						print("{} Sha1 differs, updating...".format(infos[0]), end=" ")
 						
 						with open(infos[0]+".tmp","wb") as f:
@@ -121,7 +123,7 @@ class Updater(Module):
 					else:
 						print("File is ok")
 					# Update modification time
-					os.utime(infos[0], (int(infos[2]),  int(infos[2])))
+					os.utime(infos[0], (int(infos[2]), int(infos[2])))
 
 		except Exception as inst:
 			print("Error in update!", sys.exc_info())

@@ -4,7 +4,7 @@
 272b8535638598fd46163be1121999eb88ec0d1e  modules/ryzomcfg/__init__.py
 3282fbc517251bfee0a2d4437043673afb6776a2  modules/ryzomcfg/ryzomcfg.py
 dd122581c8cd44d0227f9c305581ffcb4b6f1b46  modules/__init__.py
-65b0f185c3b9c50da46c4bbdc9f4bdef121d43ef  modules/updater/updater.py
+8e5d9847672177189c23ce5593837ad98e9bff4c  modules/updater/updater.py
 b2c5557bd07a6ba11054e829713866ee47b4561c  modules/updater/__init__.py
 eb46b9b3d5431338b4612d578aca0c19ee9cd31a  modules/args_parser/args_parser.py
 51a16eddc41b6ad7ebb1661ffe5c1c9d1558c8a1  modules/args_parser/__init__.py
