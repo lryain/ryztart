@@ -572,7 +572,7 @@ class Installer(Module):
 				self.log("no ryzom_installer.ini")
 				self.setupE("installer-atys-path", "value", "\"\"")
 				for server in ("Atys", "Yubo", "Gingo"):
-					self.setupE("installer-"+server.lower()+"-path", "value", "\""+self.htmlEncode(path+os.sep+self.getDomainName(server))+"\"")
+					self.setupE("installer-"+server.lower()+"-path", "value", "\""+self.htmlEncode(path+os.sep+self.getDomainName(server)).replace("\\", "\\\\")+"\"")
 					self.updatePathInformations(server.lower(), path)
 				
 
