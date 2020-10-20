@@ -1,4 +1,4 @@
-modules/module.py 8957 1603210705
+modules/module.py 8957 1603218548
 modules/app/app.py 3505 1603147483
 modules/app/__init__.py 38 1594302720
 modules/ryzomcfg/__init__.py 53 1594305131
@@ -27,10 +27,11 @@ modules/api/dialog.html 410 1593792960
 modules/news/__init__.py 42 1599399652
 modules/news/main.css 116 1599401575
 modules/news/news.py 414 1602722285
+data/bgA.jpg 213367 1602725021
 data/fonts.css 6193 1594081108
 data/header.jpg 53792 1594081108
 data/pub.pem 451 1594081108
 data/footer.html 121 1600958183
 data/header.html 77 1594081108
-data/index.html 446 1594291938
-data/main.css 2473 1600974497
+data/index.html 446 1602725921
+data/main.css 2647 1602813002

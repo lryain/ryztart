@@ -1,4 +1,4 @@
-cb177b0f8d55da25bad0c048f90aeca22f5ed091  modules/module.py
+3493f67c0ce857d8c35953db83fd07b08ac19ce7  modules/module.py
 26e88185824130891f87d356e437a80b2e711123  modules/app/app.py
 5df7eeda1a42197b79c2d35725e88de76985adab  modules/app/__init__.py
 272b8535638598fd46163be1121999eb88ec0d1e  modules/ryzomcfg/__init__.py
@@ -27,10 +27,11 @@ c9e447e81a2323b4471d3eea6a970e2a8f7e9605  modules/api/dialog.html
 513c8d52654a5c6791515f3d8652a62960fa4ea8  modules/news/__init__.py
 ea7ad962d9981c232141fc98277a3e56ffc18f67  modules/news/main.css
 930f8a107225f2349baa54272099f0ab31e6fb0b  modules/news/news.py
+2542523147bab88087e8f804c9d7529479e47b1b  data/bgA.jpg
 06b23e1a80f9dda1e852f8950d0eed0cf2906aef  data/fonts.css
 ee7f635fe4dd4227c40092c7661fceb31d288812  data/header.jpg
 1b336b60d6775e3ece62033da86512d107c5eaa5  data/pub.pem
 a8d09a7f4a4097477200aea0b43128789327964c  data/footer.html
 35df4c48dd50a0453a6aedd6d4431f2187632e49  data/header.html
 068c18028eaff3fc98319deaaee17651600dd2b4  data/index.html
-21e94597257577c8a569c30e258be902edade3f6  data/main.css
+a065bea226d8cf81b74a07823a9b0a2cb6b59c84  data/main.css
