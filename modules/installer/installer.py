@@ -574,6 +574,11 @@ class Installer(Module):
 					if server in servers:
 						self.setupE("installer-"+server.lower()+"-path", "value", "\""+servers[server][0]+"\"")
 						self.updatePathInformations(server.lower(), servers[server][0])
+			else:
+				self.log("no ryzom_installer.ini")
+				self.setupE("installer-atys-path", "value", "\"\"")
+				#self.updatePathInformations("atys", "")
+				
 
 		elif not profiles:
 			profiles = []

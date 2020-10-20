@@ -4,14 +4,14 @@
 272b8535638598fd46163be1121999eb88ec0d1e  modules/ryzomcfg/__init__.py
 3282fbc517251bfee0a2d4437043673afb6776a2  modules/ryzomcfg/ryzomcfg.py
 dd122581c8cd44d0227f9c305581ffcb4b6f1b46  modules/__init__.py
-327ea3bee026402e2a568a32cf77bee8f373a462  modules/updater/updater.py
+a1a0c3ab7ab45d6a235629c17820ed2f6c3f72ba  modules/updater/updater.py
 b2c5557bd07a6ba11054e829713866ee47b4561c  modules/updater/__init__.py
 eb46b9b3d5431338b4612d578aca0c19ee9cd31a  modules/args_parser/args_parser.py
 51a16eddc41b6ad7ebb1661ffe5c1c9d1558c8a1  modules/args_parser/__init__.py
 76c421a4abb34faf9792226a825b66fc3bcc8977  modules/installer/found_servers.html
 f704c298cd3bb9550ceb7fc72a8f8d4ed653974a  modules/installer/servers.html
 9649e6dc4b76dd4728f5b07e5356dcd927280bfd  modules/installer/main.html
-de6b905e0c46decd17ed45bd6f66bfa09a5d4c00  modules/installer/installer.py
+94c0db652743fe7b580865414508ecb2359fc99a  modules/installer/installer.py
 3aae7f44741f1589c7db945562661e535b2a566d  modules/installer/profiles.html
 94c6f9cfe5f09ceb91ef8e3840acfdd487652e90  modules/installer/not_valid_path.html
 b778f88638fe898399ee4af4680de62393d4c796  modules/installer/__init__.py
