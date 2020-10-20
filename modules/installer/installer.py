@@ -387,8 +387,8 @@ class Installer(Module):
 		versions = self.getDomainVersionsFromPath(selected_path)
 		disk_usage = shutil.disk_usage(selected_path)
 		if platform.system() == "Unix" and p.isdir(selected_path):
-			total_space = humanize.naturalsize(disk_usage.total))
-			free_space = humanize.naturalsize(disk_usage.free))
+			total_space = humanize.naturalsize(disk_usage.total)
+			free_space = humanize.naturalsize(disk_usage.free)
 
 			if versions == None:
 				self.setE("installer-"+shard+"-message", "This path seems not contain a ryzom installation. Check this or let him for a new installation (free space : {} / {}".format(free_space, total_space))
