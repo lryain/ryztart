@@ -89,17 +89,19 @@ class Updater(Module):
 			
 			for file_info in files_infos:
 				infos = file_info.split(" ")
-				if os.path.isfile(infos[0]):
-					stats = os.stat(infos[0])
-					if infos[0][-4:] != ".tmp" and (int(infos[1]) != stats.st_size or int(infos[2]) != stats.st_mtime):
-						if int(infos[1]) != stats.st_size:
-							print("{} Have bad size, checking sha1...".format(infos[0]), end=" ")
-						else:
-							print("{} Have bad mtime, checking sha1...".format(infos[0]), end=" ")
-						
-						with open(infos[0], "rb") as f:
-							local_sha1 = hashlib.sha1(f.read()).hexdigest()
-						
+				if infos[0][-4:] != ".tmp":
+					if os.path.isfile(infos[0]):
+						stats = os.stat(infos[0])
+						local_sha1 = ""
+						if int(infos[1]) != stats.st_size or int(infos[2]) != stats.st_mtime:
+							if int(infos[1]) != stats.st_size:
+								print("{} Have bad size, checking sha1...".format(infos[0]), end=" ")
+							else:
+								print("{} Have bad mtime, checking sha1...".format(infos[0]), end=" ")
+							
+							with open(infos[0], "rb") as f:
+								local_sha1 = hashlib.sha1(f.read()).hexdigest()
+							
 						if local_sha1 != files_sha1[infos[0]]:
 							print("Sha1 differs, updating...", end=" ")
 							
