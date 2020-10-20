@@ -5,17 +5,21 @@ import string
 import appdirs
 import urllib3
 import certifi
+import codecs
+import chevron
+
 
 class TemplateFormatter(string.Formatter):
 	def format_field(self, value, spec):
 		if spec.startswith("repeat:"):
 			template = spec.partition(":")[-1]
-			if type(value) is dict:
-				return ''.join([template.format(name=name, item=item) for name, item in value.items()])
-			else:
-				return ''.join([template.format(item=item) for item in value])
+			return ''.join([template.format(name=name, item=item) for name, item in value.items()])
 		elif spec == "call":
 			return value()
+		elif spec.startswith("cycle:"):
+			if value % 2:
+				return spec.partition(":")[3]
+			return spec.partition(":")[2]
 		elif spec.startswith("if:"):
 			if value:
 				return spec.partition(":")[-1]
@@ -33,24 +37,34 @@ class ConfigIni:
 		self.file = filename
 		self.config = configparser.ConfigParser()
 		if os.path.isfile(filename):
-			self.config.read(filename)
+			with open(filename,"rb") as f:
+				self.config.read_string(f.read().decode("unicode_escape"))
 	
 	def getSections(self):
 		return self.config.sections()
+	
+	def reset(self):
+		self.config = configparser.ConfigParser()
 
-	def get(self, section, name):
-		if section in self.config and name in self.config[section]:
-			return self.config[section][name]
-		return None
+	def get(self, section, name="", default=None):
+		if section in self.config:
+			if not name:
+				return self.config[section]
+			if name in self.config[section]:
+				return self.config[section][name]
+		return default
 	
 	def set(self, section, name, value):
+		print(type(section))
+		print(type(name))
+		print(type(value))
 		if not section in self.config:
 			self.config[section] = {}
 		self.config[section][name] = value
 		return self
 	
 	def save(self):
-		# Todo : manage errors
+		print("Save {}".format(self.file))
 		with open(self.file, "w") as configfile:
 			self.config.write(configfile)
 
@@ -83,7 +97,13 @@ class Module:
 			print("Reading {}...".format((self._getConfigPath()+"/prefs.cfg")))
 			Module.config = ConfigIni(self._getConfigPath()+"/prefs.cfg")
 
-		
+
+	def t_cycle(self, text, render):
+		result = int(render(text))
+		if result % 2:
+			return "odd"
+		return "even"
+	
 	def infos(self):
 		print("infos")
 
@@ -142,6 +162,38 @@ class Module:
 				template = f.read()
 				return self.tf.format(template, **values)
 		return "{} not found".format(filename)
+	
+	def getTemplateV2(self, name, values):
+		if ":" in name:
+			module, name = name.split(":")
+		else:
+			module = self.id
+			
+		filename = "modules/"+module+"/"+name+".html"
+
+		if os.path.isfile(filename):
+			with open(filename) as f:
+				template = f.read()
+				return chevron.render(template, values)
+		return "{} not found".format(filename)
+
+	def templatize(self, dictionary, keys=None):
+		final = []
+		for name, values in dictionary.items():
+			item = {"_id_": name}
+			i = 0
+			print(type(values))
+			if type(values) in (tuple, list):
+				for value in values:
+					if keys:
+						item[keys[i]] = value
+					else:
+						item["_v{}_".format(i)] = value
+					i += 1
+			else:
+				item["_value_"] = values
+			final.append(item)
+		return final
 
 	def getUsedZones(self):
 		return ()
@@ -195,10 +247,18 @@ class Module:
 		except Exception as e:
 			pass
 			#self.error(e)
-		
+	
+	def getModule(self, name):
+		if name in Module.modules:
+			return Module.modules[name]
+		return None
+
+	def getElements(self, search):
+		return Module.window.get_elements(search)
+
 
 	def getE(self, name):
-		e = Module.window.get_elements(name)
+		e = Module.window.get_elements("#"+name)
 		if e:
 			return e[0]
 		else:

@@ -18,7 +18,6 @@ class App(Module):
 	#	Module.window.destroy()
 
 	def _init(self):
-		print("ici")
 		self.threadQueue = queue.Queue()
 
 	def call_Refresh(self, args=""):
@@ -71,7 +70,9 @@ class App(Module):
 			time.sleep(0.1)
 
 		print("Dom ready !")
+		self.hideE("popup")
 		self._onDomReady()
+
 		self.modules_threads = {}
 		for module in Module.modules:
 			print("Start setup {}...".format(module))

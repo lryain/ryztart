@@ -1,0 +1,15 @@
+<div style="width: 100vw; height: calc(100vh - 32px);background-image: url('data/bgA.jpg')">
+<br />
+<h2 style="color: orange">Found Profiles</h2>
+
+<div id="installer-profiles">
+{{#profiles}}
+<div class="padding-10 cycle-{{#cycle}}{{i}}{{/cycle}}"><input type="checkbox" checked="checked" class="installer-profile" data-id="{{id}}" data-name="{{name}}" data-domain="{{domain}}" data-args="{{args}}"></input> <label>{{name}}</label> <span class="domain">({{domain}})</span><div class="args">{{args}}</div></div>
+{{/profiles}}
+</div>
+<br />
+
+<a href="#" onclick="pywebview.api.run('installer', 'SelectRyzomProfiles', '')" class="installer-button bg-orange">Import Selection</a>
+
+
+</div>

@@ -1,4 +1,3 @@
-echo "Please install gobject-introspection"
 python3 -m venv env
 source env/bin/activate
 pip install --upgrade pip
@@ -10,6 +9,7 @@ pip install pycrypto
 pip install python-gitlab
 pip install PyGObject
 pip install pywebview[gtk]
+pip install humanize
 
 # Linux specific
 pip install pyinstaller
