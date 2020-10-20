@@ -103,7 +103,7 @@ class Updater(Module):
 								local_sha1 = hashlib.sha1(f.read()).hexdigest()
 							
 					if local_sha1 != files_sha1[infos[0]]:
-						print("Sha1 differs, updating...", end=" ")
+						print("{} Sha1 differs, updating...".format(infos[0]), end=" ")
 						
 						with open(infos[0]+".tmp","wb") as f:
 							project.files.raw(infos[0], ref="master", streamed=True, action=f.write)
@@ -120,8 +120,8 @@ class Updater(Module):
 						os.remove(infos[0]+".tmp")
 					else:
 						print("File is ok")
-						# Update modification time
-						os.utime(infos[0], (int(infos[2]),  int(infos[2])))
+					# Update modification time
+					os.utime(infos[0], (int(infos[2]),  int(infos[2])))
 
 		except Exception as inst:
 			print("Error in update!", sys.exc_info())
