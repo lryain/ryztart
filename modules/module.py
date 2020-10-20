@@ -7,7 +7,7 @@ import urllib3
 import certifi
 import codecs
 import chevron
-
+import html
 
 class TemplateFormatter(string.Formatter):
 	def format_field(self, value, spec):
@@ -330,6 +330,9 @@ class Module:
 		}
 		 """ % (zone, self.id, html.replace("\"", "\\\"").replace("\n", ""))
 		self.eval(js)
+
+	def htmlEncode(self, text):
+		return html.escape(text)
 
 	def call_ClosePopup(self, args):
 		self.hideE("popup")

@@ -552,6 +552,7 @@ class Installer(Module):
 		profiles = self.getProfilesFromIni()
 		
 		if not servers :
+			self.setHtml("popup-content", self.getTemplate("found_servers"))
 			if p.isfile(path+"/ryzom_installer.ini"):
 				self.log("ryzom_installer.ini found at {}".format(path))
 				config = ConfigIni(path+"/ryzom_installer.ini")
@@ -569,7 +570,6 @@ class Installer(Module):
 								if p.isfile(root+ "/client_default.cfg"):
 									versions[domain_name] = [(p.basename(x).replace(".version", ""), x) for x in glob.glob(root+"/unpack/ryzom_*.version")]
 									servers[domain_name] = (root, dirname)
-				self.setHtml("popup-content", self.getTemplate("found_servers"))
 				for server in ("Atys", "Yubo", "Gingo"):
 					if server in servers:
 						self.setupE("installer-"+server.lower()+"-path", "value", "\""+servers[server][0]+"\"")
@@ -577,7 +577,9 @@ class Installer(Module):
 			else:
 				self.log("no ryzom_installer.ini")
 				self.setupE("installer-atys-path", "value", "\"\"")
-				#self.updatePathInformations("atys", "")
+				for server in ("Atys", "Yubo", "Gingo"):
+					self.setupE("installer-"+server.lower()+"-path", "value", "\""+self.htmlEncode(path+os.sep+self.getDomainName(server))+"\"")
+					self.updatePathInformations(server.lower(), path)
 				
 
 		elif not profiles:
