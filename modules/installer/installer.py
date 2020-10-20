@@ -564,14 +564,14 @@ class Installer(Module):
 								if p.isfile(root+ "/client_default.cfg"):
 									versions[domain_name] = [(p.basename(x).replace(".version", ""), x) for x in glob.glob(root+"/unpack/ryzom_*.version")]
 									servers[domain_name] = (root, dirname)
-				for server in ("Atys", "Yubo", "Gingo"):
-					if server in servers:
-						self.setupE("installer-"+server.lower()+"-path", "value", "\""+servers[server][0]+"\"")
-						self.updatePathInformations(server.lower(), servers[server][0])
 			else:
 				self.log("no ryzom_installer.ini")
-				self.setupE("installer-atys-path", "value", "\"\"")
-				for server in ("Atys", "Yubo", "Gingo"):
+
+			for server in ("Atys", "Yubo", "Gingo"):
+				if server in servers:
+					self.setupE("installer-"+server.lower()+"-path", "value", "\""+self.htmlEncode(p.normpath(servers[server][0]).replace("\\", "\\\\"))+"\"")
+					self.updatePathInformations(server.lower(), servers[server][0])
+				else:
 					self.setupE("installer-"+server.lower()+"-path", "value", "\""+self.htmlEncode(path+os.sep+self.getDomainName(server)).replace("\\", "\\\\")+"\"")
 					self.updatePathInformations(server.lower(), path)
 				
