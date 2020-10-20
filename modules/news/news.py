@@ -12,6 +12,8 @@ class News(Module):
 		
 		self.log("setup News")
 		
-		html = pq("https://app.ryzom.com/app_releasenotes/index.php")
-		body = html(".ryzom-ui-body")
-		self.addHtml("main", body.html())
+		installer = self.getModule("installer")
+		if installer and installer.config:
+			html = pq("https://app.ryzom.com/app_releasenotes/index.php")
+			body = html(".ryzom-ui-body")
+			self.addHtml("main", body.html())

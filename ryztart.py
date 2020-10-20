@@ -5,7 +5,7 @@ import threading
 import os, platform
 
 APP_NAME="Ryzom-Starter"
-AUTHOR="Nuneo"
+AUTHOR="Nuneo 2020"
 
 if os.path.isfile("VERSION"):
 	with open("VERSION", "r") as f:

@@ -1,1 +1,5 @@
-<select id="installer-selected-profile" onchange="pywebview.api.run('installer', 'SelectProfile', this.value)">{profiles:repeat:<option value="{{item}}">{{name}}</option>}</select>
+<select id="installer-selected-profile" onchange="pywebview.api.run('installer', 'SelectProfile', this.value)">
+{{#profiles}}
+<option value="{{_id_}}">{{name}}</option>
+{{/profiles}}
+</select>

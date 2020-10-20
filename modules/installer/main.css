@@ -23,6 +23,15 @@
 	padding: 5px;
 }
 
+.installer-big-element {
+	color: black;
+	font-weight: bold;
+	padding: 10px;
+	height: 14px;
+	border-radius: 5px;
+}
+
+
 #installer-button {
 	padding: 10px;
 	height: 40px;
@@ -55,6 +64,32 @@
 	height: 40px;
 	border-radius: 5px;
 }
+
+#installer-profiles {
+	width: 60vw;
+	height: calc(100vh - 200px);
+	overflow: scroll;
+	margin: auto;
+	text-align: left;
+	background-color: #00000099;
+	border-radius: 5px;
+}
+
+#installer-profiles label {
+	font-size: 14pt;
+}
+
+#installer-profiles .args {
+	display: inline-block;
+	font-size: 10pt;
+	float: right;
+}
+
+#installer-profiles .domain {
+	font-size: 10pt;
+	color: orange;
+}
+
 
 
 .installer-button {
