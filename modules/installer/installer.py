@@ -3,6 +3,7 @@ import sys
 import re
 import platform
 import glob
+import shutil
 import hashlib
 import xml.etree.ElementTree as ET
 import lzma
@@ -384,17 +385,10 @@ class Installer(Module):
 
 	def updatePathInformations(self, shard, selected_path):
 		versions = self.getDomainVersionsFromPath(selected_path)
-		print(versions)
-		# Unix only
-		if p.isdir(selected_path):
-			stats = os.statvfs(selected_path)
-			total_space = humanize.naturalsize(stats.f_frsize*stats.f_blocks)
-			free_space = humanize.naturalsize(stats.f_frsize*stats.f_bavail)
-			print(stats.f_frsize*stats.f_bavail)
-
-			# Todo : check installation path
-			#clientIntaller = ClientInstaller()
-			#if clientIntaller.checkInstallation(ryzom_path):
+		disk_usage = shutil.disk_usage(selected_path)
+		if platform.system() == "Unix" and p.isdir(selected_path):
+			total_space = humanize.naturalsize(disk_usage.total))
+			free_space = humanize.naturalsize(disk_usage.free))
 
 			if versions == None:
 				self.setE("installer-"+shard+"-message", "This path seems not contain a ryzom installation. Check this or let him for a new installation (free space : {} / {}".format(free_space, total_space))
