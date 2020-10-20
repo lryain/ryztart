@@ -390,7 +390,7 @@ class Installer(Module):
 			total_space = humanize.naturalsize(disk_usage.total, binary=True)
 			free_space = humanize.naturalsize(disk_usage.free, binary=True)
 
-			if versions == None:
+			if versions == None or len(versions) == 0:
 				self.setE("installer-"+shard+"-message", "This path seems not contain a ryzom installation. Check this or let him for a new installation (free space : {} / {}".format(free_space, total_space))
 			elif len(versions) == 1:
 				version = versions[0]
