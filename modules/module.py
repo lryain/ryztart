@@ -304,7 +304,7 @@ class Module:
 	def hideE(self, element):
 		js = r"""let div = document.getElementById("%s")
 		if (div != undefined) {
-			div.getAttribute("data-display", div.style.display)
+			div.setAttribute("data-display", div.style.display)
 			div.style.display = "none"
 		}
 		 """ % element
