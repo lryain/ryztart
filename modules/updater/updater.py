@@ -90,9 +90,9 @@ class Updater(Module):
 			for file_info in files_infos:
 				infos = file_info.split(" ")
 				if infos[0][-4:] != ".tmp":
+					local_sha1 = ""
 					if os.path.isfile(infos[0]):
 						stats = os.stat(infos[0])
-						local_sha1 = ""
 						if int(infos[1]) != stats.st_size or int(infos[2]) != stats.st_mtime:
 							if int(infos[1]) != stats.st_size:
 								print("{} Have bad size, checking sha1...".format(infos[0]), end=" ")
@@ -102,26 +102,26 @@ class Updater(Module):
 							with open(infos[0], "rb") as f:
 								local_sha1 = hashlib.sha1(f.read()).hexdigest()
 							
-						if local_sha1 != files_sha1[infos[0]]:
-							print("Sha1 differs, updating...", end=" ")
-							
-							with open(infos[0]+".tmp","wb") as f:
-								project.files.raw(infos[0], ref="master", streamed=True, action=f.write)
+					if local_sha1 != files_sha1[infos[0]]:
+						print("Sha1 differs, updating...", end=" ")
+						
+						with open(infos[0]+".tmp","wb") as f:
+							project.files.raw(infos[0], ref="master", streamed=True, action=f.write)
 
-							with open(infos[0]+".tmp", "rb") as f:
-								downloaded_sha1 = hashlib.sha1(f.read()).hexdigest()
-							
-							print("checking...", end=" ")
-							if downloaded_sha1 == files_sha1[infos[0]]:
-								print("GOOD!")
-								shutil.copyfile(infos[0]+".tmp", infos[0])
-							else:
-								print("ERROR! keeping old file!")
-							os.remove(infos[0]+".tmp")
+						with open(infos[0]+".tmp", "rb") as f:
+							downloaded_sha1 = hashlib.sha1(f.read()).hexdigest()
+						
+						print("checking...", end=" ")
+						if downloaded_sha1 == files_sha1[infos[0]]:
+							print("GOOD!")
+							shutil.copyfile(infos[0]+".tmp", infos[0])
 						else:
-							print("File is ok")
-							# Update modification time
-							os.utime(infos[0], (int(infos[2]),  int(infos[2])))
+							print("ERROR! keeping old file!")
+						os.remove(infos[0]+".tmp")
+					else:
+						print("File is ok")
+						# Update modification time
+						os.utime(infos[0], (int(infos[2]),  int(infos[2])))
 
 		except Exception as inst:
 			print("Error in update!", sys.exc_info())
