@@ -386,7 +386,7 @@ class Installer(Module):
 	def updatePathInformations(self, shard, selected_path):
 		versions = self.getDomainVersionsFromPath(selected_path)
 		disk_usage = shutil.disk_usage(selected_path)
-		if platform.system() == "Unix" and p.isdir(selected_path):
+		if p.isdir(selected_path):
 			total_space = humanize.naturalsize(disk_usage.total)
 			free_space = humanize.naturalsize(disk_usage.free)
 
@@ -402,7 +402,7 @@ class Installer(Module):
 						return
 				self.setE("installer-"+shard+"-message", "This path contain a {} installation with version {}".format(version[0], version[1].split(" ")[0]))
 		else:
-			self.setE("installer-"+shard+"-message", "This path is not correct")
+			self.setE("installer-"+shard+"-message", "This path don't exists and will be created")
 
 	def getServersFromIni(self):
 		if not self.servers:
