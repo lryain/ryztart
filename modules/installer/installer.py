@@ -385,8 +385,8 @@ class Installer(Module):
 
 	def updatePathInformations(self, shard, selected_path):
 		versions = self.getDomainVersionsFromPath(selected_path)
-		disk_usage = shutil.disk_usage(selected_path)
 		if p.isdir(selected_path):
+			disk_usage = shutil.disk_usage(selected_path)
 			total_space = humanize.naturalsize(disk_usage.total, binary=True)
 			free_space = humanize.naturalsize(disk_usage.free, binary=True)
 

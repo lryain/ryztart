@@ -36,10 +36,13 @@ class ConfigIni:
 	def __init__(self, filename):
 		self.file = filename
 		self.config = configparser.ConfigParser()
-		if os.path.isfile(filename):
-			with open(filename,"rb") as f:
-				self.config.read_string(f.read().decode("unicode_escape"))
+		self.refresh()
 	
+	def refresh(self):
+		if os.path.isfile(self.file):
+			with open(self.file,"rb") as f:
+				self.config.read_string(f.read().decode("unicode_escape"))
+
 	def getSections(self):
 		return self.config.sections()
 	
@@ -55,16 +58,16 @@ class ConfigIni:
 		return default
 	
 	def set(self, section, name, value):
-		print(type(section))
-		print(type(name))
-		print(type(value))
 		if not section in self.config:
 			self.config[section] = {}
-		self.config[section][name] = value
+		self.config[section][name] = value.replace("\\", "\\\\")
 		return self
 	
 	def save(self):
 		print("Save {}".format(self.file))
+		path = os.path.dirname(self.file)
+		if not os.path.isdir(path):
+			os.makedirs(path)
 		with open(self.file, "w") as configfile:
 			self.config.write(configfile)
 
@@ -303,7 +306,7 @@ class Module:
 
 	def hideE(self, element):
 		js = r"""let div = document.getElementById("%s")
-		if (div != undefined) {
+		if (div != undefined && div.style.display != "none") {
 			div.setAttribute("data-display", div.style.display)
 			div.style.display = "none"
 		}

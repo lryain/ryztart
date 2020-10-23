@@ -10,6 +10,7 @@ pip install python-gitlab
 pip install PyGObject
 pip install pywebview[gtk]
 pip install humanize
+pip install chevron
 
 # Linux specific
 pip install pyinstaller
