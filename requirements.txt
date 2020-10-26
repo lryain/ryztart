@@ -1,0 +1,6 @@
+wheel
+appdirs
+pyquery
+python-gitlab
+humanize
+chevron

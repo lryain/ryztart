@@ -8,12 +8,13 @@ import hashlib
 import xml.etree.ElementTree as ET
 import lzma
 import appdirs
-import threading
 import subprocess
 import configparser
 import humanize
 
 from os import path as p
+from queue import Queue
+from threading import Thread
 
 from module import Module, ConfigIni
 
@@ -44,20 +45,82 @@ def getClientName():
 
 class ClientInstaller(Module):
 
-	def _removePatchFromList(self, filename):
-		i = 0
-		keep_to_patch = 0
-		for i in range(len(self.patches_to_do)):
-			if filename == self.patches_to_do[i][0]:
-				self.patches_to_do[i][0] = ""
-			if self.patches_to_do[i][0] != "":
-				keep_to_patch += 1
-		return keep_to_patch
+	def _init(self):
+		self.download_queue = Queue(0)
+		self.unpack_queue = Queue(0)
+		
+		self.download_worker = Thread(target=self._downloadFilesFromQueue)
+		self.unpack_worker = Thread(target=self._unpackFilesFromQueue)
+		
+		self.download_worker.setDaemon(True)
+		self.unpack_worker.setDaemon(True)
 
-	def downloadAndInstallFile(self, patch_live_url, eid, filename, patches, last_version, destination, unpack_to=""):
-		self.pool_sema.acquire()
-		keep_to_patch = 1
+		self.download_worker.start()
+		self.unpack_worker.start()
+	
+	
+	def _downloadFilesFromQueue(self):
+		self.log("Starting Thread DownloadWorker")
+		while True:
+			eid, patch_live_url, filename, patches, last_version, destination, unpack_to = self.download_queue.get()
+			self.log("Downloading {}".format(filename))
+			print(patch_live_url, filename, patches, last_version, destination, unpack_to)
+			self._downloadAndInstallFile(patch_live_url, eid, filename, patches, last_version, destination, unpack_to)
+			self.download_queue.task_done()
+	
+	def _unpackFilesFromQueue(self):
+		self.log("Starting Thread UnpackWorker")
+		while True:
+			unpack = self.unpack_queue.get()
+			url = unpack
+			filename = unpack
+			self.log("Unpacking {}".format(unpack))
+			self.unpack_queue.task_done()
+
+	def _setReadyToPlay(self):
+		self.setE("installer-button", "PLAY")
+		self.setupE("installer-button", "onclick", "function() {{ pywebview.api.run('installer', 'Play', '') }}")
+		self.setE("installer-infos", "Ryzom is up to date")
+
+	def _getPatchLiveUrl(self, domain):
+		if domain == "ryzom_dev":
+			return "https://yubo.ryzom.com/patch_live/"
+		return "https://gingo.ryzom.com/patch_live/"
+
+	def _getPatchList(self, domain):
+		# Get the patch version
+		patch_live_url = self._getPatchLiveUrl(domain)
+		url = patch_live_url + "%s.version" % domain
+		
+		patch_version = int(self.downloadFile(url).decode("utf-8").split(" ")[0])
+		xml = self.downloadFile(patch_live_url+"%05d/ryzom_%05d_debug.xml" % (patch_version, patch_version))
+		root = ET.fromstring(xml)
+		total_files = 0
+		files = {}
+		for x in root.findall("_Files/_Files"):
+			versions = []
+			for v in x.findall("_Versions"):
+				values = []
+				for val in v:
+					values.append(int(val.get("value")))
+				versions.append(values)
+			files[x[0].get("value")] = versions
+			total_files += 1
+		
+		unpack_files = {} #Get bnp to unpack
+		for x in root.findall("_Categories/_Category"):
+			bnp_name = ""
+			for v in x.findall("_Files"):
+				bnp_name = v.get("value")
+
+			for v in x.findall("_UnpackTo"):
+				unpack_files[bnp_name[:-4]+"_.ref"] = v.get("value") #Unpack .ref files, not the bnps
+		
+		return (patch_version, files, total_files, unpack_files)
+
+	def _downloadAndInstallFile(self, patch_live_url, eid, filename, patches, last_version, destination, unpack_to=""):
 		download = patches == []
+		print(patches)
 		if patches:
 			print("File need patches")
 			
@@ -128,8 +191,6 @@ class ClientInstaller(Module):
 				print("[%s]-[%s]" % (local_sha1, toRyzomPatchHex(last_version)))
 				self.setE("installer_status_%d" % eid, "<span style='color: red'>&#9632;</span><span class='tooltip'>%s</span>" % filename)
 				unpack_to = False
-			print(eid, self.workers)
-			self.workers[eid] = None
 
 
 		if unpack_to:
@@ -143,65 +204,6 @@ class ClientInstaller(Module):
 				print("BAD !!!!!", result)
 				self.setE("installer_status_%d" % eid, "<span style='color: red'>&#9632;</span><span class='tooltip'>%s</span>" % filename)
 
-		self.pool_sema.release()
-		print("keep", self.patches_to_do)
-		if not keep_to_patch:
-			self._setReadyToPlay()
-
-	def _setReadyToPlay(self):
-		self.setE("installer-button", "PLAY")
-		self.setupE("installer-button", "onclick", "function() {{ pywebview.api.run('installer', 'Play', '') }}")
-		self.setE("installer-infos", "Ryzom is up to date")
-
-
-	def getPatchList(self, domain):
-		# Get the patch version
-		patch_live_url = self.getPatchLiveUrl(domain)
-		url = patch_live_url + "%s.version" % domain
-		
-		patch_version = int(self.downloadFile(url).decode("utf-8").split(" ")[0])
-		#self.setE("installer-infos", "Last Ryzom ({}) version = {}".format(domain, patch_version))
-		xml = self.downloadFile(patch_live_url+"%05d/ryzom_%05d_debug.xml" % (patch_version, patch_version))
-		root = ET.fromstring(xml)
-		total_files = 0
-		files = {}
-		for x in root.findall("_Files/_Files"):
-			versions = []
-			for v in x.findall("_Versions"):
-				values = []
-				for val in v:
-					values.append(int(val.get("value")))
-				versions.append(values)
-			files[x[0].get("value")] = versions
-			total_files += 1
-		
-		unpack_files = {} #Get bnp to unpack
-		for x in root.findall("_Categories/_Category"):
-			bnp_name = ""
-			for v in x.findall("_Files"):
-				bnp_name = v.get("value")
-
-			for v in x.findall("_UnpackTo"):
-				unpack_files[bnp_name[:-4]+"_.ref"] = v.get("value") #Unpack .ref files, not the bnps
-		
-		return (patch_version, files, total_files, unpack_files)
-
-	def getPatchLiveUrl(self, domain):
-		if domain == "ryzom_dev":
-			return "https://yubo.ryzom.com/patch_live/"
-		return "https://gingo.ryzom.com/patch_live/"
-
-
-	def udpateFiles(self, domain):
-		self.id = "installer"
-		self.pool_sema = threading.BoundedSemaphore(value=10)
-		self.setE("installer-infos", "")
-		for filename, patches_needed, version, unpack_to in self.patches_to_do:
-			if filename:
-				self.addToE("installer-infos", "<div id='installer_status_%d' class='installer-file' style='float: left'>&#9633;<span class='tooltip'>%s</span></div>" % (len(self.workers), filename[:-4]))
-				worker = threading.Thread(name = "Thread#%s" % filename, target=self.downloadAndInstallFile, args=(self.getPatchLiveUrl(domain), len(self.workers), filename, patches_needed, version, self.patch_destination, unpack_to))
-				self.workers.append(worker)
-				worker.start()
 
 	def checkNeedUpdate(self, destination, domain):
 		self.id = "installer"
@@ -211,10 +213,7 @@ class ClientInstaller(Module):
 		if not p.isdir(destination+"/unpack"):
 			os.makedirs(destination+"/unpack")
 		
-		# Get local patch version
-		#print(self.modules["Ryzomcfg"].getCfg(destination+"/client_default.cfg").printAll())
-		
-		patch_version, files, total_files, unpack_files = self.getPatchList(domain)
+		patch_version, files, total_files, unpack_files = self._getPatchList(domain)
 		self.workers = []
 		i = len(files.items())+1
 		patches_to_do = []
@@ -297,12 +296,31 @@ class ClientInstaller(Module):
 			self.setE("installer-infos", "{} files need update".format(len(patches_to_do)))
 		else:
 			self._setReadyToPlay()
+	
+	def udpateFiles(self, domain):
+		self.id = "installer"
+		self.setE("installer-infos", "")
+		eid = 0
+		for filename, patches_needed, version, unpack_to in self.patches_to_do:
+			if filename:
+				self.addToE("installer-infos", "<div id='installer_status_{}' class='installer-file' style='float: left'>&#9633;<span class='tooltip'>{}</span></div>".format(eid, filename[:-4]))
+				self.download_queue.put((eid, self._getPatchLiveUrl(domain), filename, patches_needed, version, self.patch_destination, unpack_to))
+				eid += 1
+		self.download_queue.join()
+		self.log("Download finished !");
+		self._setReadyToPlay()
+	
 
-	def _stop(self):
-		return
-		for worker in self.workers:
-			if worker:
-				worker.StopAsked = True
+
+
+
+
+
+
+
+
+
+	
 	
 	def printAllSha1(self, dirs):
 		# This would print all the files and directories
@@ -318,31 +336,25 @@ class ClientInstaller(Module):
 						sha1.update(data)
 				print("%s = %s" % (file, sha1.hexdigest()))
 
-	def getDomainFromClientCfg(self, filename):
-		domain = "ryzom_live"
-		if p.isfile(filename):
-			with open(filename) as f:
-				lines = f.read().split("\n")
-				app_line = ""
-				mode = ""
-				for line in lines:
-					if mode == "application":
-						app_line += line
-						mode = "end"
-					elif mode == "end":
-						app_line += line
-						break
-					elif line[:11] == "Application":
-						mode = "application"
-						print(line)
-						app_line = line
-				if app_line:
-					domain = app_line.split("\"")[1]
-		return domain
-
 	def checkInstallation(self, path):
 		client_name = getClientName()
 		return p.isdir(path+"/cfg/") and p.isdir(path+"/data/") and p.isfile(path+"/client_default.cfg") and p.isfile(path+"/"+client_name)
+
+
+	def _removePatchFromList(self, filename):
+		i = 0
+		keep_to_patch = 0
+		for i in range(len(self.patches_to_do)):
+			if filename == self.patches_to_do[i][0]:
+				self.patches_to_do[i][0] = ""
+			if self.patches_to_do[i][0] != "":
+				keep_to_patch += 1
+		return keep_to_patch
+
+
+
+
+
 
 
 class Installer(Module):
@@ -351,6 +363,7 @@ class Installer(Module):
 		self.servers = None
 		self.profiles = None
 		path = appdirs.user_data_dir("Ryzom", "", roaming=False)
+		self.clientIntaller = ClientInstaller()
 		self.config = ConfigIni(path+"/ryzom.ini")
 		self.version = int(self.config.get("latest", "version", "1"))
 		if self.version < 2:
@@ -358,7 +371,6 @@ class Installer(Module):
 			self.config.set("latest", "version", str(INI_LAST_VERSION))
 	
 	def getUsedZones(self):
-		self.clientIntaller = ClientInstaller()
 		return {"main": 99}
 
 	def getShardName(self, name, default="Atys"):
@@ -382,6 +394,30 @@ class Installer(Module):
 					versions.append((p.basename(x).replace(".version", ""), f.read()))
 			return versions
 		return None
+
+	def getDomainFromClientCfg(self, filename):
+		domain = "ryzom_live"
+		if p.isfile(filename):
+			with open(filename) as f:
+				lines = f.read().split("\n")
+				app_line = ""
+				mode = ""
+				for line in lines:
+					if mode == "application":
+						app_line += line
+						mode = "end"
+					elif mode == "end":
+						app_line += line
+						break
+					elif line[:11] == "Application":
+						mode = "application"
+						print(line)
+						app_line = line
+				if app_line:
+					domain = app_line.split("\"")[1]
+		return domain
+
+
 
 	def updatePathInformations(self, shard, selected_path):
 		versions = self.getDomainVersionsFromPath(selected_path)
@@ -440,13 +476,15 @@ class Installer(Module):
 		profiles = self.getProfilesFromIni(domain)
 		
 		if len(profiles) > 1:
-			self.setE("installer-select-profiles", self.getTemplateV2("profiles", {"profiles": self.templatize(profiles, ("folder_id", "name", "args"))}))
+			profiles = self.templatize(profiles, ("folder_id", "name", "args"))
+			self.selected_profile = profiles[0]["_id_"]
+			self.setE("installer-select-profiles", self.getTemplateV2("profiles", {"profiles": profiles}))
 		self.setupE("installer-selected-server", "value", "\"{}\"".format(shard))
 		self.clientIntaller.checkNeedUpdate(server, domain)
+		self.selected_domain = domain
 
 	def call_SelectServer(self, domain):
 		self.selectServer(domain)
-		self.selected_domain = domain
 
 	def call_SelectProfile(self, profile):
 		self.selected_profile = int(profile)
@@ -503,11 +541,14 @@ class Installer(Module):
 		
 		
 		print(self.selected_domain)
-		os.chdir(self.ryzom_path)
-		return 
+		
+		shard = self.getShardName(self.selected_domain)
+		os.chdir(self.config.get(shard, "location"))
+		profile = self.config.get("profile_{}".format(self.selected_profile))
+		
 		# TODO : Use Ryzom Cfg module
 		if self.selected_profile != "":
-			client_cfg = appdirs.user_data_dir("Ryzom", "", roaming=True)+"/"+self.profiles[self.selected_profile][0]+"/client.cfg";
+			client_cfg = appdirs.user_data_dir("Ryzom", "", roaming=True)+"/"+profile["id"]+"/client.cfg";
 		else:
 			client_cfg = "client.cfg";
 
@@ -524,13 +565,21 @@ class Installer(Module):
 		
 		Module.window.minimize()
 		client_name = getClientName()
-		print(self.selected_profile, self.profiles)
+		
+		print(profile)
+		
+		args = ["./"+client_name]
+		
 		if self.selected_profile != "":
-			print("./"+client_name, "--profile", self.profiles[self.selected_profile][0], self.profiles[self.selected_profile][3])
-			subprocess.call(["./"+client_name, "--profile", self.profiles[self.selected_profile][0]]+self.profiles[self.selected_profile][3].split(" "))
-		else:
-			print("./"+client_name)
-			subprocess.call(["./"+client_name])
+			args.append("--profile")
+			args.append(profile["id"])
+			if "args" in profile:
+				for arg in profile["args"].split(" "):
+					args.append(arg)
+	
+		print(args)
+		subprocess.call(args)
+		
 		Module.window.restore()
 		print("STOP PLAYING")
 		self.setE("installer-infos", "Ryzom not running...<br />")
@@ -582,7 +631,6 @@ class Installer(Module):
 				config = ConfigIni(path+"/ryzom_installer.ini")
 				profiles_size = int(config.get("profiles", "size"))
 				self.log("Found {} profiles: ".format(profiles_size))
-				clientInstaller = ClientInstaller()
 				for i in range(profiles_size):
 					profile_name = "profile_{}".format(i)
 					profile_id = config.get(profile_name, "id")
@@ -590,7 +638,7 @@ class Installer(Module):
 					root = appdirs.user_data_dir("Ryzom", "", roaming=True)
 					config_file = root + profile_id + "/client.cfg"
 					if p.isdir(root+"/save"):
-						domain = clientInstaller.getDomainFromClientCfg(config_file)
+						domain = self.getDomainFromClientCfg(config_file)
 						profile["domain"] = domain
 					profiles.append(profile)
 				self.setHtml("popup-content", self.getTemplateV2("found_profiles", {"profiles": profiles, "cycle": self.t_cycle}))
