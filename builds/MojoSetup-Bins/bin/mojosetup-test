@@ -1,0 +1,27 @@
+#!/bin/bash
+
+SETUPDIR="$1"
+
+if [ -z "$SETUPDIR" ]; then
+    echo "Usage $0 Application.mojo"
+    exit 1
+fi
+
+if [ -L "$0" ]; then
+    binpath=`readlink "$0"`
+else
+    binpath="$0"
+fi
+
+MOJO_DIR=`dirname "$binpath"`/mojosetup/
+MOJO_DIR=`cd $MOJO_DIR; pwd`
+if [ `arch` == "x86_64" ]; then
+    MOJO_BINDIR=$MOJO_DIR/x86_64
+else
+    MOJO_BINDIR=$MOJO_DIR/x86
+fi
+
+export MOJOSETUP_GUIPATH=$MOJO_BINDIR
+export MOJOSETUP_BASE=$SETUPDIR
+$MOJO_BINDIR/mojosetup --log=- "$@"
+
