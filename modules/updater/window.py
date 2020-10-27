@@ -170,7 +170,7 @@ class UpdaterWindow(tk.Tk):
 		frame = tk.Frame(self.frame, bg="#070707")
 		frame.pack(side="top", fill="both", expand=True)
 
-		but = tk.Button(frame, text="Quit", command=lambda: sys.exit())
+		but = tk.Button(frame, text="Start", command=lambda: self.window.destroy())
 		but.pack(padx="10", side="right")
 
 

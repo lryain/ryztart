@@ -72,10 +72,17 @@ Path={}'''.format(install_dir, install_dir, install_dir)
 					with open(desktop_file_name, "w") as f:
 						f.write(desktop_file)
 					os.chmod(desktop_file_name, 0o775)
-					desktop_file_name = os.path.expanduser("~/Bureau/ryztart.desktop")
-					with open(desktop_file_name, "w") as f:
-						f.write(desktop_file)
-					os.chmod(desktop_file_name, 0o775)
+					
+					with open(os.path.expanduser("~/.config/user-dirs.dirs")) as f:
+						user_dirs = f.read().split("\n")
+					for user_dir in user_dirs:
+						if "XDG_DESKTOP_DIR" in user_dir:
+							user_desktop_dir = os.path.expanduser(user_dir.split("=")[1].replace("\"", "").replace("$HOME", "~"))
+							desktop_file_name = user_desktop_dir+"/ryztart.desktop"
+							with open(desktop_file_name, "w") as f:
+								f.write(desktop_file)
+							os.chmod(desktop_file_name, 0o775)
+
 					ryztart_file = '''
 #!/bin/bash
 cd {}
