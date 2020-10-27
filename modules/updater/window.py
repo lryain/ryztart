@@ -32,8 +32,13 @@ class ProgressBar(tk.Canvas):
 		self.parent.update()
 		if value == 100:
 			self.active = False
-			self.parent.root.createEndPage()
+			self.parent.root.createEndInstallPage()
 			return
+		elif value == 101:
+			self.active = False
+			self.parent.root.createEndPage(infos)
+			return
+
 	
 
 class UpdaterWindow(tk.Tk):
@@ -141,7 +146,7 @@ class UpdaterWindow(tk.Tk):
 		
 		self.update_obj(install_dir, progress)
 
-	def createEndPage(self, install_dir=""):
+	def createEndInstallPage(self, install_dir=""):
 		self._clearFrame()
 		
 		label = tk.Label(self.frame, text="Congratulations!", fg="white", bg="#222", bd=0)
@@ -154,4 +159,18 @@ class UpdaterWindow(tk.Tk):
 
 		but = tk.Button(frame, text="Quit", command=lambda: sys.exit())
 		but.pack(padx="10", side="right")
+
+	def createEndPage(self, message=""):
+		self._clearFrame()
+		
+		label = tk.Label(self.frame, text="Patch System", fg="white", bg="#222", bd=0)
+		label.pack(side="top", expand=True)
+		label = tk.Label(self.frame, text=message, fg="orange", bg="#222", bd=0)
+		label.pack(side="top", expand=True)
+		frame = tk.Frame(self.frame, bg="#070707")
+		frame.pack(side="top", fill="both", expand=True)
+
+		but = tk.Button(frame, text="Quit", command=lambda: sys.exit())
+		but.pack(padx="10", side="right")
+
 
