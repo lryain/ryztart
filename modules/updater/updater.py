@@ -52,9 +52,9 @@ class Updater(Module):
 				from PyQt5.QtWebEngineWidgets import QWebEngineView
 			except:
 				progress.setValue(90, "Installing PyQT5...")
-				subprocess.call([install_dir+"/python3.8/opt/python3.8/bin/pip3.8", "install", "pyqt5"])
+				subprocess.call([install_dir+"/python3.8/opt/python3.8/bin/pip3.8", "install", "--upgrade", "--target", install_dir+"/python3.8/opt/python3.8/lib/python3.8/site-packages", "pyqt5"])
 				progress.setValue(95, "Installing PyQTWebEngine...")
-				subprocess.call([install_dir+"/python3.8/opt/python3.8/bin/pip3.8", "install", "pyqtwebengine"])
+				subprocess.call([install_dir+"/python3.8/opt/python3.8/bin/pip3.8", "install", "--upgrade", "--target", install_dir+"/python3.8/opt/python3.8/lib/python3.8/site-packages", "pyqtwebengine"])
 				if platform.system() == "Linux":
 					desktop_file = '''
 [Desktop Entry]
@@ -101,7 +101,8 @@ LD_LIBRARY_PATH=. python3.8/AppRun -X pycache_prefix=cache ryztart.py --uninstal
 		if os.path.isdir(os.path.abspath(os.path.dirname(sys.argv[0]))+"/.git"):
 			self.log("DEVELOPER GIT PROJECT")
 			self.log("-- no update --")
-			progress.parent.root.destroy()
+			progress.setValue(101, "-- no update --")
+			progress.parent.root.after(1000, progress.parent.root.destroy)
 			return
 
 		Module.modules["Updater"] = self
@@ -163,4 +164,5 @@ LD_LIBRARY_PATH=. python3.8/AppRun -X pycache_prefix=cache ryztart.py --uninstal
 		if install_dir:
 			progress.setValue(100, "All updates done!".format(infos[0]))
 		else:
+			time.sleep(3)
 			progress.parent.root.destroy()

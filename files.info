@@ -4,8 +4,8 @@ modules/app/__init__.py 38 1594302720
 modules/ryzomcfg/__init__.py 53 1594305131
 modules/ryzomcfg/ryzomcfg.py 1684 1594174106
 modules/__init__.py 2 1593792960
-modules/updater/updater.py 5434 1603836487
-modules/updater/window.py 5368 1603835890
+modules/updater/updater.py 5716 1603837702
+modules/updater/window.py 5973 1603837827
 modules/updater/__init__.py 64 1603810459
 modules/args_parser/args_parser.py 344 1603834497
 modules/args_parser/__init__.py 37 1594302679
