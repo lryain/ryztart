@@ -9,7 +9,6 @@ class ArgsParser(Module):
 	def parse(self):
 		print("Parsing args...")
 		parser = argparse.ArgumentParser()
-		parser.add_argument("--skip-update", type=int, choices=[0, 1], help="don't update this app from gitlab", default=0)
-		parser.add_argument("--uuid", help="Unique id (uuid) of user")
+		parser.add_argument("--install", type=int, choices=[0, 1], help="start installation process if enabled", default=0)
 		self.parser = parser
 		return parser.parse_args()

@@ -1,0 +1,3 @@
+psutil
+pycrypto
+pyqtwebengine
