@@ -30,13 +30,13 @@ class ProgressBar(tk.Canvas):
 		self.delete(self.info)
 		self.info = self.create_text(self.width/2, 10+self.height/2, font="Lucida 10 bold", text=infos, fill="white")
 		self.parent.update()
-		if value == 100:
-			self.active = False
-			self.parent.root.createEndInstallPage()
-			return
-		elif value == 101:
+		if value == 101:
 			self.active = False
 			self.parent.root.createEndPage(infos)
+			return
+		elif value == 102:
+			self.active = False
+			self.parent.root.createEndInstallPage()
 			return
 
 	
