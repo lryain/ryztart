@@ -164,5 +164,6 @@ LD_LIBRARY_PATH=. python3.8/AppRun -X pycache_prefix=cache ryztart.py --uninstal
 		if install_dir:
 			progress.setValue(100, "All updates done!".format(infos[0]))
 		else:
-			time.sleep(3)
+			progress.setValue(101, "-- updated --")
+			progress.parent.root.after(1000, progress.parent.root.destroy)
 			progress.parent.root.destroy()
