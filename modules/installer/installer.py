@@ -479,6 +479,8 @@ class Installer(Module):
 			profiles = self.templatize(profiles, ("folder_id", "name", "args"))
 			self.selected_profile = profiles[0]["_id_"]
 			self.setE("installer-select-profiles", self.getTemplateV2("profiles", {"profiles": profiles}))
+		else:
+			self.selected_profile = "0"
 		self.setupE("installer-selected-server", "value", "\"{}\"".format(shard))
 		self.clientIntaller.checkNeedUpdate(server, domain)
 		self.selected_domain = domain
