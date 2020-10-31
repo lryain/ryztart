@@ -230,7 +230,7 @@ class ClientInstaller(Module):
 			exedll_name = "exedll_"+ryzom_platforms[platform.system()]+"32_.ref"
 	
 		if platform.system() == "Linux" and not p.isfile(destination+os.sep+"libopenal.so.1"):
-				shutil.copyfile("modules/installer/libopenal.so.1."+platform.machine(), destination+os.sep+"libopenal.so.1")
+			shutil.copyfile("modules/installer/libopenal.so.1."+platform.machine(), destination+os.sep+"libopenal.so.1")
 		
 		total_size = 0
 		all_files = files.items()
@@ -600,6 +600,16 @@ class Installer(Module):
 		
 		servers = self.getServersFromIni()
 		profiles = self.getProfilesFromIni()
+		
+		# Check 
+		if "Atys" in servers:
+			for server in ("Yubo", "Gingo"):
+				if not server in servers:
+					server_path = servers["Atys"].replace("ryzom_live", self.getDomainName(server))
+					if p.isdir(server_path):
+						self.servers[server] = server_path
+						self.config.set(server, "location", server_path)
+						self.config.save()
 		
 		print(servers)
 		print(profiles)

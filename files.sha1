@@ -5,7 +5,7 @@ c9ebac173c14568b73831b815d8a8fae3dac3337  modules/module.py
 3282fbc517251bfee0a2d4437043673afb6776a2  modules/ryzomcfg/ryzomcfg.py
 dd122581c8cd44d0227f9c305581ffcb4b6f1b46  modules/__init__.py
 e5bb914dd7e60179915c4822b5af6af2c49a93de  modules/updater/updater.py
-dda8bdb470848cdfc3151840c4738b604658eb64  modules/updater/window.py
+2e4e4ade73bab718bb098a4266c6897da0e95b5c  modules/updater/window.py
 e5c3793d276c957978b4279e03d27e082c61e1c4  modules/updater/__init__.py
 6399ba31e8f71950e44759ba95dfee41ca18dea1  modules/args_parser/args_parser.py
 51a16eddc41b6ad7ebb1661ffe5c1c9d1558c8a1  modules/args_parser/__init__.py
@@ -13,7 +13,7 @@ ba7b50bba926df90ecb00ff888512c04085e86f5  modules/installer/libopenal.so.1.x86_6
 2941b77404e3665e7fd7d156acc14ec5a399d5c2  modules/installer/found_servers.html
 f704c298cd3bb9550ceb7fc72a8f8d4ed653974a  modules/installer/servers.html
 9649e6dc4b76dd4728f5b07e5356dcd927280bfd  modules/installer/main.html
-f2b10fc2acd8aa15a973125bd1414a55937add0f  modules/installer/installer.py
+cbab07088d0c7cbae9f95f982ee5ce02add4e500  modules/installer/installer.py
 3aae7f44741f1589c7db945562661e535b2a566d  modules/installer/profiles.html
 94c6f9cfe5f09ceb91ef8e3840acfdd487652e90  modules/installer/not_valid_path.html
 b778f88638fe898399ee4af4680de62393d4c796  modules/installer/__init__.py
