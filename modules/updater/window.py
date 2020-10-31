@@ -54,7 +54,7 @@ class UpdaterWindow(tk.Tk):
 	def _clearFrame(self):
 		for widget in self.frame.winfo_children():
 			widget.destroy()
-		
+			
 	def create(self):
 		print("Creating self...")
 		self.title("RyZtart Installation")

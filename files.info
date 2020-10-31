@@ -5,7 +5,7 @@ modules/ryzomcfg/__init__.py 53 1594305131
 modules/ryzomcfg/ryzomcfg.py 1684 1594174106
 modules/__init__.py 2 1593792960
 modules/updater/updater.py 6080 1604158691
-modules/updater/window.py 5985 1604159323
+modules/updater/window.py 5986 1604162593
 modules/updater/__init__.py 64 1603810459
 modules/args_parser/args_parser.py 344 1603834497
 modules/args_parser/__init__.py 37 1594302679
@@ -13,7 +13,7 @@ modules/installer/libopenal.so.1.x86_64 916896 1604159201
 modules/installer/found_servers.html 1722 1603210785
 modules/installer/servers.html 234 1603188417
 modules/installer/main.html 232 1603186329
-modules/installer/installer.py 24742 1604159295
+modules/installer/installer.py 25091 1604162548
 modules/installer/profiles.html 193 1603188542
 modules/installer/not_valid_path.html 177 1600950861
 modules/installer/__init__.py 57 1594825506
