@@ -484,7 +484,7 @@ class Installer(Module):
 			self.selected_profile = profiles[0]["_id_"]
 			self.setE("installer-select-profiles", self.getTemplateV2("profiles", {"profiles": profiles}))
 		else:
-			self.selected_profile = "0"
+			self.selected_profile = profiles[list(profiles.keys())[0]][0]
 		self.setupE("installer-selected-server", "value", "\"{}\"".format(shard))
 		self.clientIntaller.checkNeedUpdate(server, domain)
 		self.selected_domain = domain
@@ -550,9 +550,11 @@ class Installer(Module):
 		print(self.selected_domain)
 		
 		shard = self.getShardName(self.selected_domain)
-		os.chdir(self.config.get(shard, "location"))
+		ryzom_path = self.config.get(shard, "location")
+		retval = os.getcwd()
+		os.chdir(ryzom_path)
 		profile = self.config.get("profile_{}".format(self.selected_profile))
-		
+		print("profile_{}".format(self.selected_profile))
 		# TODO : Use Ryzom Cfg module
 		if self.selected_profile != "":
 			client_cfg = appdirs.user_data_dir("Ryzom", "", roaming=True)+"/"+profile["id"]+"/client.cfg";
@@ -568,7 +570,7 @@ class Installer(Module):
 				client.write(lines)
 		else:
 			with open("client.cfg", "w") as client:
-				client.write("RootConfigFilename = \"{}\";\nPatchWanted = \"0\";".format(self.ryzom_path))
+				client.write("RootConfigFilename = \"{}\";\nPatchWanted = \"0\";".format(ryzom_path))
 		
 		Module.window.minimize()
 		client_name = getClientName()
@@ -587,6 +589,7 @@ class Installer(Module):
 		print(args)
 		subprocess.call(args)
 		
+		os.chdir(retval)
 		Module.window.restore()
 		print("STOP PLAYING")
 		self.setE("installer-infos", "Ryzom not running...<br />")
@@ -611,6 +614,18 @@ class Installer(Module):
 						self.config.set(server, "location", server_path)
 						self.config.save()
 		
+		if profiles:
+			for server in ("Atys", "Yubo", "Gingo"):
+				if not self.getDomainName(server) in profiles:
+					print("missing")
+					pi = "profile_"+server.lower()+"_0"
+					self.config.set(pi, "id", server.lower()+"_0")
+					self.config.set(pi, "domain", self.getDomainName(server))
+					self.config.set(pi, "name", "Default")
+					self.config.set(pi, "args", "")
+					self.config.save()
+					profiles = self.getProfilesFromIni()
+
 		print(servers)
 		print(profiles)
 		
@@ -649,7 +664,10 @@ class Installer(Module):
 			profiles = []
 			if p.isfile(path+"/ryzom_installer.ini"):
 				config = ConfigIni(path+"/ryzom_installer.ini")
-				profiles_size = int(config.get("profiles", "size"))
+				if config.get("profiles", "size"):
+					profiles_size = int(config.get("profiles", "size"))
+				else:
+					profiles_size = 0
 				self.log("Found {} profiles: ".format(profiles_size))
 				for i in range(profiles_size):
 					profile_name = "profile_{}".format(i)
@@ -662,9 +680,10 @@ class Installer(Module):
 						profile["domain"] = domain
 					profiles.append(profile)
 				self.setHtml("popup-content", self.getTemplateV2("found_profiles", {"profiles": profiles, "cycle": self.t_cycle}))
-			else:
-				pi = "profile_0"
-				self.config.set(pi, "id", "0")
+			
+			if not profiles:
+				pi = "profile_atys_0"
+				self.config.set(pi, "id", "atys_0")
 				self.config.set(pi, "domain", "ryzom_live")
 				self.config.set(pi, "name", "Default")
 				self.config.set(pi, "args", "")
