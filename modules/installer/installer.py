@@ -478,12 +478,15 @@ class Installer(Module):
 		
 		server = servers[shard]
 		profiles = self.getProfilesFromIni(domain)
-		
+		print(profiles)
 		if len(profiles) > 1:
 			profiles = self.templatize(profiles, ("folder_id", "name", "args"))
 			self.selected_profile = profiles[0]["_id_"]
 			self.setE("installer-select-profiles", self.getTemplateV2("profiles", {"profiles": profiles}))
+			self.showE("installer-select-profiles")
+			print("ok")
 		else:
+			self.hideE("installer-select-profiles")
 			self.selected_profile = profiles[list(profiles.keys())[0]][0]
 		self.setupE("installer-selected-server", "value", "\"{}\"".format(shard))
 		self.clientIntaller.checkNeedUpdate(server, domain)
