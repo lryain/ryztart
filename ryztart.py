@@ -1,5 +1,7 @@
 import os
+import gc
 import sys
+import time
 import threading
 import platform
 
@@ -25,6 +27,8 @@ Module.args = ArgsParser().parse()
 
 updater = Updater()
 window = UpdaterWindow(updater.updateModules)
+
+
 window.create()
 if Module.args.install == 1:
 	window.createWelcomePage()
@@ -32,7 +36,10 @@ else:
 	window.createProgressBar()
 
 window.mainloop()
+window.quit()
 
+window = None
+gc.collect()
 
 import webview
 

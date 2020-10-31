@@ -207,13 +207,14 @@ class ClientInstaller(Module):
 
 	def checkNeedUpdate(self, destination, domain):
 		self.id = "installer"
-		if not p.isdir(destination+"/data"):
-			os.makedirs(destination+"/data")
+		if not p.isdir(destination+os.sep+"data"):
+			os.makedirs(destination+os.sep+"data")
 
-		if not p.isdir(destination+"/unpack"):
-			os.makedirs(destination+"/unpack")
+		if not p.isdir(destination+os.sep+"unpack"):
+			os.makedirs(destination+os.sep+"unpack")
 		
 		patch_version, files, total_files, unpack_files = self._getPatchList(domain)
+
 		self.workers = []
 		i = len(files.items())+1
 		patches_to_do = []
@@ -228,6 +229,9 @@ class ClientInstaller(Module):
 		else:
 			exedll_name = "exedll_"+ryzom_platforms[platform.system()]+"32_.ref"
 	
+		if platform.system() == "Linux" and not p.isfile(destination+os.sep+"libopenal.so.1"):
+				shutil.copyfile("modules/installer/libopenal.so.1."+platform.machine(), destination+os.sep+"libopenal.so.1")
+		
 		total_size = 0
 		all_files = files.items()
 		
@@ -241,7 +245,7 @@ class ClientInstaller(Module):
 			total_size += version[2]
 			if (filename[:6] != "exedll" or filename == exedll_name) and not filename in ("fonts.bnp", "packedsheets.bnp", "cfg.bnp", "examples.bnp", "user.bnp"):
 				#print(i, filename, version[2])
-				destination_file = destination+"/data/%s" % filename
+				destination_file = destination+os.sep+"data"+os.sep+"%s" % filename
 				if not p.isfile(destination_file): # create an empty file who will be patched
 					f = open(destination_file, "wb")
 					f.close()
@@ -249,14 +253,14 @@ class ClientInstaller(Module):
 				stats = os.stat(destination_file)
 				
 				if filename[-4:] == ".ref" or version[1] != stats.st_size or version[3] != stats.st_mtime: # something wrong with this file (size, mtime or both)
-					with open(destination+"/data/%s" % filename, "rb") as f:
+					with open(destination+os.sep+"data"+os.sep+"%s" % filename, "rb") as f:
 						local_sha1 = hashlib.sha1(f.read()).hexdigest()
 					have_version = None
 					vers = versions[-1]
 					remote_sha1 = toRyzomPatchHex(vers)
 					
 					if remote_sha1 == local_sha1: # in this case, mtime are different but it's the same file. So, we update the mtime
-						os.utime(destination+"/data/%s" % filename, (version[3], version[3]))
+						os.utime(destination+os.sep+"data"+os.sep+"%s" % filename, (version[3], version[3]))
 						print("Same sha1", filename)
 						continue
 					
@@ -529,6 +533,7 @@ class Installer(Module):
 				self.config.set(pi, "args", attrs["data-args"])
 				i += 1
 		self.config.save()
+		self.setup()
 		
 	
 	def call_Update(self, domain):
@@ -596,6 +601,9 @@ class Installer(Module):
 		servers = self.getServersFromIni()
 		profiles = self.getProfilesFromIni()
 		
+		print(servers)
+		print(profiles)
+		
 		if not servers :
 			self.setHtml("popup-content", self.getTemplate("found_servers"))
 			if p.isfile(path+"/ryzom_installer.ini"):
@@ -644,8 +652,20 @@ class Installer(Module):
 						profile["domain"] = domain
 					profiles.append(profile)
 				self.setHtml("popup-content", self.getTemplateV2("found_profiles", {"profiles": profiles, "cycle": self.t_cycle}))
+			else:
+				pi = "profile_0"
+				self.config.set(pi, "id", "0")
+				self.config.set(pi, "domain", "ryzom_live")
+				self.config.set(pi, "name", "Default")
+				self.config.set(pi, "args", "")
+				self.config.save()
+				tmpl = self.getTemplateV2("main", {"button_label": "Checking..."})
+				self.setHtml("main", tmpl)
+				servers_tmpl = self.getTemplateV2("servers", {"servers": self.templatize(servers)})
+				self.setE("installer-servers", servers_tmpl)
+				return self.selectServer("Atys")
 
-		else:
+		if servers and profiles:
 			tmpl = self.getTemplateV2("main", {"button_label": "Checking..."})
 			self.setHtml("main", tmpl)
 			print("---", self.templatize(servers))
