@@ -81,6 +81,7 @@ body {
 	flex: 1;
 	margin: 5px;
 	border-radius: 2px;
+	height: calc(100vh - 85px);
 }
 
 #outer-footer {
