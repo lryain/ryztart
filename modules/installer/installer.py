@@ -3,6 +3,8 @@ import sys
 import re
 import platform
 import glob
+import json
+import stat
 import shutil
 import hashlib
 import xml.etree.ElementTree as ET
@@ -182,8 +184,8 @@ class ClientInstaller(Module):
 			
 			if local_sha1 == toRyzomPatchHex(last_version): #Nice! The file are correct, move it on data
 				print("NICE for "+filename)
-				os.replace(destination+"/unpack/"+filename, destination+"/data/"+filename)
 				if not unpack_to:
+					os.replace(destination+"/unpack/"+filename, destination+"/data/"+filename)
 					self.setE("installer_status_%d" % eid, "<span style='color: lightgreen'>&#9632;</span><span class='tooltip'>%s</span>" % filename)
 					keep_to_patch = self._removePatchFromList(filename)
 			else:
@@ -195,9 +197,25 @@ class ClientInstaller(Module):
 
 		if unpack_to:
 			print("unpack %s to %s" % (filename, unpack_to))
-			result = subprocess.call(["modules/installer/ryzom_client_patcher", "-u", destination+"/data/"+filename, "-d", destination+unpack_to[1:]])
+			if filename[-4:] == ".ref":
+				result = subprocess.call(["modules/installer/ryzom_client_patcher", "-u", destination+"/unpack/"+filename, "-d", destination+os.sep+"unpack"])
+			else:
+				result = subprocess.call(["modules/installer/ryzom_client_patcher", "-u", destination+"/unpack/"+filename, "-d", destination+unpack_to[1:]])
 			if result == 0:
 				print("unpack ok")
+				if filename[-4:] == ".ref":
+					list_unpack_files = {}
+					for unpacked_file in os.listdir(destination+os.sep+"unpack"):
+						if unpacked_file[-4:] == ".ref":
+							continue
+						with open(destination+os.sep+"unpack"+os.sep+unpacked_file, "rb") as f:
+							local_sha1 = hashlib.sha1(f.read()).hexdigest()
+							list_unpack_files[unpacked_file] = local_sha1
+						print("Move", destination+os.sep+"unpack"+os.sep+unpacked_file, destination+unpack_to[1:]+unpacked_file)
+						os.replace(destination+os.sep+"unpack"+os.sep+unpacked_file, destination+unpack_to[1:]+unpacked_file)
+					with open(destination+os.sep+"data"+os.sep+filename ,"w") as f:
+						json.dump(list_unpack_files, f)
+							
 				self.setE("installer_status_%d" % eid, "<span style='color: lightgreen'>&#9632;</span><span class='tooltip'>%s</span>" % filename)
 				keep_to_patch = self._removePatchFromList(filename)
 			else:
@@ -252,7 +270,32 @@ class ClientInstaller(Module):
 
 				stats = os.stat(destination_file)
 				
-				if filename[-4:] == ".ref" or version[1] != stats.st_size or version[3] != stats.st_mtime: # something wrong with this file (size, mtime or both)
+				if filename[-4:] == ".ref":
+					unpack_to = unpack_files[filename]
+
+					uncorrect_file = False
+
+					with open(destination+os.sep+"data"+os.sep+filename ,"rb") as f:
+						try:
+							list_unpack_files = json.load(f)
+						except:
+							list_unpack_files = []
+						else:
+							for unpack_file, remote_sha1 in list_unpack_files.items():
+								if p.isfile(destination+unpack_to[1:]+unpack_file):
+									with open(destination+unpack_to[1:]+unpack_file, "rb") as f:
+										local_sha1 = hashlib.sha1(f.read()).hexdigest()
+										if local_sha1 != remote_sha1:
+											print(unpack_file, remote_sha1, local_sha1)
+											uncorrect_file = True
+								else:
+									print(unpack_file, remote_sha1)
+									uncorrect_file = True
+					
+					if not list_unpack_files or uncorrect_file:
+						patches_to_do.append([filename, [], versions[-1], unpack_to])
+	
+				elif version[1] != stats.st_size or version[3] != stats.st_mtime: # something wrong with this file (size, mtime or both)
 					with open(destination+os.sep+"data"+os.sep+"%s" % filename, "rb") as f:
 						local_sha1 = hashlib.sha1(f.read()).hexdigest()
 					have_version = None
@@ -501,8 +544,8 @@ class Installer(Module):
 	def call_SelectRyzomPath(self, shard):
 		file_types = ("All Files (*.*)", )
 		result = self.openFolderDialog()
-
-		if result and len(result) > 1:
+		print(result)
+		if result and len(result) > 0:
 			selected_path = result[0]
 		else:
 			selected_path = self.getE("installer-"+shard+"-path")["value"]
@@ -590,6 +633,12 @@ class Installer(Module):
 					args.append(arg)
 	
 		print(args)
+		
+		if platform.system() == "Linux": # maybe on macos too
+			# made client exectuable
+			st = os.stat(client_name)
+			os.chmod(client_name, st.st_mode | stat.S_IEXEC)
+			
 		subprocess.call(args)
 		
 		os.chdir(retval)
@@ -602,6 +651,7 @@ class Installer(Module):
 	
 	def setup(self):
 		self.log("Setup...")
+		self.hideE("popup")
 		path = appdirs.user_data_dir("Ryzom", "", roaming=False)
 		
 		servers = self.getServersFromIni()
