@@ -17,9 +17,9 @@ class Api(Module):
 		self.links = {}
 		self.webview = webview
 		Module.window = window
-		with open("data/pub.pem", "rb") as f:
-			self.key = RSA.importKey(f.read())
-		self.key_verifier = PKCS1_v1_5.new(self.key)
+		#with open("data/pub.pem", "rb") as f:
+		#	self.key = RSA.importKey(f.read())
+		#self.key_verifier = PKCS1_v1_5.new(self.key)
 		self.log("Init")
 
 
