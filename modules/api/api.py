@@ -7,9 +7,9 @@ from module import Module
 from pathlib import Path
 from base64 import b64decode
 from importlib import import_module
-from Crypto.Hash import SHA256
-from Crypto.Signature import PKCS1_v1_5
-from Crypto.PublicKey import RSA
+#from Crypto.Hash import SHA256
+#from Crypto.Signature import PKCS1_v1_5
+#from Crypto.PublicKey import RSA
 
 class Api(Module):
 
@@ -54,12 +54,13 @@ class Api(Module):
 	def run(self, signature, module, method, args=""):
 		url = Module.window.get_current_url()
 		if url and url[:8] != "file:///" :
-			sign = b64decode(signature)
-			digest = SHA256.new()
-			digest.update((module+":"+method+":"+args).encode())
-			verified = self.key_verifier.verify(digest, sign)
-			assert verified, "Signature verification failed"
-			print("Successfully verified message")
+			#sign = b64decode(signature)
+			#digest = SHA256.new()
+			#digest.update((module+":"+method+":"+args).encode())
+			#verified = self.key_verifier.verify(digest, sign)
+			#assert verified, "Signature verification failed"
+			#print("Successfully verified message")
+			return
 		else:
 			args = method
 			method = module
