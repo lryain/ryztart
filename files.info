@@ -24,7 +24,7 @@ modules/installer/ryzom_not_found.html 206 1600973261
 modules/installer/ryzom_client_patcher.exe 3702784 1594293593
 modules/installer/main.css 1794 1602813529
 modules/installer/progression.html 74 1600955771
-modules/api/api.py 2052 1603145789
+modules/api/api.py 2072 1605308570
 modules/api/__init__.py 22 1594302744
 modules/api/dialog.html 410 1593792960
 modules/news/__init__.py 42 1599399652

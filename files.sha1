@@ -24,7 +24,7 @@ b9d43fbfb76bef508974d353f8e026e75fb5aaeb  modules/installer/ryzom_not_found.html
 bc738b851fb539dea0966ed2d65c3571c6fd0773  modules/installer/ryzom_client_patcher.exe
 2da451d56f122a96d58d788e6abee7923f8d865f  modules/installer/main.css
 a495f5345a3f33799df91e18a9c31e792eb9a465  modules/installer/progression.html
-82b504dec28cccdde4f4ebc42efac1eeebeb1713  modules/api/api.py
+b25bbd645d2bac0e442e0b1ba42738fb352b356f  modules/api/api.py
 ae5725c9cb4a24fb714b7b102620f0ddc2126997  modules/api/__init__.py
 c9e447e81a2323b4471d3eea6a970e2a8f7e9605  modules/api/dialog.html
 513c8d52654a5c6791515f3d8652a62960fa4ea8  modules/news/__init__.py
