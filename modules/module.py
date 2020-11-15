@@ -40,8 +40,12 @@ class ConfigIni:
 	
 	def refresh(self):
 		if os.path.isfile(self.file):
-			with open(self.file,"rb") as f:
-				self.config.read_string(f.read().decode("unicode_escape"))
+			try:
+				self.config.read(self.file)
+			except Exception as e:
+				print("ERROR: ini file {} contains errors:".format(self.file))
+				print(e)
+				print("-"*40)
 
 	def getSections(self):
 		return self.config.sections()
@@ -183,6 +187,8 @@ class Module:
 	def templatize(self, dictionary, keys=None):
 		final = []
 		for name, values in dictionary.items():
+			if name == "[ADD]": # Special code to add new stuff
+				name = "ADD"
 			item = {"_id_": name}
 			i = 0
 			print(type(values))

@@ -24,7 +24,6 @@
 }
 
 .installer-big-element {
-	color: black;
 	font-weight: bold;
 	padding: 10px;
 	height: 14px;
@@ -68,7 +67,7 @@
 #installer-profiles {
 	width: 60vw;
 	height: calc(100vh - 200px);
-	overflow: scroll;
+	overflow-y: scroll;
 	margin: auto;
 	text-align: left;
 	background-color: #00000099;

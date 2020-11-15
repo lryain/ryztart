@@ -409,9 +409,10 @@ class Installer(Module):
 	def _init(self):
 		self.servers = None
 		self.profiles = None
-		path = appdirs.user_data_dir("Ryzom", "", roaming=False)
 		self.clientIntaller = ClientInstaller()
-		self.config = ConfigIni(path+"/ryzom.ini")
+		self.ryzom_roaming_path = appdirs.user_data_dir("Ryzom", "", roaming=True)
+		self.ryzom_user_path = appdirs.user_data_dir("Ryzom", "", roaming=False)
+		self.config = ConfigIni(self.ryzom_user_path+"/ryzom.ini")
 		self.version = int(self.config.get("latest", "version", "1"))
 		if self.version < 2:
 			self.config.reset()
@@ -434,16 +435,16 @@ class Installer(Module):
 		
 	
 	def getDomainVersionsFromPath(self, path):
-		if p.isfile(path+"/client_default.cfg") and p.isdir(path+"/unpack"):
+		if p.exists(path+os.sep+"client_default.cfg") and p.exists(path+os.sep+"unpack"):
 			versions = []
-			for x in glob.glob(path+"/unpack/ryzom_*.version"):
+			for x in glob.glob(path+os.sep+"unpack"+os.sep+"ryzom_*.version"):
 				with open(x) as f:
 					versions.append((p.basename(x).replace(".version", ""), f.read()))
 			return versions
 		return None
 
-	def getDomainFromClientCfg(self, filename):
-		domain = "ryzom_live"
+	def getDomainFromClientCfg(self, filename, default="ryzom_live"):
+		domain = default
 		if p.isfile(filename):
 			with open(filename) as f:
 				lines = f.read().split("\n")
@@ -466,15 +467,14 @@ class Installer(Module):
 
 
 
-	def updatePathInformations(self, shard, selected_path):
-		versions = self.getDomainVersionsFromPath(selected_path)
-		if p.isdir(selected_path):
+	def updatePathInformations(self, shard, selected_path, versions):
+		if versions != None:
 			disk_usage = shutil.disk_usage(selected_path)
 			total_space = humanize.naturalsize(disk_usage.total, binary=True)
 			free_space = humanize.naturalsize(disk_usage.free, binary=True)
 
 			if versions == None or len(versions) == 0:
-				self.setE("installer-"+shard+"-message", "This path seems not contain a ryzom installation. Check this or let him for a new installation (free space : {} / {}".format(free_space, total_space))
+				self.setE("installer-"+shard+"-message", "This path seems not contain a ryzom installation<br />Change or use this path for new installation (free space : {} / {})".format(free_space, total_space))
 			elif len(versions) == 1:
 				version = versions[0]
 				self.setE("installer-"+shard+"-message", "This path contain a {} installation with version {}".format(version[0], version[1].split(" ")[0]))
@@ -522,15 +522,14 @@ class Installer(Module):
 		server = servers[shard]
 		profiles = self.getProfilesFromIni(domain)
 		print(profiles)
-		if len(profiles) > 1:
-			profiles = self.templatize(profiles, ("folder_id", "name", "args"))
-			self.selected_profile = profiles[0]["_id_"]
-			self.setE("installer-select-profiles", self.getTemplateV2("profiles", {"profiles": profiles}))
-			self.showE("installer-select-profiles")
-			print("ok")
-		else:
-			self.hideE("installer-select-profiles")
-			self.selected_profile = profiles[list(profiles.keys())[0]][0]
+		if not profiles:
+			profiles = {server+"_0": (server+"_0", "Default", "")}
+	
+		profiles = self.templatize(profiles, ("folder_id", "name", "args"))
+		profiles.append({"_id_": "[ADD]", "folder_id": "", "name": "-- Add New Profile --", "args": ""})
+		self.selected_profile = profiles[0]["_id_"]
+		self.setE("installer-select-profiles", self.getTemplateV2("profiles", {"profiles": profiles}))
+		self.showE("installer-select-profiles")			
 		self.setupE("installer-selected-server", "value", "\"{}\"".format(shard))
 		self.clientIntaller.checkNeedUpdate(server, domain)
 		self.selected_domain = domain
@@ -539,7 +538,10 @@ class Installer(Module):
 		self.selectServer(domain)
 
 	def call_SelectProfile(self, profile):
-		self.selected_profile = int(profile)
+		if profile == "[ADD]":
+			print("ADDING NEW PROFILE")
+		else:
+			self.selected_profile = int(profile)
 
 	def call_SelectRyzomPath(self, shard):
 		file_types = ("All Files (*.*)", )
@@ -550,9 +552,10 @@ class Installer(Module):
 		else:
 			selected_path = self.getE("installer-"+shard+"-path")["value"]
 			if not selected_path:
-				selected_path = appdirs.user_data_dir("Ryzom", "", roaming=False)
+				selected_path = self.ryzom_user_path
 		self.setupE("installer-"+shard+"-path", "value", "\""+selected_path.replace("\"", "\\\"")+"\"")
-		self.updatePathInformations(shard, selected_path)
+		versions = self.getDomainVersionsFromPath(selected_path)
+		self.updatePathInformations(shard, selected_path, versions)
 	
 	def call_ValidateRyzomPaths(self, args):
 		for server in ("Atys", "Yubo", "Gingo"):
@@ -573,15 +576,26 @@ class Installer(Module):
 					selected_profiles[domain] = {}
 				pi = "profile_{}".format(i)
 				attrs = element["attributes"]
+				print(i, attrs["data-name"], domain)
 				self.config.set(pi, "id", attrs["data-id"])
-				self.config.set(pi, "domain", attrs["data-domain"])
+				self.config.set(pi, "domain", self.getDomainName(self.getShardName(attrs["data-domain"]))) # sanitize the domain
 				self.config.set(pi, "name", attrs["data-name"])
 				self.config.set(pi, "args", attrs["data-args"])
 				i += 1
+
+		# check missing profiles
+		for domain in ("ryzom_live", "ryzom_dev", "ryzom_test"):
+			if not domain in selected_profiles:
+				print("missing domain {}".format(domain))
+				server = self.getShardName(domain)
+				pi = "profile_"+server.lower()+"_0"
+				self.config.set(pi, "id", server.lower()+"_0")
+				self.config.set(pi, "domain", domain)
+				self.config.set(pi, "name", "Default")
+				self.config.set(pi, "args", "")
 		self.config.save()
 		self.setup()
-		
-	
+
 	def call_Update(self, domain):
 		self.clientIntaller.udpateFiles(domain)
 	
@@ -603,7 +617,7 @@ class Installer(Module):
 		print("profile_{}".format(self.selected_profile))
 		# TODO : Use Ryzom Cfg module
 		if self.selected_profile != "":
-			client_cfg = appdirs.user_data_dir("Ryzom", "", roaming=True)+"/"+profile["id"]+"/client.cfg";
+			client_cfg = self.ryzom_roaming_path+os.sep+profile["id"]+"/client.cfg";
 		else:
 			client_cfg = "client.cfg";
 
@@ -652,71 +666,49 @@ class Installer(Module):
 	def setup(self):
 		self.log("Setup...")
 		self.hideE("popup")
-		path = appdirs.user_data_dir("Ryzom", "", roaming=False)
+		ryzom_default_path = self.ryzom_user_path
 		
+		## Load saved servers and profiles from ryzom.ini
 		servers = self.getServersFromIni()
 		profiles = self.getProfilesFromIni()
 		
-		# Check 
-		if "Atys" in servers:
-			for server in ("Yubo", "Gingo"):
-				if not server in servers:
-					server_path = servers["Atys"].replace("ryzom_live", self.getDomainName(server))
-					if p.isdir(server_path):
-						self.servers[server] = server_path
-						self.config.set(server, "location", server_path)
-						self.config.save()
-		
-		if profiles:
-			for server in ("Atys", "Yubo", "Gingo"):
-				if not self.getDomainName(server) in profiles:
-					print("missing")
-					pi = "profile_"+server.lower()+"_0"
-					self.config.set(pi, "id", server.lower()+"_0")
-					self.config.set(pi, "domain", self.getDomainName(server))
-					self.config.set(pi, "name", "Default")
-					self.config.set(pi, "args", "")
-					self.config.save()
-					profiles = self.getProfilesFromIni()
-
-		print(servers)
-		print(profiles)
+		self.log("We have {} servers : {}".format(len(servers), servers))
+		self.log("We have {} profiles : {}".format(len(profiles), profiles))
 		
 		if not servers :
 			self.setHtml("popup-content", self.getTemplate("found_servers"))
-			if p.isfile(path+"/ryzom_installer.ini"):
-				self.log("ryzom_installer.ini found at {}".format(path))
-				config = ConfigIni(path+"/ryzom_installer.ini")
+			ryzom_intallation_path = ""
+			if p.isfile(ryzom_default_path+os.sep+"ryzom_installer.ini"):
+				self.log("ryzom_installer.ini found at {}".format(ryzom_default_path))
+				config = ConfigIni(ryzom_default_path+os.sep+"ryzom_installer.ini")
 				ryzom_intallation_path = config.get("common", "installation_directory")
-				
-				if ryzom_intallation_path and p.isdir(ryzom_intallation_path):
-					dirs = os.listdir(ryzom_intallation_path)
-					servers = {}
-					versions = {}
-					for dirname in dirs:
-						root = ryzom_intallation_path+"/"+dirname
-						if p.isdir(root):
-							domain_name = self.getShardName(dirname, "")
-							if domain_name != "":
-								if p.isfile(root+ "/client_default.cfg"):
-									versions[domain_name] = [(p.basename(x).replace(".version", ""), x) for x in glob.glob(root+"/unpack/ryzom_*.version")]
-									servers[domain_name] = (root, dirname)
+			
+			if ryzom_intallation_path:
+				self.setE("installer-message", "Installation directory  <strong>{}</strong> found in ryzom_installer.ini<br />".format(ryzom_intallation_path))
 			else:
-				self.log("no ryzom_installer.ini")
+				self.setE("installer-message", "No ryzom_installer.ini or missing installation directory<br />")
+				ryzom_intallation_path = ryzom_default_path
 
 			for server in ("Atys", "Yubo", "Gingo"):
-				if server in servers:
-					self.setupE("installer-"+server.lower()+"-path", "value", "\""+self.htmlEncode(p.normpath(servers[server][0]).replace("\\", "\\\\"))+"\"")
-					self.updatePathInformations(server.lower(), servers[server][0])
-				else:
-					self.setupE("installer-"+server.lower()+"-path", "value", "\""+self.htmlEncode(path+os.sep+self.getDomainName(server)).replace("\\", "\\\\")+"\"")
-					self.updatePathInformations(server.lower(), path)
-				
+				path = ryzom_intallation_path+os.sep+self.getDomainName(server)
+				versions = self.getDomainVersionsFromPath(path)
+				if not versions and ryzom_intallation_path != ryzom_default_path:
+					self.addToE("installer-message", "<strong>{}</strong> installation not found or not valid. Using default one.<br />".format(path))
+					path = ryzom_default_path+os.sep+self.getDomainName(server)
+					versions = self.getDomainVersionsFromPath(path)
+				self.setupE("installer-"+server.lower()+"-path", "value", "\""+path+"\"")
+				self.updatePathInformations(server.lower(), path, versions)
 
+			self.showE("popup")
+			return
+		
 		elif not profiles:
-			profiles = []
-			if p.isfile(path+"/ryzom_installer.ini"):
-				config = ConfigIni(path+"/ryzom_installer.ini")
+			found_profiles = []
+			found_profiles_ids = []
+			i = 0
+			if p.isfile(ryzom_default_path+os.sep+"ryzom_installer.ini"):
+				self.log("ryzom_installer.ini found at {}".format(ryzom_default_path))
+				config = ConfigIni(ryzom_default_path+os.sep+"ryzom_installer.ini")
 				if config.get("profiles", "size"):
 					profiles_size = int(config.get("profiles", "size"))
 				else:
@@ -725,35 +717,61 @@ class Installer(Module):
 				for i in range(profiles_size):
 					profile_name = "profile_{}".format(i)
 					profile_id = config.get(profile_name, "id")
-					profile = {"i": i, "id": profile_id, "name": config.get(profile_name, "name"), "server": config.get(profile_name, "server"), "args": config.get(profile_name, "arguments")}
-					root = appdirs.user_data_dir("Ryzom", "", roaming=True)
-					config_file = root + profile_id + "/client.cfg"
-					if p.isdir(root+"/save"):
+					server = config.get(profile_name, "server")
+					profile = {"i": i, "id": profile_id, "name": config.get(profile_name, "name"), "checked": "checked=\"checked\"", "args": config.get(profile_name, "arguments")}
+					root = self.ryzom_roaming_path
+					config_file = p.join(root, profile_id, "client.cfg")
+					print("Server", p.join(root, profile_id, "save"))
+					domain = self.getDomainFromClientCfg(config_file)
+					profile["shard"] = self.getShardName(domain)
+					profile["domain"] = domain
+					found_profiles.append(profile)
+					found_profiles_ids.append(profile_id)
+					
+			#Check folders
+			folders = {}
+			for ryzom_roaming_folder in os.listdir(self.ryzom_roaming_path):
+				if not ryzom_roaming_folder in found_profiles_ids and p.isdir(self.ryzom_roaming_path+os.sep+ryzom_roaming_folder):
+					config_file = p.join(self.ryzom_roaming_path, ryzom_roaming_folder, "client.cfg")
+					if p.isfile(config_file):
+						i += 1
 						domain = self.getDomainFromClientCfg(config_file)
-						profile["domain"] = domain
-					profiles.append(profile)
-				self.setHtml("popup-content", self.getTemplateV2("found_profiles", {"profiles": profiles, "cycle": self.t_cycle}))
+						if ryzom_roaming_folder.isnumeric():
+							profile = {"i": i, "id": ryzom_roaming_folder, "shard": self.getShardName(domain), "checked": "checked=\"checked\"", "domain": domain, "name": ryzom_roaming_folder, "args": ""}
+						else:
+							profile = {"i": i, "id": ryzom_roaming_folder, "shard": self.getShardName(domain), "checked": "", "domain": domain, "name": "/"+ryzom_roaming_folder, "args": ""}
+						folders[profile["name"]] = profile
+						found_profiles_ids.append(ryzom_roaming_folder)
 			
-			if not profiles:
-				pi = "profile_atys_0"
-				self.config.set(pi, "id", "atys_0")
-				self.config.set(pi, "domain", "ryzom_live")
-				self.config.set(pi, "name", "Default")
-				self.config.set(pi, "args", "")
-				self.config.save()
-				tmpl = self.getTemplateV2("main", {"button_label": "Checking..."})
-				self.setHtml("main", tmpl)
-				servers_tmpl = self.getTemplateV2("servers", {"servers": self.templatize(servers)})
-				self.setE("installer-servers", servers_tmpl)
-				return self.selectServer("Atys")
+			for server, server_path in servers.items():
+				profile_id = p.basename(server_path)
+				if not profile_id in found_profiles_ids and p.isdir(server_path):
+					config_file = p.join(server_path, "client.cfg")
+					if p.isfile(config_file):
+						i += 1
+						domain = self.getDomainFromClientCfg(config_file)
+						profile = {"i": i, "id": profile_id, "shard": self.getShardName(domain), "checked": "", "domain": domain, "name": "/"+profile_id, "args": ""}
+						folders[profile["name"]] = profile
 
-		if servers and profiles:
-			tmpl = self.getTemplateV2("main", {"button_label": "Checking..."})
-			self.setHtml("main", tmpl)
-			print("---", self.templatize(servers))
-			servers_tmpl = self.getTemplateV2("servers", {"servers": self.templatize(servers)})
-			self.setE("installer-servers", servers_tmpl)
-			return self.selectServer("Atys")
+			found_foldersA = []
+			found_foldersB = []
+			for profile in sorted(folders.keys()):
+				if profile[0] != "/":
+					found_foldersA.append(folders[profile])
+				else:
+					found_foldersB.append(folders[profile])
+			found_folders = found_foldersA + found_foldersB
 
-		self.showE("popup")
-		
+			self.setHtml("popup-content", self.getTemplateV2("found_profiles", {"profiles": found_profiles, "folders": found_folders, "cycle": self.t_cycle}))
+			self.showE("popup")
+			return
+
+		tmpl = self.getTemplateV2("main", {"button_label": "Checking..."})
+		self.setHtml("main", tmpl)
+		print("---", self.templatize(servers))
+		servers_tmpl = self.getTemplateV2("servers", {"servers": self.templatize(servers)})
+		self.setE("installer-servers", servers_tmpl)
+		return self.selectServer("Atys")
+
+
+
