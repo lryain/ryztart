@@ -13,7 +13,7 @@ ba7b50bba926df90ecb00ff888512c04085e86f5  modules/installer/libopenal.so.1.x86_6
 f780d7ecd823fad9d774ecf78d26e120504dfe65  modules/installer/found_servers.html
 f704c298cd3bb9550ceb7fc72a8f8d4ed653974a  modules/installer/servers.html
 9649e6dc4b76dd4728f5b07e5356dcd927280bfd  modules/installer/main.html
-a8ce8d3e394a5e4a28c50d2f0e38e1cd01948802  modules/installer/installer.py
+edef7bb66536d0742a524013536c375d0369bf72  modules/installer/installer.py
 3aae7f44741f1589c7db945562661e535b2a566d  modules/installer/profiles.html
 94c6f9cfe5f09ceb91ef8e3840acfdd487652e90  modules/installer/not_valid_path.html
 b778f88638fe898399ee4af4680de62393d4c796  modules/installer/__init__.py
