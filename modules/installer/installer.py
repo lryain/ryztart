@@ -541,7 +541,7 @@ class Installer(Module):
 		if profile == "[ADD]":
 			print("ADDING NEW PROFILE")
 		else:
-			self.selected_profile = int(profile)
+			self.selected_profile = profile
 
 	def call_SelectRyzomPath(self, shard):
 		file_types = ("All Files (*.*)", )
