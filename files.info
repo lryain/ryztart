@@ -13,7 +13,7 @@ modules/installer/libopenal.so.1.x86_64 916896 1604159201
 modules/installer/found_servers.html 1908 1605456396
 modules/installer/servers.html 234 1603188417
 modules/installer/main.html 232 1603186329
-modules/installer/installer.py 29497 1605464011
+modules/installer/installer.py 29595 1605466141
 modules/installer/profiles.html 193 1603188542
 modules/installer/not_valid_path.html 177 1600950861
 modules/installer/__init__.py 57 1594825506
