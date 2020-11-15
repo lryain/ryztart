@@ -412,7 +412,7 @@ class Installer(Module):
 		self.clientIntaller = ClientInstaller()
 		self.ryzom_roaming_path = appdirs.user_data_dir("Ryzom", "", roaming=True)
 		self.ryzom_user_path = appdirs.user_data_dir("Ryzom", "", roaming=False)
-		self.config = ConfigIni(self.ryzom_user_path+"/ryzom.ini")
+		self.config = ConfigIni(self.ryzom_roaming_path+"/ryzom.ini")
 		self.version = int(self.config.get("latest", "version", "1"))
 		if self.version < 2:
 			self.config.reset()
@@ -468,7 +468,7 @@ class Installer(Module):
 
 
 	def updatePathInformations(self, shard, selected_path, versions):
-		if versions != None:
+		if versions != None and p.isdir(selected_path):
 			disk_usage = shutil.disk_usage(selected_path)
 			total_space = humanize.naturalsize(disk_usage.total, binary=True)
 			free_space = humanize.naturalsize(disk_usage.free, binary=True)
@@ -553,7 +553,7 @@ class Installer(Module):
 			selected_path = self.getE("installer-"+shard+"-path")["value"]
 			if not selected_path:
 				selected_path = self.ryzom_user_path
-		self.setupE("installer-"+shard+"-path", "value", "\""+selected_path.replace("\"", "\\\"")+"\"")
+		self.setupE("installer-"+shard+"-path", "value", "\""+selected_path.replace("\"", "\\\"").replace("\\", "\\\\")+"\"")
 		versions = self.getDomainVersionsFromPath(selected_path)
 		self.updatePathInformations(shard, selected_path, versions)
 	
@@ -675,7 +675,7 @@ class Installer(Module):
 		self.log("We have {} servers : {}".format(len(servers), servers))
 		self.log("We have {} profiles : {}".format(len(profiles), profiles))
 		
-		if not servers :
+		if not servers or not "Atys" in servers:
 			self.setHtml("popup-content", self.getTemplate("found_servers"))
 			ryzom_intallation_path = ""
 			if p.isfile(ryzom_default_path+os.sep+"ryzom_installer.ini"):
@@ -696,7 +696,7 @@ class Installer(Module):
 					self.addToE("installer-message", "<strong>{}</strong> installation not found or not valid. Using default one.<br />".format(path))
 					path = ryzom_default_path+os.sep+self.getDomainName(server)
 					versions = self.getDomainVersionsFromPath(path)
-				self.setupE("installer-"+server.lower()+"-path", "value", "\""+path+"\"")
+				self.setupE("installer-"+server.lower()+"-path", "value", "\""+path.replace("\\", "\\\\")+"\"")
 				self.updatePathInformations(server.lower(), path, versions)
 
 			self.showE("popup")
