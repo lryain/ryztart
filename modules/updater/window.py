@@ -7,6 +7,7 @@ class ProgressBar(tk.Canvas):
 	
 	def __init__(self, parent, width, height, color):
 		self.active = True
+		self.lastValue = -1
 		tk.Canvas.__init__(self, parent, bg="#070707", highlightthickness=0)
 		self.parent = parent
 		self.width = width
@@ -23,6 +24,11 @@ class ProgressBar(tk.Canvas):
 	def setValue(self, value, infos=""):
 		if not self.active:
 			return
+		
+		if value == self.lastValue:
+			return
+		
+		self.lastValue = value
 		print("SetValue", value, infos)
 		self.coords(self.fill_rec, (5, 15, (self.width*value)/100, 35))
 		self.delete(self.text)

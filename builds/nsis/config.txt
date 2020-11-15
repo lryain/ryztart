@@ -1,0 +1,5 @@
+;!@Install@!UTF-8!
+Title="RyZtart - The New Ryzom Launcher"
+BeginPrompt="Do you want unzip RyZtart?"
+RunProgram="install.exe"
+;!@InstallEnd@!
