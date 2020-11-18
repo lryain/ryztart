@@ -58,7 +58,6 @@
 
 #ryzom_installer-status {
 	font-size: 11pt;
-	padding: 2px;
 }
 
 
@@ -80,6 +79,7 @@
 	background-color: #000;
 	width: 492px;
 	border-radius: 5px;
+	padding: 5px;
 }
 
 #ryzom_installer-servers select {
