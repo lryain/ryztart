@@ -1,4 +1,6 @@
-import os, sys
+import os
+import sys
+import re
 import traceback
 import configparser
 import string
@@ -8,6 +10,11 @@ import certifi
 import codecs
 import chevron
 import html
+
+
+def _c(name):
+	codes = {"red": "31", "green": "32", "yellow": "33", "blue": "34", "magenta": "35", "cyan": "36", "white": "37", "reset": "39"}
+	return "\033["+codes[name]+"m"
 
 class TemplateFormatter(string.Formatter):
 	def format_field(self, value, spec):
@@ -94,7 +101,8 @@ class Module:
 		pass
 	
 	def __init__(self):
-		self.id = type(self).__name__.lower()
+		self.id = "_".join(re.findall("[A-Z][^A-Z]*", type(self).__name__)).lower()
+		self.html_id = self.id
 		self.links = {}
 		self.tf = TemplateFormatter()
 		self._init()
@@ -131,7 +139,7 @@ class Module:
 		Module.config.save()
 
 	def setApp(self, app, webview):
-		self.app = app
+		Module.app = app
 		Module.webview = webview
 
 	def setup(self):
@@ -170,7 +178,7 @@ class Module:
 				return self.tf.format(template, **values)
 		return "{} not found".format(filename)
 	
-	def getTemplateV2(self, name, values):
+	def getTemplateV2(self, name, values=[]):
 		if ":" in name:
 			module, name = name.split(":")
 		else:
@@ -191,7 +199,6 @@ class Module:
 				name = "ADD"
 			item = {"_id_": name}
 			i = 0
-			print(type(values))
 			if type(values) in (tuple, list):
 				for value in values:
 					if keys:
@@ -232,7 +239,6 @@ class Module:
 
 	def _onDomReady(self):
 		for js in Module.js_in_queue:
-			print(js)
 			self.eval(js)
 		Module.js_in_queue = []
 
@@ -265,6 +271,10 @@ class Module:
 	def getElements(self, search):
 		return Module.window.get_elements(search)
 
+	def getElementName(self, element):
+		if element[0] == "#":
+			return self.html_id + element[1:]
+		return element
 
 	def getE(self, name):
 		e = Module.window.get_elements("#"+name)
@@ -279,23 +289,34 @@ class Module:
 		if (div != undefined) {
 			div.innerHTML = "%s"
 		}
-		 """ % (element, html.replace("\"", "\\\"").replace("\n", ""))
+		 """ % (self.getElementName(element), html.replace("\"", "\\\"").replace("\n", ""))
 		self.eval(js)
 
 	def setupE(self, element, param, value):
 		js = r"""let div = document.getElementById("%s")
-		if (div != undefined) {
+		if (div != undefined)
 			div.%s = %s
-		}
-		 """ % (element, param, value)
+		else
+			console.log("is undefined")
+
+		 """ % (self.getElementName(element), param, value)
 		self.eval(js)
 
 	def addToE(self, element, html):
 		js = r"""let div = document.getElementById("%s")
-		if (div != undefined) {
+		if (div != undefined)
 			div.innerHTML += "%s"
+		else
+			console.log("is undefined")
+		 """ % (self.getElementName(element), html.replace("\"", "\\\"").replace("\n", ""))
+		self.eval(js)
+	
+	def prependToE(self, element, html):
+		js = r"""let div = document.getElementById("%s")
+		if (div != undefined) {
+			div.innerHTML = "%s" + div.innerHTML
 		}
-		 """ % (element, html.replace("\"", "\\\"").replace("\n", ""))
+		 """ % (self.getElementName(element), html.replace("\"", "\\\"").replace("\n", ""))
 		self.eval(js)
 
 	def showE(self, element):
@@ -307,7 +328,7 @@ class Module:
 				div.style.display = "block"
 			
 		}
-		 """ % element
+		 """ % self.getElementName(element)
 		self.eval(js)
 
 	def hideE(self, element):
@@ -316,21 +337,58 @@ class Module:
 			div.setAttribute("data-display", div.style.display)
 			div.style.display = "none"
 		}
-		 """ % element
+		 """ % self.getElementName(element)
 		self.eval(js)
-		
-	def setHtml(self, zone, html):
+
+	def switchE(self, element):
+		js = r"""let div = document.getElementById("%s")
+		if (div != undefined) {
+			if (div.style.display != "none") {
+				div.setAttribute("data-display", div.style.display)
+				div.style.display = "none"
+			} else {
+				if (div.getAttribute("data-display") != "")
+					div.style.display = div.getAttribute("data-display")
+				else
+					div.style.display = "block"
+			}
+		}
+		 """ % self.getElementName(element)
+		self.eval(js)
+
+	def showZone(self, zone):
+		js = r"""let div = document.getElementById("%s-%s")
+		if (div != undefined) {
+			if (div.getAttribute("data-display") != "")
+				div.style.display = div.getAttribute("data-display")
+			else
+				div.style.display = "block"
+			
+		}
+		 """ % (zone, self.id)
+		self.eval(js)
+
+	def hideZone(self, zone):
+		js = r"""let div = document.getElementById("%s-%s")
+		if (div != undefined && div.style.display != "none") {
+			div.setAttribute("data-display", div.style.display)
+			div.style.display = "none"
+		}
+		 """ % (zone, self.id)
+		self.eval(js)
+
+
+	def setZone(self, zone, html):
 		if zone != "popup-content":
 			zone += "-" + self.id
 		js = r"""let div = document.getElementById("%s")
-		console.log(div)
 		if (div != undefined) {
 			div.innerHTML = "%s"
 		}
 		 """ % (zone, html.replace("\"", "\\\"").replace("\n", ""))
 		self.eval(js)
 
-	def addHtml(self, zone, html):
+	def addToZone(self, zone, html):
 		if not html:
 			return
 		js = r"""let div = document.getElementById("%s-%s")
@@ -339,6 +397,15 @@ class Module:
 		}
 		 """ % (zone, self.id, html.replace("\"", "\\\"").replace("\n", ""))
 		self.eval(js)
+
+	def cleanZones(self, zone):
+		js = r"""var elements = document.querySelectorAll('[id^=%s-]');
+		elements.forEach(function(e) {
+			e.innerHTML = ""
+		});
+		 """ % (zone)
+		self.eval(js)
+
 
 	def htmlEncode(self, text):
 		return html.escape(text)
@@ -352,20 +419,31 @@ class Module:
 	def openFolderDialog(self):
 		return Module.window.create_file_dialog(self.webview.FOLDER_DIALOG)
 
-	def downloadFile(self, url, method="GET"):
+	def downloadFile(self, url, method="GET", callback=None):
 		# Todo manage fails
 		response = self.http.request(method, url, preload_content=False)
 		if not response.status == 200:
 			self.error("Downloading %s" % url)
 			return None;
-		return response.read()
+		if callback:
+			final = b""
+			while True:
+				data = response.read(131072)
+				if not data:
+					break
+				callback(len(data))
+				final += data
+			response.release_conn()
+			return final
+		else:
+			return response.read()
 
 	def log(self, text):
-		print("[%s:%s]" % (self.id, traceback.format_stack()[-2].strip().split("\n")[0].split(" ")[-1]), text)
+		print(_c("green")+"[{}:{}]".format(self.id, traceback.format_stack()[-2].strip().split("\n")[0].split(" ")[-1])+_c("yellow"), text, _c("reset"))
 	
 	def error(self, text):
-		print("ERROR: [%s:%s]" % (self.id, traceback.format_stack()[-2].strip().split("\n")[0].split(" ")[-1]), text, "\n"+"-"*72+"\n"+traceback.format_exc()+"-"*72)
+		print(_c("red")+"ERROR: [%s:%s]" % (self.id, traceback.format_stack()[-2].strip().split("\n")[0].split(" ")[-1]), text, "\n"+"-"*72+"\n"+traceback.format_exc()+"-"*72, _c("reset"))
 
 	def warning(self, text):
-		print("WARN: [%s:%s]" % (self.id, traceback.format_stack()[-2].strip().split("\n")[0].split(" ")[-1]), text)
+		print(_c("magenta")+"WARN: [%s:%s]" % (self.id, traceback.format_stack()[-2].strip().split("\n")[0].split(" ")[-1]), text, _c("reset"))
 

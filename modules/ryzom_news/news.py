@@ -1,0 +1,15 @@
+import os
+import sys
+from pyquery import PyQuery as pq
+from module import Module
+
+class RyzomNews(Module):
+	
+	def getUsedZones(self):
+		return {"main": 100}
+	
+	def setup(self):
+		self.log("Setup News")
+		html = pq("https://app.ryzom.com/app_releasenotes/index.php")
+		body = html(".ryzom-ui-body")
+		self.setZone("main", body.html())

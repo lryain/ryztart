@@ -1,2 +1,3 @@
-from . import installer
-instance = installer.Installer()
+from .installer import Installer
+from .window import InstallerWindow
+

@@ -1,0 +1,5 @@
+<select id="ryzom_installer-selected-profile" onchange="pywebview.api.run('ryzom_installer', 'SelectProfile', this.value)">
+{{#profiles}}
+<option value="{{_id_}}">{{name}}</option>
+{{/profiles}}
+</select>
