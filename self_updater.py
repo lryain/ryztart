@@ -6,11 +6,20 @@ import gitlab
 
 class SelfUpdater():
 
-	def __init__(self, progress):
+	def __init__(self, progress, colors):
 		self.progress = progress
+		self.colors = colors
 	
 	def log(self, log):
-		print("[SelfUpdater]", log)
+		print(self.colors("green"), "[SelfUpdater]", log, self.colors("reset"))
+
+	def warning(self, log):
+		print(self.colors("magenta"), "[SelfUpdater]", log, self.colors("reset"))
+
+	def error(self, log):
+		print(self.colors("red"), "[SelfUpdater]", log, self.colors("reset"))
+
+
 	
 	def run(self):
 		if os.path.isdir(os.path.abspath(os.path.dirname(sys.argv[0]))+"/.git"):
@@ -40,23 +49,25 @@ class SelfUpdater():
 			infos = file_info.split(" ")
 			self.progress.setValue(round((100*done)/total), "Updating File {}...".format(infos[0]))
 
-			if infos[0][-4:] != ".tmp" and not "__pycache__" in infos[0]:
+			if len(infos) > 2 and infos[0][-4:] != ".tmp" and not "__pycache__" in infos[0]:
+				need_log = False
 				local_sha1 = ""
 				if os.path.isfile(infos[0]):
 					stats = os.stat(infos[0])
 					if int(infos[1]) != stats.st_size or int(infos[2]) != stats.st_mtime:
 						if int(infos[1]) != stats.st_size:
-							print("{} Have bad size, checking sha1...".format(infos[0]), end=" ")
+							self.warning("{} size error: {} vs {}...".format(infos[0], stats.st_size, infos[1]))
 						else:
-							print("{} Have bad mtime, checking sha1...".format(infos[0]), end=" ")
+							self.warning("{} mtime error: {} vs {}...".format(infos[0], stats.st_mtime, infos[2]))
 						
 						with open(infos[0], "rb") as f:
 							local_sha1 = hashlib.sha1(f.read()).hexdigest()
+						need_log = True
 				else:
 					local_sha1 = "no file"
 				
 				if local_sha1 and infos and infos[0] in files_sha1 and local_sha1 != files_sha1[infos[0]]:
-					print("{} Sha1 differs, updating...".format(infos[0]), end=" ")
+					self.error("{} Sha1 differs, updating...".format(infos[0]))
 					
 					with open(infos[0]+".tmp","wb") as f:
 						project.files.raw(infos[0], ref="master", streamed=True, action=f.write)
@@ -64,17 +75,22 @@ class SelfUpdater():
 					with open(infos[0]+".tmp", "rb") as f:
 						downloaded_sha1 = hashlib.sha1(f.read()).hexdigest()
 					
-					print("checking...", end=" ")
 					if downloaded_sha1 == files_sha1[infos[0]]:
-						print("GOOD!")
+						self.log("Patched successfuly!")
 						shutil.copyfile(infos[0]+".tmp", infos[0])
 					else:
-						print("ERROR! keeping old file!")
-					os.remove(infos[0]+".tmp")
+						#Todo: manage this error better
+						self.error("Patched corrumpted...")
+						os.remove(infos[0]+".tmp")
+				elif need_log:
+					self.log("OK")
 
 				# Update modification time
-				if len(infos) > 2:
-					os.utime(infos[0], (int(infos[2]), int(infos[2])))
+				stats = os.stat(infos[0])
+				print("before:", stats.st_mtime)
+				os.utime(infos[0], (int(infos[2]), int(infos[2])))
+				stats = os.stat(infos[0])
+				print("after:", stats.st_mtime)
 			done += 1
 
 		self.progress.setValue(101, "-- updated --")
