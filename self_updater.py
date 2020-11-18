@@ -30,12 +30,12 @@ class SelfUpdater():
 		gl = gitlab.Gitlab("https://gitlab.com")
 		project = gl.projects.get(19710616)
 
-		#files_infos = project.files.raw("files.info", ref="master").decode("utf-8").split("\n")
-		#files_hashes = project.files.raw("files.sha1", ref="master").decode("utf-8").split("\n")
-		with open("files.info") as f:
-			files_infos = f.read().split("\n")
-		with open("files.sha1") as f:
-			files_hashes = f.read().split("\n")
+		files_infos = project.files.raw("files.info", ref="master").decode("utf-8").split("\n")
+		files_hashes = project.files.raw("files.sha1", ref="master").decode("utf-8").split("\n")
+		#with open("files.info") as f:
+		#	files_infos = f.read().split("\n")
+		#with open("files.sha1") as f:
+		#	files_hashes = f.read().split("\n")
 
 		files_sha1 = {}
 		for files_hash in files_hashes:
@@ -69,6 +69,10 @@ class SelfUpdater():
 				if local_sha1 and infos and infos[0] in files_sha1 and local_sha1 != files_sha1[infos[0]]:
 					self.error("{} Sha1 differs, updating...".format(infos[0]))
 					
+					dirname = os.path.dirname(infos[0])
+					if not os.path.isdir(dirname):
+						os.makedirs(dirname)
+
 					with open(infos[0]+".tmp","wb") as f:
 						project.files.raw(infos[0], ref="master", streamed=True, action=f.write)
 
@@ -87,10 +91,8 @@ class SelfUpdater():
 
 				# Update modification time
 				stats = os.stat(infos[0])
-				print("before:", stats.st_mtime)
 				os.utime(infos[0], (int(infos[2]), int(infos[2])))
 				stats = os.stat(infos[0])
-				print("after:", stats.st_mtime)
 			done += 1
 
 		self.progress.setValue(101, "-- updated --")
