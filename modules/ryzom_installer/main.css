@@ -1,0 +1,134 @@
+#main-ryzom_installer {
+	margin: 5px 10px;
+	font-family: 'Prosto One';
+}
+
+#main-ryzom_ryzom_installer ul {
+	margin: 0;
+	padding-left: 10px;
+	list-style-type: none;
+}
+
+#main-ryzom_ryzom_installer li {
+	background-color: #8EC7FF;
+	color: #000000;
+	padding: 4px;
+}
+
+
+#main-ryzom_ryzom_installer h5 {
+	color: #000000;
+	background-color: #1E90FF;
+	margin: 10px 0 0 0;
+	padding: 5px;
+}
+
+.ryzom_installer-big-element {
+	font-weight: bold;
+	padding: 10px;
+	height: 14px;
+	border-radius: 5px;
+}
+
+
+#ryzom_installer-button {
+	padding: 10px;
+	height: 40px;
+	color: black;
+	font-weight: bold;
+	background-color: orange;
+	border: 1px solid black;
+	border-radius: 5px;
+	line-height: 50px;
+	text-decoration: none;
+}
+
+.ryzom_installer-bnpslot {
+	display: inline-block;
+	float: left;
+	width: 10px;
+	height: 10px;
+	background-color: #000;
+	border: 1px solid #111;
+}
+
+.ryzom_installer-bnpslot:hover .tooltip {
+	visibility: visible;
+}
+
+#ryzom_installer-status {
+	font-size: 11pt;
+	padding: 2px;
+}
+
+
+#ryzom_installer-file_progress {
+	width: 0%;
+	height: 10px;
+	background-color: orange;
+	margin-bottom: 2px;
+}
+
+#ryzom_installer-content {
+	display: flex;
+	align-items: center;
+	flex: 1;
+}
+
+#ryzom_installer-infos {
+	color: orange;
+	background-color: #000;
+	width: 492px;
+	border-radius: 5px;
+}
+
+#ryzom_installer-servers select {
+	margin: 5px;
+	padding: 0 10px;
+	height: 40px;
+	border-radius: 5px;
+}
+
+#ryzom_installer-profiles {
+	width: 60vw;
+	height: calc(100vh - 200px);
+	overflow-y: scroll;
+	margin: auto;
+	text-align: left;
+	background-color: #00000099;
+	border-radius: 5px;
+}
+
+#ryzom_installer-profiles label {
+	font-size: 14pt;
+}
+
+#ryzom_installer-profiles .args {
+	display: inline-block;
+	font-size: 10pt;
+	float: right;
+}
+
+#ryzom_installer-profiles .domain {
+	font-size: 10pt;
+	color: orange;
+}
+
+.ryzom_installer-button {
+	margin: 5px;
+	padding: 10px;
+	height: 40px;
+	color: white;
+	font-weight: bold;
+	border: 1px solid black;
+	background-color: #08c;
+	border-radius: 5px;
+	line-height: 40px;
+	text-decoration: none;
+}
+
+#ryzom_installer-progress-bar {
+	height: 20px;
+	background-color: orange;
+	border-radius: 5px;
+}

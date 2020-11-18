@@ -1,8 +1,12 @@
 import os
 import time
-import threading
 import queue
+import pkgutil
+import threading
+from pathlib import Path
 from module import Module
+from base64 import b64decode
+from importlib import import_module
 
 class App(Module):
 	dom_ready = False
@@ -13,16 +17,60 @@ class App(Module):
 	def exit(self):
 		print("EXIT")
 		self.threadQueue.put(("STOP","","", False))
-		#for name, module in self.modules_threads.items():
-		#	module.join()
-	#	Module.window.destroy()
 
 	def _init(self):
-		print("ici")
 		self.threadQueue = queue.Queue()
 
+	def initWebview(self, webview, window):
+		self.links = {}
+		self.webview = webview
+		Module.window = window
+		#with open("data/pub.pem", "rb") as f:
+		#	self.key = RSA.importKey(f.read())
+		#self.key_verifier = PKCS1_v1_5.new(self.key)
+		self.log("Init")
+
+
+	def loadModules(self):
+		for (_, name, _) in pkgutil.iter_modules([os.path.join(Path(__file__).parent.parent.parent, "modules/")]):
+			self.log(name)
+			if name != "module" and name != "app":
+				module = import_module(name, package=__name__)
+				name = name.lower()
+				if hasattr(module, "instance"):
+					Module.modules[name] = module.instance
+					module.instance.setApp(self, self.webview)
+
+	def stopModules(self):
+		self.saveConfig()
+		for name, module in Module.modules.items():
+			print(name)
+			module.stop()
+
+	def getModule(self, name):
+		if name in Module.modules:
+			return Module.modules[name]
+		return None
+
+	def run(self, module, method, args="", signature=""):
+		url = Module.window.get_current_url()
+		if url and url[:8] != "file:///" :
+			#sign = b64decode(signature)
+			#digest = SHA256.new()
+			#digest.update((module+":"+method+":"+args).encode())
+			#verified = self.key_verifier.verify(digest, sign)
+			#assert verified, "Signature verification failed"
+			#print("Successfully verified message")
+			return
+		self.log("{}:{} {}".format(module, method, args)) 
+		if module in Module.modules:
+			Module.modules[module].call(method, args)
+		else:
+			self.error("No module found: {}".format(module))
+
+
 	def call_Refresh(self, args=""):
-		contents = {"header": {}, "main": {}, "popup": {}, "footer": {}}
+		contents = {"header": {}, "main": {}, "popup": {}, "footer": {}, "menu": {}}
 
 		css = ""
 		for name, module in Module.modules.items():
@@ -31,13 +79,13 @@ class App(Module):
 			if css_module:
 				css += "<link href=\"%s\" rel=\"stylesheet\">\n" % self.modules[name].getCssFile()
 			zones = module.getUsedZones()
-			self.log("	"+", ".join(zones))
 			for zone in contents:
 				if zone in zones:
 					zone_prio = zones[zone]
 					if not zone_prio in contents[zone]:
 						contents[zone][zone_prio] = []
-					contents[zone][zone_prio].append("<div class=\"zone\" id=\"{}-{}\"></div>".format(zone, name))
+					self.log("Added zone {} for module {}".format(zone, name))
+					contents[zone][zone_prio].append("<div class=\"zone\" data-display=\"block\" style=\"display: none\" id=\"{}-{}\"></div>".format(zone, name))
 
 		zones_html = {}
 		for zone in contents:
@@ -62,24 +110,26 @@ class App(Module):
 		html = html.replace("{{header}}", header_html)
 		html = html.replace("{{footer}}", footer_html)
 		html = html.replace("{{main}}", zones_html["main"])
+		html = html.replace("{{menu}}", zones_html["menu"])
 		html = html.replace("{{popup}}", zones_html["popup"])
 		html = html.replace("{{css}}", css)
 	
 		Module.window.load_html(html)
-		print("Waiting for dom ready...")
+		self.log("Waiting for dom ready...")
 		while not self.dom_ready:
 			time.sleep(0.1)
 
-		print("Dom ready !")
+		self.log("Dom ready !")
+		self.hideE("popup")
 		self._onDomReady()
+
 		self.modules_threads = {}
+		self.log("Starting setup threads for all modules")
 		for module in Module.modules:
-			print("Start setup {}...".format(module))
 			t = threading.Thread(target=Module.modules[module].setup)
 			self.modules_threads[module] = t
 			t.start()
 		
-		print("Waiting...")
 		while True:
 			name, callback, args, new_thread = self.threadQueue.get()
 			if name == "STOP":
@@ -93,28 +143,29 @@ class App(Module):
 				self.log("Call {} {}...".format(name, callback))
 				Module.modules[name].call(callback, args)
 
-	def call_OpenInBrowser(self, args=""):
-		print("ooo")
-		with open("preview_debug.html", "w") as f:
-			f.write(self.getE("html")["innerHTML"])
-		# LINUX
-		os.system("xdg-open file://"+os.getcwd()+"/preview_debug.html")
+	def call_OpenMenu(self, args=""):
+		self.showE("menu")
+
+	def call_SwitchMenu(self, args=""):
+		self.switchE("menu")
+
+	def addModuleZone(self, zone, module, prepend=False):
+		if prepend:
+			self.prependToE(zone, "<div class=\"zone\" data-display=\"block\" style=\"display: none\" id=\"{}-{}\"></div>".format(zone, module))
+		else:
+			self.addToE(zone, "<div class=\"zone\" data-display=\"block\" style=\"display: none\" id=\"{}-{}\"></div>".format(zone, module))
 
 	def onLoaded(self):
-		print("Dom Ready")
 		self.dom_ready = True
 		Module.window.loaded -= self.onLoaded
 	
 	def onClosing(self):
 		print("Closing-----------------------------------------------------------------------------")
 		Module.StopAsked = True
-		Module.modules["api"].stopModules()
+		self.stopModules()
 		#self.exit()
 	
 	def onClosed(self):
 		print("Closed")
 		Module.StopAsked = True
-		Module.modules["api"].stopModules()
-		#self.exit()
-
-instance = 	App()
+		self.stopModules()
