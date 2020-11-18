@@ -35,7 +35,7 @@ body {
 
 #title {
 	border-right: 0 !important;
-	padding-left: 10px;
+	padding-left: 5px;
 }
 
 #title h1 {
@@ -58,39 +58,68 @@ body {
 	line-height: 10px;
 }
 
+#center {
+	display: flex;
+	flex-direction: both;
+}
+
+#menu {
+	float: left;
+	margin: 0px 5px 10px 0;
+	border-radius: 0 0 5px 0;
+	padding: 10px;
+	background-color: #111;
+}
+
+
+#menu-open-icon {
+	font-weight: bold;
+	text-align: center;
+	border-radius: 6px;
+	padding: 5px;
+}
+
+#menu-content {
+	display: flex;
+	flex-direction: column;
+}
+
+.menu-icon {
+	border: 1px solid #444;
+	background-color: #222;
+	border-radius: 5px;
+}
+
+.menu-icon:hover {
+	border: 1px solid #000;
+	background-color: orange;
+	cursor: pointer
+}
+
+
 #content {
 	display: flex;
 	flex: 1;
 	flex-direction: both;
-
-}
-
-#left {
-	display: flex;
-	flex-direction: column;
-	flex: 0;
-	margin: 5px;
-	border-radius: 2px;
-	width: 100px;
-	background-color: #000000cc;
 }
 
 #main {
 	display: flex;
 	flex-direction: column;
 	flex: 1;
-	margin: 5px;
 	border-radius: 2px;
-	height: calc(100vh - 85px);
+	height: calc(100vh - 65px);
 }
 
 #outer-footer {
 	font-size: 10pt;
-	background-color: black;
+	background-color: #111;
 	font-family: 'Share Tech Mono';
 	color: lightgreen;
-	padding: 4px;
-	height: 24px;
+	padding: 5px;
+	height: 15px;
+	margin-right: 10px;
+	border-radius: 0 5px 0 0;
 }
 
 .hbox {
@@ -110,6 +139,14 @@ body {
 
 .float-right {
 	float: right;
+}
+
+.flex1 {
+	flex: 1;
+}
+
+.padding5 {
+	padding: 5px;
 }
 
 #popup {
@@ -138,14 +175,21 @@ body {
 	visibility: hidden;
 	color: white;
 	border: 1px solid orange;
+	font-weight: bold;
+	font-size: 11pt;
+	font-family: 'Prosto One';
 	text-align: center;
 	border-radius: 6px;
 	padding: 5px;
 	background-color: black;
 	position: absolute;
-	top: 10px;
-	right: 10px;
+	top: 5px;
+	right: 5px;
 	z-index: 1;
+}
+
+.tooltip-hover:hover .tooltip {
+	visibility: visible;
 }
 
 .warning {
@@ -154,10 +198,6 @@ body {
 	margin: 5px;
 	color: red;
 	font-weight: bold;
-}
-
-.installer-file:hover .tooltip {
-	visibility: visible;
 }
 
 .padding-10 {
