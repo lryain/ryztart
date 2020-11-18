@@ -74,7 +74,17 @@ if __name__ == "__main__":
 	updater = SelfUpdater(progress, _c)
 	updater.run()
 
-	if Module.args.install == 1:
+	if not window:
+		print("-"*70)
+		print("-"*70)
+		print("-"*70)
+		print(_c("green")+"Please restart RyZtart"+_c("reset"))
+		print("-"*70)
+		print("-"*70)
+		print("-"*70)
+		sys.exit(0)
+
+	if args.install == 1:
 		window.createWelcomePage()
 	else:
 		window.mainloop()
