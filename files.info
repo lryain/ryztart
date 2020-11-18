@@ -1,11 +1,8 @@
 modules/module.py 11485 1605704376
-modules/__pycache__/module.cpython-35.pyc 13868 1603484720
 modules/ryzom_content_manager/content_manager.py 1555 1605704376
 modules/ryzom_content_manager/__init__.py 79 1605704376
 modules/ryzom_content_manager/menu.html 613 1605704376
 modules/ryzom_content_manager/main.css 22 1605704376
-modules/app/__pycache__/__init__.cpython-35.pyc 193 1603484721
-modules/app/__pycache__/app.cpython-35.pyc 4132 1603484721
 modules/app/app.py 5281 1605704376
 modules/app/__init__.py 38 1594302720
 modules/ryzom_cfg/__init__.py 53 1605704376
@@ -31,12 +28,8 @@ modules/__init__.py 2 1593792960
 modules/updater/updater.py 8609 1605703878
 modules/updater/window.py 6079 1605703763
 modules/updater/__init__.py 64 1605703875
-modules/args_parser/__pycache__/__init__.cpython-35.pyc 195 1603484721
-modules/args_parser/__pycache__/args_parser.cpython-35.pyc 848 1603484721
 modules/args_parser/args_parser.py 192 1605704376
 modules/args_parser/__init__.py 37 1594302679
-modules/installer/__pycache__/__init__.cpython-35.pyc 184 1603484721
-modules/installer/__pycache__/updater.cpython-35.pyc 4041 1603484721
 modules/installer/installer.py 5954 1605704376
 modules/installer/window.py 6731 1605704376
 modules/installer/__init__.py 70 1605704376
