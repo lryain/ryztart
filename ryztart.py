@@ -71,7 +71,7 @@ if __name__ == "__main__":
 
 		progress = PrintProgress()
 
-	updater = SelfUpdater(progress)
+	updater = SelfUpdater(progress, _c)
 	updater.run()
 
 	if Module.args.install == 1:
