@@ -49,16 +49,24 @@ class ClientInstaller(Module):
 		self.html_id = "ryzom_installer"
 
 		self.download_queue = Queue(0)
-		self.unpack_queue = Queue(0)
+		self.uncompress_queueA = Queue(0)
+		self.uncompress_queueB = Queue(0)
+		self.writedisk_queue = Queue(0)
 		
 		self.download_worker = Thread(target=self._downloadFilesFromQueue)
-		self.unpack_worker = Thread(target=self._unpackFilesFromQueue)
+		self.uncompress_workerA = Thread(target=self._uncompressFilesFromQueueA)
+		self.uncompress_workerB = Thread(target=self._uncompressFilesFromQueueB)
+		self.writedisk_worker = Thread(target=self._writediskFilesFromQueue)
 		
 		self.download_worker.setDaemon(True)
-		self.unpack_worker.setDaemon(True)
+		self.uncompress_workerA.setDaemon(True)
+		self.uncompress_workerB.setDaemon(True)
+		self.writedisk_worker.setDaemon(True)
 
 		self.download_worker.start()
-		self.unpack_worker.start()
+		self.uncompress_workerA.start()
+		self.uncompress_workerB.start()
+		self.writedisk_worker.start()
 
 		ryzom_platforms = {"Linux": "linux", "Darwin" : "osx", "Windows": "win"}
 		ryzom_architectures = {"Linux": ("32", "64"), "Windows": ("32", "64"), "Darwin": ("", "")}
@@ -77,18 +85,71 @@ class ClientInstaller(Module):
 		self.log("Starting Thread DownloadWorker")
 		while True:
 			eid, patch_live_url, filename, patches, last_version, destination, unpack_to = self.download_queue.get()
-			self.log("Downloading {}...".format(filename))
-			self._downloadAndInstallFile(patch_live_url, eid, filename, patches, last_version, destination, unpack_to)
+			if eid != "#finished":
+				self.log("Downloading {}...".format(filename))
+				self.setE("#-status", "Downloading: <span style='color: #ffffff'>{}</span>".format(filename))
+				self.setupE("#-status_%d" % eid, "style.backgroundColor", "\"white\"")
+				self._downloadAndInstallFile(eid, patch_live_url, filename, patches, last_version, destination, unpack_to)
+			else:
+				self.uncompress_queueB.put(("#finished", "", "", "", "", ""))
+				self.uncompress_queueA.put(("#finished", "", "", "", "", ""))
 			self.download_queue.task_done()
 	
-	def _unpackFilesFromQueue(self):
-		self.log("Starting Thread UnpackWorker")
+	def _uncompressFilesFromQueueA(self):
+		self.log("Starting Thread UncompressWorker A")
 		while True:
-			unpack = self.unpack_queue.get()
-			url = unpack
-			filename = unpack
-			self.log("Unpacking {}".format(unpack))
-			self.unpack_queue.task_done()
+			eid, destination, filename, compressed, wanted_sha1, unpack_to = self.uncompress_queueA.get()
+			if eid != "#finished":
+				self.log("Uncompress {}".format(filename))
+				self.setupE("#-status_%d" % eid, "style.backgroundColor", "\"yellow\"")
+				uncompressed = lzma.decompress(compressed)
+				self.setE("#-status", "Uncompressed: <span style='color: #ffffff'>{}</span>".format(filename))
+				local_sha1 = hashlib.sha1(uncompressed).hexdigest()
+				if local_sha1 == wanted_sha1:
+					self.writedisk_queue.put((eid, destination, filename, uncompressed, unpack_to))
+			else:
+				self.writedisk_queue.put(("#finished", "", "", "", ""))
+			self.uncompress_queueA.task_done()
+
+	def _uncompressFilesFromQueueB(self):
+		self.log("Starting Thread UncompressWorker B")
+		while True:
+			eid, destination, filename, compressed, wanted_sha1, unpack_to = self.uncompress_queueB.get()
+			if eid != "#finished":
+				self.log("Uncompress {}".format(filename))
+				self.setupE("#-status_%d" % eid, "style.backgroundColor", "\"yellow\"")
+				uncompressed = lzma.decompress(compressed)
+				self.setE("#-status", "Uncompressed: <span style='color: #ffffff'>{}</span>".format(filename))
+				local_sha1 = hashlib.sha1(uncompressed).hexdigest()
+				if local_sha1 == wanted_sha1:
+					self.writedisk_queue.put((eid, destination, filename, uncompressed, unpack_to))
+			else:
+				self.writedisk_queue.put(("#finished", "", "", "", ""))
+			self.uncompress_queueB.task_done()
+
+	def _writediskFilesFromQueue(self):
+		self.log("Starting Thread WriteDiskWorker")
+		self.need_finish = 2
+		while True:
+			eid, destination, filename, uncompressed, unpack_to = self.writedisk_queue.get()
+			if eid != "#finished":
+				self.log("Writing {}".format(filename))
+				self.setupE("#-status_%d" % eid, "style.backgroundColor", "\"lightgreen\"")
+				if not unpack_to:
+					with open(destination+"/data/"+filename, "wb") as f:
+						f.write(uncompressed)
+				else:
+					with open(destination+"/unpack/"+filename, "wb") as f:
+						f.write(uncompressed)
+					self._unpackFile(destination, filename, unpack_to)
+				self.setE("#-status", "Writed: <span style='color: #ffffff'>{}</span>".format(filename))
+				self.setupE("#-status_%d" % eid, "style.backgroundColor", "\"green\"")
+			else:
+				self.need_finish -= 1
+				if self.need_finish == 0:
+					self.log("Update finished !");
+					self._setReadyToPlay()
+			self.writedisk_queue.task_done()
 
 	def _setReadyToPlay(self):
 		self.setE("#-button", "PLAY")
@@ -142,10 +203,7 @@ class ClientInstaller(Module):
 		percent = (100*self.total_downloaded) / self.total_to_download
 		self.setupE("#-progress", "style.width", "\"{}%\"".format(round(percent)))
 
-	def _downloadAndInstallFile(self, patch_live_url, eid, filename, patches, last_version, destination, unpack_to=""):
-		self.setE("#-status", "Downloading: <span style='color: #ffffff'>{}</span>".format(filename))
-		self.setupE("#-status_%d" % eid, "style.backgroundColor", "\"orange\"")
-
+	def _downloadAndInstallFile(self, eid, patch_live_url, filename, patches, last_version, destination, unpack_to=""):
 		download = patches == []
 		if patches:
 			rd = (144-255) / len(patches)
@@ -196,72 +254,51 @@ class ClientInstaller(Module):
 				#TODO: self.setE("#_status_%d" % eid, "<span style='color: red'>&#9632;</span><span class='tooltip'>%s</span>" % filename)
 				return
 			
-			self.setE("#-status", "UnCompressing: <span style='color: #ffffff'>{}</span>".format(filename))
-			try:
-				uncompressed = lzma.decompress(content)
-				local_sha1 = hashlib.sha1(uncompressed).hexdigest()
-				with open(destination+"/unpack/"+filename, "wb") as f:
-					f.write(uncompressed)
-			except:
-				local_sha1 = 0
-
-			if local_sha1 == toRyzomPatchHex(last_version): #Nice! The file are correct, move it on data
-				if not unpack_to:
-					self.setE("#-status", "Moving: <span style='color: #ffffff'>{}</span>".format(filename))
-					os.replace(destination+"/unpack/"+filename, destination+"/data/"+filename)
-					self.setupE("#-status_%d" % eid, "style.backgroundColor", "\"lightgreen\"")
+			if self.uncompress_queueA.empty():
+				self.uncompress_queueA.put((eid, destination, filename, content, toRyzomPatchHex(last_version), unpack_to))
 			else:
-				# Todo: manage error message
-				print("[%s]-[%s]" % (local_sha1, toRyzomPatchHex(last_version)))
-				#TODO: self.setE("#_status_%d" % eid, "<span style='color: red'>&#9632;</span><span class='tooltip'>%s</span>" % filename)
-				unpack_to = False
+				self.uncompress_queueB.put((eid, destination, filename, content, toRyzomPatchHex(last_version), unpack_to))
 
-		if unpack_to:
-			self.setE("#-status", "Copying: <span style='color: #ffffff'>{}</span>".format(filename))
+	def _unpackFile(self, destination, filename, unpack_to):
+		try:
 			if filename in self.unpackables:
 				result = subprocess.call(["modules/ryzom_installer/ryzom_client_patcher", "-u", destination+"/unpack/"+filename, "-d", destination+os.sep+"unpack"])
 			else:
 				result = subprocess.call(["modules/ryzom_installer/ryzom_client_patcher", "-u", destination+"/unpack/"+filename, "-d", destination+unpack_to[1:]])
-			if result == 0:
-				filename_no_ext, filename_ext = p.splitext(filename)
-				if filename in self.unpackables:
-					list_unpack_files = {}
-					for unpacked_file in os.listdir(destination+os.sep+"unpack"):
-						unpacked_filename, unpacked_file_ext = p.splitext(unpacked_file)
-						if unpacked_file_ext in (".ref", ".bnp", ".version", ".idx"):
-							continue
-						with open(destination+os.sep+"unpack"+os.sep+unpacked_file, "rb") as f:
-							local_sha1 = hashlib.sha1(f.read()).hexdigest()
-							list_unpack_files[unpacked_file] = local_sha1
-						if not p.isdir(destination+unpack_to[1:]):
-							os.makedirs(destination+unpack_to[1:])
-						try:
-							os.replace(destination+os.sep+"unpack"+os.sep+unpacked_file, destination+unpack_to[1:]+unpacked_file)
-						except:
-							self.error(destination+os.sep+"unpack"+os.sep+unpacked_file)
-							pass
-						if platform.system() == "Linux": # maybe on macos too
-							if unpacked_file == getClientName():
-								# made client exectuable
-								st = os.stat(destination+unpack_to[1:]+unpacked_file)
-								os.chmod(destination+unpack_to[1:]+unpacked_file, st.st_mode | stat.S_IEXEC)
+		except:
+			result = 1
 
-					with open(destination+os.sep+"data"+os.sep+filename_no_ext+".sha1" ,"w") as f:
-						json.dump(list_unpack_files, f)
-							
-				self.setupE("#-status_%d" % eid, "style.backgroundColor", "\"lightgreen\"")
-			else:
-				#TODO: self.setE("#_status_%d" % eid, "<span style='color: red'>&#9632;</span><span class='tooltip'>%s</span>" % filename)
-				pass
+		if result == 0:
+			filename_no_ext, filename_ext = p.splitext(filename)
+			if filename in self.unpackables:
+				list_unpack_files = {}
+				for unpacked_file in os.listdir(destination+os.sep+"unpack"):
+					unpacked_filename, unpacked_file_ext = p.splitext(unpacked_file)
+					if unpacked_file_ext in (".ref", ".bnp", ".version", ".idx"):
+						continue
+					with open(destination+os.sep+"unpack"+os.sep+unpacked_file, "rb") as f:
+						local_sha1 = hashlib.sha1(f.read()).hexdigest()
+						list_unpack_files[unpacked_file] = local_sha1
+					if not p.isdir(destination+unpack_to[1:]):
+						os.makedirs(destination+unpack_to[1:])
+					try:
+						os.replace(destination+os.sep+"unpack"+os.sep+unpacked_file, destination+unpack_to[1:]+unpacked_file)
+					except:
+						self.error(destination+os.sep+"unpack"+os.sep+unpacked_file)
+						pass
+					if platform.system() == "Linux": # maybe on macos too
+						if unpacked_file == getClientName():
+							# made client exectuable
+							st = os.stat(destination+unpack_to[1:]+unpacked_file)
+							os.chmod(destination+unpack_to[1:]+unpacked_file, st.st_mode | stat.S_IEXEC)
 
+				with open(destination+os.sep+"data"+os.sep+filename_no_ext+".sha1" ,"w") as f:
+					json.dump(list_unpack_files, f)
+		else:
+			#TODO: self.setE("#_status_%d" % eid, "<span style='color: red'>&#9632;</span><span class='tooltip'>%s</span>" % filename)
+			pass
 
 	def checkNeedUpdate(self, destination, domain):
-		if not p.isdir(destination+os.sep+"data"):
-			os.makedirs(destination+os.sep+"data")
-
-		if not p.isdir(destination+os.sep+"unpack"):
-			os.makedirs(destination+os.sep+"unpack")
-		
 		patch_version, files, total_files, unpack_files = self._getPatchList(domain)
 
 		self.workers = []
@@ -309,18 +346,24 @@ class ClientInstaller(Module):
 						patches_to_do.append([filename, [], versions[-1], unpack_to])
 				else:
 					destination_file = destination+os.sep+"data"+os.sep+"%s" % filename
-					if not p.isfile(destination_file): # create an empty file who will be patched
-						f = open(destination_file, "wb")
-						f.close()
+					#if not p.isfile(destination_file): # create an empty file who will be patched
+					#	f = open(destination_file, "wb")
+					#	f.close()
 
-					stats = os.stat(destination_file)
+					vers = versions[-1]
+					remote_sha1 = toRyzomPatchHex(vers)
+					unpack_to = ""
+					if filename in unpack_files:
+						unpack_to = unpack_files[filename]
 					
-					if version[1] != stats.st_size or version[3] != stats.st_mtime: # something wrong with this file (size, mtime or both)
+					if not p.isfile(destination_file):
+						patches_to_do.append([filename, [], versions[-1], unpack_to])
+						
+					elif version[1] != stats.st_size or version[3] != stats.st_mtime: # something wrong with this file (size, mtime or both)
+						stats = os.stat(destination_file)
 						with open(destination+os.sep+"data"+os.sep+"%s" % filename, "rb") as f:
 							local_sha1 = hashlib.sha1(f.read()).hexdigest()
 						have_version = None
-						vers = versions[-1]
-						remote_sha1 = toRyzomPatchHex(vers)
 						
 						if remote_sha1 == local_sha1: # in this case, mtime are different but it's the same file. So, we update the mtime
 							os.utime(destination+os.sep+"data"+os.sep+"%s" % filename, (version[3], version[3]))
@@ -346,10 +389,6 @@ class ClientInstaller(Module):
 						else:
 							self.warning("File not found in versions")
 
-						unpack_to = ""
-						if filename in unpack_files:
-							unpack_to = unpack_files[filename]
-
 						patches_to_do.append([filename, patches_needed, versions[-1], unpack_to])
 		
 		current_version = 0
@@ -371,6 +410,12 @@ class ClientInstaller(Module):
 			self._setReadyToPlay()
 	
 	def udpateFiles(self, domain):
+		if not p.isdir(self.patch_destination+os.sep+"data"):
+			os.makedirs(self.patch_destination+os.sep+"data")
+
+		if not p.isdir(self.patch_destination+os.sep+"unpack"):
+			os.makedirs(self.patch_destination+os.sep+"unpack")
+		
 		self.setE("#-infos", "<div id='"+self.html_id+"-status'></div><div id='"+self.html_id+"-file_progress'></div><div id='"+self.html_id+"-slots'></div>")
 		eid = 0
 		for filename, patches_needed, version, unpack_to in self.patches_to_do:
@@ -379,9 +424,7 @@ class ClientInstaller(Module):
 				self.download_queue.put((eid, self._getPatchLiveUrl(domain), filename, patches_needed, version, self.patch_destination, unpack_to))
 				eid += 1
 		self.addToE("#-slots", "<div style='clear: both'></div>")
-		self.download_queue.join()
-		self.log("Download finished !");
-		self._setReadyToPlay()
+		self.download_queue.put(("#finished", "", "", "", "", "", "")) # Element to say : its the latest
 
 
 class RyzomInstaller(Module):
