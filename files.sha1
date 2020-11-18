@@ -1,11 +1,8 @@
 9a35568c66ef2ea705dd2ed9f9f4bb56c36873ea  modules/module.py
-50b68b84dee363287d2362bd46aaa304e033ca83  modules/__pycache__/module.cpython-35.pyc
 59075acaef9312d13c2d4818db4b2406174ea73d  modules/ryzom_content_manager/content_manager.py
 e80025a8e83a102fcd27840cf4a3b3d79c209928  modules/ryzom_content_manager/__init__.py
 60b16e6cb777d179bc23436806b118332d5d13e1  modules/ryzom_content_manager/menu.html
 f48456f75b93bc39eb96a40ca347379ade433a13  modules/ryzom_content_manager/main.css
-01c49944b690e238bbe085f85d7a96d5fd9a585a  modules/app/__pycache__/__init__.cpython-35.pyc
-a7a9098785f08657eb265ba42b3baefefc37b895  modules/app/__pycache__/app.cpython-35.pyc
 95f1fdf7652e42807b54a64260028a1323783ee8  modules/app/app.py
 5df7eeda1a42197b79c2d35725e88de76985adab  modules/app/__init__.py
 272b8535638598fd46163be1121999eb88ec0d1e  modules/ryzom_cfg/__init__.py
@@ -31,12 +28,8 @@ dd122581c8cd44d0227f9c305581ffcb4b6f1b46  modules/__init__.py
 d7ada6edfd60ac82e7e51e6ac94ab566a2265e92  modules/updater/updater.py
 9222e1d6581c88542e623e7f86a27669204238bb  modules/updater/window.py
 e5c3793d276c957978b4279e03d27e082c61e1c4  modules/updater/__init__.py
-3b4a1778dad93caa6e27fe73b221da99b4b8be2e  modules/args_parser/__pycache__/__init__.cpython-35.pyc
-ab47ed6e4fac247b13d1cdbec495bb546d7c20f1  modules/args_parser/__pycache__/args_parser.cpython-35.pyc
 497c0685048330c92918387dee60c3da1e53d8d5  modules/args_parser/args_parser.py
 51a16eddc41b6ad7ebb1661ffe5c1c9d1558c8a1  modules/args_parser/__init__.py
-0d856aa0dcfffc7f3d46f230f7e394ee3c2c3b19  modules/installer/__pycache__/__init__.cpython-35.pyc
-420a7cf5bcc6f21302874722ec0b88e048c8397f  modules/installer/__pycache__/updater.cpython-35.pyc
 29c1cc9d1858a4e99fbb90672a562e24d4c09971  modules/installer/installer.py
 17b500c270f8367eb57ea0b91158bc610b3cf081  modules/installer/window.py
 ebf1354fbe06bfcb96ed0ae20be5517d60d04210  modules/installer/__init__.py

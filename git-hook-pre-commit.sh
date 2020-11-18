@@ -2,6 +2,8 @@
 
 REVISION=$(git rev-list HEAD --count)
 sed -i "s/version_minor = .*/version_minor = $REVISION/" app.ini
+
+rm -rf modules/*/__pycache__
 find modules -type f -exec stat --format='%n %s %Y' '{}' + > files.info
 find data -type f -exec stat --format='%n %s %Y' '{}' + >> files.info
 
