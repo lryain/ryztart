@@ -1,9 +1,9 @@
-b56591db841206b9d20f4b3fc0cf41e7bc94823e  modules/module.py
+69ea09d2966707b068d7cb790c8cf02c323feba6  modules/module.py
 59075acaef9312d13c2d4818db4b2406174ea73d  modules/ryzom_content_manager/content_manager.py
 e80025a8e83a102fcd27840cf4a3b3d79c209928  modules/ryzom_content_manager/__init__.py
-60b16e6cb777d179bc23436806b118332d5d13e1  modules/ryzom_content_manager/menu.html
+fc5a8e2f49afe43b5dc69a38f64d62519a8de319  modules/ryzom_content_manager/menu.html
 f48456f75b93bc39eb96a40ca347379ade433a13  modules/ryzom_content_manager/main.css
-95f1fdf7652e42807b54a64260028a1323783ee8  modules/app/app.py
+0323b9399666e434b5efb5cee8f88bb8a6a6a6e7  modules/app/app.py
 5df7eeda1a42197b79c2d35725e88de76985adab  modules/app/__init__.py
 272b8535638598fd46163be1121999eb88ec0d1e  modules/ryzom_cfg/__init__.py
 3282fbc517251bfee0a2d4437043673afb6776a2  modules/ryzom_cfg/ryzomcfg.py
@@ -43,7 +43,7 @@ da7c474d1ca6a640362d4edc2ef496d6776fb874  data/server.png
 43e1f17a5ba098f96d6214225608729ad3456196  data/menu.svg
 95c934e5353c0b072badd9f43686c336ae2c1eb6  data/footer.html
 35df4c48dd50a0453a6aedd6d4431f2187632e49  data/header.html
-39a5d3a742c3659dcbd5da84990703479f038747  data/index.html
+a415bd0418696b241355f9ed8ffa10ad8e2ef003  data/index.html
 478f6a912312d83b10006cad7f2908e6f57d39a2  data/menu.png
 a4981606a53c320c4fc5fc96f787344fd0415506  data/main.css
 3c7682ffbce83a87f2a051e6ae6fb4b2fc1858be  data/icon_install.ico
