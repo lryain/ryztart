@@ -277,7 +277,7 @@ class Module:
 		return element
 
 	def getE(self, name):
-		e = Module.window.get_elements("#"+name)
+		e = Module.window.get_elements("#"+self.getElementName(name))
 		if e:
 			return e[0]
 		else:
