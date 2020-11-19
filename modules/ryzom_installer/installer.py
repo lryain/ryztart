@@ -592,31 +592,33 @@ class RyzomInstaller(Module):
 	def call_SelectRyzomProfiles(self, args):
 		selected_profiles = {}
 		i = 0
-		for element in self.getElements("."+self.html_id+"-profile"):
-			if element["checked"]:
-				domain = element["attributes"]["data-domain"]
-				if not domain in selected_profiles:
-					selected_profiles[domain] = {}
-				pi = "profile_{}".format(i)
-				attrs = element["attributes"]
-				self.config.set(pi, "id", attrs["data-id"])
-				self.config.set(pi, "domain", self.getDomainName(self.getShardName(attrs["data-domain"]))) # sanitize the domain
-				self.config.set(pi, "name", attrs["data-name"])
-				self.config.set(pi, "args", attrs["data-args"])
-				i += 1
+		choose_profiles = self.getElements("."+self.html_id+"-profile")
+		if choose_profiles:
+			for element in self.getElements("."+self.html_id+"-profile"):
+				if element["checked"]:
+					domain = element["attributes"]["data-domain"]
+					if not domain in selected_profiles:
+						selected_profiles[domain] = {}
+					pi = "profile_{}".format(i)
+					attrs = element["attributes"]
+					self.config.set(pi, "id", attrs["data-id"])
+					self.config.set(pi, "domain", self.getDomainName(self.getShardName(attrs["data-domain"]))) # sanitize the domain
+					self.config.set(pi, "name", attrs["data-name"])
+					self.config.set(pi, "args", attrs["data-args"])
+					i += 1
 
-		# check missing profiles
-		for domain in ("ryzom_live", "ryzom_dev", "ryzom_test"):
-			if not domain in selected_profiles:
-				print("missing domain {}".format(domain))
-				server = self.getShardName(domain)
-				pi = "profile_{}".format(i)
-				self.config.set(pi, "id", server.lower()+"_0")
-				self.config.set(pi, "domain", domain)
-				self.config.set(pi, "name", "Default")
-				self.config.set(pi, "args", "")
-				i += 1
-		self.config.save()
+			# check missing profiles
+			for domain in ("ryzom_live", "ryzom_dev", "ryzom_test"):
+				if not domain in selected_profiles:
+					print("missing domain {}".format(domain))
+					server = self.getShardName(domain)
+					pi = "profile_{}".format(i)
+					self.config.set(pi, "id", server.lower()+"_0")
+					self.config.set(pi, "domain", domain)
+					self.config.set(pi, "name", "Default")
+					self.config.set(pi, "args", "")
+					i += 1
+			self.config.save()
 		self.setup()
 
 	def call_Update(self, domain):
