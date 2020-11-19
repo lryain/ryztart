@@ -115,6 +115,7 @@ LD_LIBRARY_PATH=. python/AppRun -X pycache_prefix=cache ryztart.py --uninstall 1
 		self.log("check")
 		if os.path.isdir("python"):
 			pos = 98-(2*len(packages.keys()))
+			print(packages)
 			for k,v in packages.items():
 				progress.setValue(pos, "Checking {}...".format(k.upper()))
 				pos += 1
@@ -129,8 +130,8 @@ LD_LIBRARY_PATH=. python/AppRun -X pycache_prefix=cache ryztart.py --uninstall 1
 						package = package_infos[0]
 					
 					if system == platform.system():
-						progress.setValue(pos, "Installing {}. Please wait...".format(v[0].upper()+v[1:]))
-						self._installWithPip(v)
+						progress.setValue(pos, "Installing {}. Please wait...".format(package[0].upper()+package[1:]))
+						self._installWithPip(package)
 					pos += 1
 
 
