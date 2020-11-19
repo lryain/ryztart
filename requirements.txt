@@ -1,8 +1,10 @@
 wheel
 appdirs
-pyquery
 python-gitlab
-humanize
+colorama
 chevron
-pillow
-pywebview
+
+#pillow
+#pywebview[cef]
+#pyquery
+#humanize

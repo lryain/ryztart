@@ -75,7 +75,7 @@ class App(Module):
 			Module.base_url = "http://"+Module.window.real_url.split("/")[2]+"/"+os.getcwd().replace("\\", "/")+"/"
 		else:
 			Module.base_url = ""
-
+		
 		css = ""
 		for name, module in Module.modules.items():
 			self.log("Setup HTML for %s" % name)
@@ -118,7 +118,7 @@ class App(Module):
 		html = html.replace("{{popup}}", zones_html["popup"])
 		html = html.replace("{{css}}", css)
 	
-		html = html.replace("###", Module.base_url)
+		html = html.replace("###/", Module.base_url)
 		Module.window.load_html(html)
 
 		self.log("Waiting for dom ready...")

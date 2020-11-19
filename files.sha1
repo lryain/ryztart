@@ -1,9 +1,9 @@
-69ea09d2966707b068d7cb790c8cf02c323feba6  modules/module.py
+5e808a05ec378f0016abd2589dd014978ed6c20a  modules/module.py
 59075acaef9312d13c2d4818db4b2406174ea73d  modules/ryzom_content_manager/content_manager.py
 e80025a8e83a102fcd27840cf4a3b3d79c209928  modules/ryzom_content_manager/__init__.py
 fc5a8e2f49afe43b5dc69a38f64d62519a8de319  modules/ryzom_content_manager/menu.html
 f48456f75b93bc39eb96a40ca347379ade433a13  modules/ryzom_content_manager/main.css
-0323b9399666e434b5efb5cee8f88bb8a6a6a6e7  modules/app/app.py
+08fbbc18fdc2164a9d4f181dedcc6f8108696269  modules/app/app.py
 5df7eeda1a42197b79c2d35725e88de76985adab  modules/app/__init__.py
 272b8535638598fd46163be1121999eb88ec0d1e  modules/ryzom_cfg/__init__.py
 3282fbc517251bfee0a2d4437043673afb6776a2  modules/ryzom_cfg/ryzomcfg.py
@@ -27,7 +27,7 @@ ca9267bc6e8fd2c9310787199824275394e78c0f  modules/ryzom_news/main.css
 dd122581c8cd44d0227f9c305581ffcb4b6f1b46  modules/__init__.py
 497c0685048330c92918387dee60c3da1e53d8d5  modules/args_parser/args_parser.py
 51a16eddc41b6ad7ebb1661ffe5c1c9d1558c8a1  modules/args_parser/__init__.py
-202dae014f443c5350e12d43b3551de5eecb08b2  modules/installer/installer.py
+72d72315249a3e27ca702ba40032dd00d36f76c8  modules/installer/installer.py
 21a908aea508291f9a150f62a5f833f8ef4bdb29  modules/installer/window.py
 2c334eda57337fac3e61e11dca9c991c33f6bf8b  modules/installer/__init__.py
 6bd22e55e7c6de5880a8801c011ae23400ae911d  data/me.png
