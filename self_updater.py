@@ -23,7 +23,7 @@ class SelfUpdater():
 	
 	def run(self):
 		if os.path.isdir(os.path.abspath(os.path.dirname(sys.argv[0]))+"/.git"):
-			self.progress.setValue(101, "DEVELOPER GIT PROJECT\n-- no update --")
+			self.progress.setValue(90, "DEVELOPER GIT PROJECT\n-- no update --")
 			self.progress.stop()
 			return
 
@@ -95,5 +95,5 @@ class SelfUpdater():
 				stats = os.stat(infos[0])
 			done += 1
 
-		self.progress.setValue(101, "-- updated --")
+		self.progress.setValue(90, "-- updated --")
 		self.progress.stop()
