@@ -358,38 +358,38 @@ class ClientInstaller(Module):
 					
 					if not p.isfile(destination_file):
 						patches_to_do.append([filename, [], versions[-1], unpack_to])
-						
-					elif version[1] != stats.st_size or version[3] != stats.st_mtime: # something wrong with this file (size, mtime or both)
+					else:
 						stats = os.stat(destination_file)
-						with open(destination+os.sep+"data"+os.sep+"%s" % filename, "rb") as f:
-							local_sha1 = hashlib.sha1(f.read()).hexdigest()
-						have_version = None
-						
-						if remote_sha1 == local_sha1: # in this case, mtime are different but it's the same file. So, we update the mtime
-							os.utime(destination+os.sep+"data"+os.sep+"%s" % filename, (version[3], version[3]))
-							continue
-						
-						for v in range(len(versions) - 1): # get the version of the file (if possible)
-							vers = versions[v]
-							remote_sha1 = toRyzomPatchHex(vers)
-							if remote_sha1 == local_sha1:
-								have_version = v+1
-								break
-						
-						patches_needed = []
-
-						if have_version:
-							size_of_all_patches = 0
-							for v in range(len(versions)-have_version):
-								patches_needed.append(versions[have_version+v])
-								size_of_all_patches += int(versions[have_version+v][XML_PATCHSIZE])
+						if version[1] != stats.st_size or version[3] != stats.st_mtime: # something wrong with this file (size, mtime or both)
+							with open(destination+os.sep+"data"+os.sep+"%s" % filename, "rb") as f:
+								local_sha1 = hashlib.sha1(f.read()).hexdigest()
+							have_version = None
 							
-							if int(versions[-1][XML_7ZFILESIZE]) < size_of_all_patches: # The sum of all patches are higher than the 7z file. So don't use patchs!
-								self.log("Too much patchs, better download full file")
-						else:
-							self.warning("File not found in versions")
+							if remote_sha1 == local_sha1: # in this case, mtime are different but it's the same file. So, we update the mtime
+								os.utime(destination+os.sep+"data"+os.sep+"%s" % filename, (version[3], version[3]))
+								continue
+							
+							for v in range(len(versions) - 1): # get the version of the file (if possible)
+								vers = versions[v]
+								remote_sha1 = toRyzomPatchHex(vers)
+								if remote_sha1 == local_sha1:
+									have_version = v+1
+									break
+							
+							patches_needed = []
 
-						patches_to_do.append([filename, patches_needed, versions[-1], unpack_to])
+							if have_version:
+								size_of_all_patches = 0
+								for v in range(len(versions)-have_version):
+									patches_needed.append(versions[have_version+v])
+									size_of_all_patches += int(versions[have_version+v][XML_PATCHSIZE])
+								
+								if int(versions[-1][XML_7ZFILESIZE]) < size_of_all_patches: # The sum of all patches are higher than the 7z file. So don't use patchs!
+									self.log("Too much patchs, better download full file")
+							else:
+								self.warning("File not found in versions")
+
+							patches_to_do.append([filename, patches_needed, versions[-1], unpack_to])
 		
 		current_version = 0
 		for ptodo in patches_to_do:
