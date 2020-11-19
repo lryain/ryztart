@@ -189,7 +189,9 @@ class Module:
 		if os.path.isfile(filename):
 			with open(filename) as f:
 				template = f.read()
-				return chevron.render(template, values)
+				template = chevron.render(template, values)
+				return template.replace("###", Module.base_url)
+
 		return "{} not found".format(filename)
 
 	def templatize(self, dictionary, keys=None):
