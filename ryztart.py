@@ -39,9 +39,11 @@ if __name__ == "__main__":
 	try:
 		config.read("app.ini")
 		params = dict(config.items("config"))
+		packages = dict(config.items("packages"))
 	except Exception as e:
 		print(e, _c("magenta")+"".join(traceback.format_tb(e.__traceback__)), _c("reset"))
 		params = {}
+		packages = {}
 
 	default_params = {"name": "My App", "author": "Me", "version_major": "0", "version_minor": "1",
 		"windows_gui": "cef", "linux_gui": "qt", "width": "1024", "height": "780"}
@@ -57,7 +59,7 @@ if __name__ == "__main__":
 	args = parser.parse_args()
 
 	try:
-		_initModules(params)
+		installer = _initModules(params)
 		window = _getwindow(params)
 		window.create()
 		progress = window.createProgressBar()
@@ -114,12 +116,14 @@ if __name__ == "__main__":
 			# On windows, installer are not required
 			window.createWelcomePage(Installer())
 		else:
+			installer.check(packages, progress)
 			window.mainloop()
 			window.quit()
 	else:
 		installer = _initModules(params)
-		installer.run(progress)
+		installer.check(packages, progress)
 
+	progress.setValue(101, "Ready!")
 
 	window = None
 	gc.collect()

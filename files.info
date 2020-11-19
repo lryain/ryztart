@@ -1,9 +1,9 @@
-modules/module.py 11563 1605822969
+modules/module.py 11564 1605826056
 modules/ryzom_content_manager/content_manager.py 1555 1605823009
 modules/ryzom_content_manager/__init__.py 79 1605704376
-modules/ryzom_content_manager/menu.html 625 1605822932
+modules/ryzom_content_manager/menu.html 625 1605826009
 modules/ryzom_content_manager/main.css 22 1605704376
-modules/app/app.py 5527 1605822953
+modules/app/app.py 5530 1605826024
 modules/app/__init__.py 38 1594302720
 modules/ryzom_cfg/__init__.py 53 1605704376
 modules/ryzom_cfg/ryzomcfg.py 1684 1605704376
@@ -27,7 +27,7 @@ modules/ryzom_news/news.py 333 1605704376
 modules/__init__.py 2 1593792960
 modules/args_parser/args_parser.py 192 1605704376
 modules/args_parser/__init__.py 37 1594302679
-modules/installer/installer.py 3489 1605819976
+modules/installer/installer.py 4686 1605825924
 modules/installer/window.py 6797 1605750338
 modules/installer/__init__.py 120 1605822802
 data/me.png 16028 1605704376
