@@ -113,7 +113,8 @@ class InstallerWindow(tk.Tk):
 		self.frame = tk.Frame(self, bg="#222")
 		self.frame.pack(side="top", fill="both", expand=True)
 
-	def createWelcomePage(self):
+	def createWelcomePage(self, update_obj):
+		self.update_obj = update_obj
 		label = tk.Label(self.frame, height=4, text="Press next to start installation", fg="white", bg="#222", bd=0)
 		label.pack(side="top", expand=True)
 
@@ -170,9 +171,11 @@ class InstallerWindow(tk.Tk):
 
 		but = tk.Button(frame, text="Cancel", command=lambda: sys.exit())
 		but.pack(padx="10", side="right")
-		
-		return progress
-		#self.update_obj(install_dir, progress)
+
+		if install_dir:
+			self.update_obj(progress, install_dir)
+		else:
+			return progress
 
 	def createEndInstallPage(self, install_dir=""):
 		self._clearFrame()
@@ -200,5 +203,3 @@ class InstallerWindow(tk.Tk):
 
 		but = tk.Button(frame, text="Start", command=lambda: self.window.destroy())
 		but.pack(padx="10", side="right")
-
-

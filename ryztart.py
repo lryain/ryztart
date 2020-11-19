@@ -7,6 +7,9 @@ import traceback
 import platform
 import argparse
 import configparser
+
+sys.path.append(os.getcwd())
+
 from self_updater import SelfUpdater
 
 def _c(name):
@@ -84,8 +87,10 @@ if __name__ == "__main__":
 		print("-"*70)
 		sys.exit(0)
 
-	if args.install == 1:
-		window.createWelcomePage()
+	if args.install == 1 and platform.system() == "Linux":
+		# On windows, installer are not required
+		window.createWelcomePage(Installer())
+
 	else:
 		window.mainloop()
 		window.quit()
