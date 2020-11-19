@@ -1,3 +1,5 @@
+import platform
 from .installer import Installer
-from .window import InstallerWindow
+if platform.system() == "Linux":
+	from .window import InstallerWindow
 
