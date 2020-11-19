@@ -16,6 +16,18 @@ def _c(name):
 	codes = {"red": "31", "green": "32", "yellow": "33", "blue": "34", "magenta": "35", "cyan": "36", "white": "37", "reset": "39"}
 	return "\033["+codes[name]+"m"
 
+def _getwindow(params):
+	from module import Module
+	from installer import Installer, InstallerWindow
+	from args_parser import ArgsParser
+
+	Module.setAppInfos(params["name"], params["author"], params["version_major"]+"."+params["version_minor"])
+	Module.mainThread = threading.currentThread()
+	Module.args = ArgsParser().parse(parser)
+	
+	window = InstallerWindow(params)
+	return window
+
 if __name__ == "__main__":
 	config = configparser.ConfigParser()
 	try:
@@ -31,10 +43,6 @@ if __name__ == "__main__":
 		if not n in params:
 			params[n] = v
 
-	APP_NAME = params["name"]
-	AUTHOR = params["author"]
-	VERSION = params["version_major"]+"."+params["version_minor"]
-
 	sys.path.append(os.getcwd()+os.path.sep+"modules")
 	print("-= START =-")
 
@@ -43,20 +51,11 @@ if __name__ == "__main__":
 	args = parser.parse_args()
 
 	try:
-		# This is the classic way to update. Using modules and a TK window
-		from module import Module
-		from installer import Installer, InstallerWindow
-		from args_parser import ArgsParser
-
-		Module.setAppInfos(APP_NAME, AUTHOR, VERSION)
-		Module.mainThread = threading.currentThread()
-		Module.args = ArgsParser().parse(parser)
-		
-		window = InstallerWindow(params)
+		window = _getwindow(params)
 		window.create()
 		progress = window.createProgressBar()
 		print(progress)
-		
+
 	except Exception as e:
 		# If something wrong happens, use a simple print
 
@@ -78,19 +77,15 @@ if __name__ == "__main__":
 	updater.run()
 
 	if not window:
-		print("-"*70)
-		print("-"*70)
-		print("-"*70)
-		print(_c("green")+"Please restart RyZtart"+_c("reset"))
-		print("-"*70)
-		print("-"*70)
-		print("-"*70)
-		sys.exit(0)
+		window = _getwindow(params)
+		window.create()
+		progress = window.createProgressBar()
+		progress.setValue(101, "-- updated --")
+		progress.stop()
 
 	if args.install == 1 and platform.system() == "Linux":
 		# On windows, installer are not required
 		window.createWelcomePage(Installer())
-
 	else:
 		window.mainloop()
 		window.quit()
@@ -104,7 +99,7 @@ if __name__ == "__main__":
 	from app import App
 
 	app = App()
-	window = webview.create_window(APP_NAME, js_api=app, width=1024, height=780)
+	window = webview.create_window(params["name"], js_api=app, width=1024, height=780)
 
 	app.initWebview(webview, window)
 	app.loadModules()
