@@ -718,11 +718,10 @@ class RyzomInstaller(Module):
 
 			for server in ("Atys", "Yubo", "Gingo"):
 				path = ryzom_intallation_path+os.sep+self.getDomainName(server)
-				versions = self.getDomainVersionsFromPath(path)
-				if not versions and ryzom_intallation_path != ryzom_default_path:
+				if not p.isdir(path):
 					self.addToE("#-message", "<strong>{}</strong> installation not found or not valid. Using default one.<br />".format(path))
 					path = ryzom_default_path+os.sep+self.getDomainName(server)
-					versions = self.getDomainVersionsFromPath(path)
+				versions = self.getDomainVersionsFromPath(path)
 				self.setupE("#-"+server.lower()+"-path", "value", "\""+path.replace("\\", "\\\\")+"\"")
 				self.updatePathInformations(server.lower(), path, versions)
 
