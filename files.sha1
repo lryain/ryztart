@@ -25,11 +25,11 @@ b43ba71dc1f3b4c07e434aa6f75718b5e89b3561  modules/ryzom_installer/progression.ht
 ca9267bc6e8fd2c9310787199824275394e78c0f  modules/ryzom_news/main.css
 25c92e71ff5380f2df91c27558ca4aaffb0458b5  modules/ryzom_news/news.py
 dd122581c8cd44d0227f9c305581ffcb4b6f1b46  modules/__init__.py
-497c0685048330c92918387dee60c3da1e53d8d5  modules/args_parser/args_parser.py
-51a16eddc41b6ad7ebb1661ffe5c1c9d1558c8a1  modules/args_parser/__init__.py
-757151ec5211e1da415ffa23ecdfe74752d39307  modules/installer/installer.py
-4cbd1bbe42f504d948ee99fa70590e0d74f9b114  modules/installer/window.py
-54dc9c214726eeac04c599eaa36138a681bfd117  modules/installer/__init__.py
+2093da380bd6ed0f630fd21a380cfe1506002dfa  modules/args_parser/args_parser.py
+58fae9c3e75c8453885ed7aca3ac3b5f6ff69ffe  modules/args_parser/__init__.py
+718a99ecaf15c37de17edc4662e952f5b18c1d61  modules/installer/installer.py
+13954ec4393d3e91be5f1201ef60117fd29f9f8f  modules/installer/window.py
+ebb37b1e01364b6fe747e26e946c54ba0d229029  modules/installer/__init__.py
 6bd22e55e7c6de5880a8801c011ae23400ae911d  data/me.png
 b92ddf5149fdaa7f849536de5dfdf92406b9c782  data/bgA.jpg
 06b23e1a80f9dda1e852f8950d0eed0cf2906aef  data/fonts.css

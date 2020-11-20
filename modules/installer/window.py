@@ -1,15 +1,17 @@
-import os, sys
+import os
+import sys
+import traceback
 import tkinter as tk
 from tkinter import filedialog
 from PIL import ImageTk, Image
-from module import _c
+from self_updater import c
 
-class InstallerProgressBar(tk.Canvas):
+class KyssProgressBar(tk.Canvas):
 	
 	def __init__(self, parent, width, height, color):
+		tk.Canvas.__init__(self, parent, bg="#070707", highlightthickness=0)
 		self.active = True
 		self.lastValue = -1
-		tk.Canvas.__init__(self, parent, bg="#070707", highlightthickness=0)
 		self.parent = parent
 		self.width = width
 		self.height = height
@@ -31,10 +33,10 @@ class InstallerProgressBar(tk.Canvas):
 		
 		self.lastValue = value
 		if value >= 100:
-			print("["+_c("cyan")+"="*round((68*value)/100)+"]")
+			print("["+c("cyan")+"="*round((68*value)/100)+"]")
 		else:
 			total = round((68*value)/100)
-			print("["+_c("cyan")+"="*+total+">"+" "*(68-total)+"]")
+			print("["+c("cyan")+"="*+total+">"+" "*(68-total)+"]")
 		self.coords(self.fill_rec, (5, 15, (self.width*value)/100, 35))
 		self.delete(self.text)
 		self.text = self.create_text(self.width+25, 12+self.height/2, text="{} %".format(value), font="Lucida 10 bold", fill="orange")
@@ -48,18 +50,19 @@ class InstallerProgressBar(tk.Canvas):
 		elif value == 102:
 			self.active = False
 			self.parent.root.createEndInstallPage()
+			self.stop()
 			return
 
 	def stop(self):
+		print("STOOOOOPPP")
+		print(c("green")+"[{}:{}]".format("ppl", traceback.format_stack()[-2].strip().split("\n")[0].split(" ")[-1])+c("yellow"), "stop", c("reset"))
 		self.parent.root.after(1000, self.parent.root.destroy)
 	
 
-class InstallerWindow(tk.Tk):
+class KyssTkWindow(tk.Tk):
 
 	def __init__(self, params=None):
 		tk.Tk.__init__(self)
-		if params:
-			self.params = params
 		default_params = {
 			"title": "My App",
 			"geometry": "600x580",
@@ -68,6 +71,11 @@ class InstallerWindow(tk.Tk):
 			"text_1": "Welcome to Installer",
 			"text_2": "",
 		}
+
+		if params:
+			self.params = params
+		else:
+			self.params = default_params
 		
 		for n,v in default_params.items():
 			if not n in self.params:
@@ -83,7 +91,7 @@ class InstallerWindow(tk.Tk):
 			widget.destroy()
 			
 	def create(self):
-		print(_c("green")+"[KyStart Installer]", _c("yellow")+"Create window", _c("reset"))
+		print(c("green")+"[KyStart Installer]", c("yellow")+"Create window", c("reset"))
 		self.title(self.params["title"])
 
 		self.geometry(self.params["geometry"])
@@ -114,7 +122,6 @@ class InstallerWindow(tk.Tk):
 		self.frame.pack(side="top", fill="both", expand=True)
 
 	def createWelcomePage(self, update_obj):
-		self._clearFrame()
 		self.update_obj = update_obj
 		label = tk.Label(self.frame, height=4, text="Press next to start installation", fg="white", bg="#222", bd=0)
 		label.pack(side="top", expand=True)
@@ -158,13 +165,11 @@ class InstallerWindow(tk.Tk):
 		but.pack(padx="10", side="right")
 
 	def createProgressBar(self, install_dir=""):
-		self._clearFrame()
-		
 		label = tk.Label(self.frame, text="Installing RyZtart...", fg="white", bg="#222", bd=0)
 		label.pack(side="top", expand=True)
 		
 		self.frame.root = self
-		progress = InstallerProgressBar(self.frame, 535, 30, "#07b")
+		progress = KyssProgressBar(self.frame, 535, 30, "#07b")
 		progress.pack(side="top", fill="both", expand=True)
 
 		frame = tk.Frame(self.frame, bg="#070707")
@@ -172,11 +177,7 @@ class InstallerWindow(tk.Tk):
 
 		but = tk.Button(frame, text="Cancel", command=lambda: sys.exit())
 		but.pack(padx="10", side="right")
-
-		if install_dir:
-			self.update_obj(progress, install_dir)
-		else:
-			return progress
+		return progress
 
 	def createEndInstallPage(self, install_dir=""):
 		self._clearFrame()

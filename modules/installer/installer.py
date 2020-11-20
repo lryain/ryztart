@@ -1,3 +1,20 @@
+# -*- coding: utf-8 -*-
+#
+# Copyright (C) 2020 Nuno Gonçalves <ulukyn@troispetits.net>
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Lesser General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Lesser General Public License for more details.
+#
+# You should have received a copy of the GNU Lesser General Public License
+# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
 import os
 import sys
 import locale
@@ -13,7 +30,7 @@ from module import Module
 
 locale.setlocale(locale.LC_ALL, "")
 
-class Installer(Module):
+class KyssInstaller(Module):
 
 	def getUsedZones(self):
 		return {"footer": 1}
@@ -120,5 +137,8 @@ LD_LIBRARY_PATH=. python/AppRun -X pycache_prefix=cache ryztart.py --uninstall 1
 						progress.setValue(pos, "Installing {}. Please wait...".format(package[0].upper()+package[1:]))
 						self._installWithPip(package)
 					pos += 1
+		else:
+			progress.setValue(102, "DEVELOPER GIT PROJECT\n-- no check --")
+
 
 

@@ -25,11 +25,11 @@ modules/ryzom_news/__init__.py 47 1605704376
 modules/ryzom_news/main.css 130 1605704376
 modules/ryzom_news/news.py 333 1605704376
 modules/__init__.py 2 1593792960
-modules/args_parser/args_parser.py 192 1605704376
-modules/args_parser/__init__.py 37 1594302679
-modules/installer/installer.py 4048 1605844305
-modules/installer/window.py 6946 1605869803
-modules/installer/__init__.py 151 1605870612
+modules/args_parser/args_parser.py 196 1605892361
+modules/args_parser/__init__.py 41 1605892355
+modules/installer/installer.py 4894 1605893344
+modules/installer/window.py 6935 1605893359
+modules/installer/__init__.py 172 1605891975
 data/me.png 16028 1605704376
 data/bgA.jpg 216292 1605703763
 data/fonts.css 6193 1594081108

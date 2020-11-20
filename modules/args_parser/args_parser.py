@@ -3,7 +3,7 @@ import sys
 
 from module import Module
 
-class ArgsParser(Module):
+class KyssArgsParser(Module):
 
 	def parse(self, parser):
 		self.log("Parsing args...")

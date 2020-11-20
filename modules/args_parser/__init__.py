@@ -1,2 +1,2 @@
-from .args_parser import ArgsParser
+from .args_parser import KyssArgsParser
 
