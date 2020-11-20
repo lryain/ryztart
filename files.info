@@ -11,7 +11,7 @@ modules/ryzom_installer/libopenal.so.1.x86_64 916896 1605704376
 modules/ryzom_installer/found_servers.html 2052 1605704376
 modules/ryzom_installer/servers.html 447 1605704376
 modules/ryzom_installer/main.html 347 1605704376
-modules/ryzom_installer/installer.py 31907 1605838104
+modules/ryzom_installer/installer.py 32038 1605875840
 modules/ryzom_installer/profiles.html 205 1605704376
 modules/ryzom_installer/not_valid_path.html 195 1605704376
 modules/ryzom_installer/__init__.py 62 1605704376
@@ -28,8 +28,8 @@ modules/__init__.py 2 1593792960
 modules/args_parser/args_parser.py 192 1605704376
 modules/args_parser/__init__.py 37 1594302679
 modules/installer/installer.py 4048 1605844305
-modules/installer/window.py 6961 1605845449
-modules/installer/__init__.py 120 1605822802
+modules/installer/window.py 6946 1605869803
+modules/installer/__init__.py 151 1605870612
 data/me.png 16028 1605704376
 data/bgA.jpg 216292 1605703763
 data/fonts.css 6193 1594081108

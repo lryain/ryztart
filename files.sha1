@@ -11,7 +11,7 @@ ba7b50bba926df90ecb00ff888512c04085e86f5  modules/ryzom_installer/libopenal.so.1
 566c61047d79ab421253cd53a6250179c7d04310  modules/ryzom_installer/found_servers.html
 2779c0ffe3cc4fa8482b8fe42eb37b8efec80918  modules/ryzom_installer/servers.html
 c98933dfa109797b09d6c6b8cfee50853d18c0a2  modules/ryzom_installer/main.html
-5608c24bd5a091988781e59d502c20f307d83c79  modules/ryzom_installer/installer.py
+bb7fafd63e150c71e0206e4ae9ed6af3d5cf2d01  modules/ryzom_installer/installer.py
 ee568fecb44e4a90bf74a90c8088915bd9d224a0  modules/ryzom_installer/profiles.html
 0926c38381ebd518774220fa9dbcb8050b3b75e0  modules/ryzom_installer/not_valid_path.html
 91258013da872719fb4a69f7bdfb7cde61d4afc9  modules/ryzom_installer/__init__.py
@@ -28,8 +28,8 @@ dd122581c8cd44d0227f9c305581ffcb4b6f1b46  modules/__init__.py
 497c0685048330c92918387dee60c3da1e53d8d5  modules/args_parser/args_parser.py
 51a16eddc41b6ad7ebb1661ffe5c1c9d1558c8a1  modules/args_parser/__init__.py
 757151ec5211e1da415ffa23ecdfe74752d39307  modules/installer/installer.py
-d08592154a84debd50f6d712b806b8e997233a65  modules/installer/window.py
-2c334eda57337fac3e61e11dca9c991c33f6bf8b  modules/installer/__init__.py
+4cbd1bbe42f504d948ee99fa70590e0d74f9b114  modules/installer/window.py
+54dc9c214726eeac04c599eaa36138a681bfd117  modules/installer/__init__.py
 6bd22e55e7c6de5880a8801c011ae23400ae911d  data/me.png
 b92ddf5149fdaa7f849536de5dfdf92406b9c782  data/bgA.jpg
 06b23e1a80f9dda1e852f8950d0eed0cf2906aef  data/fonts.css
