@@ -11,7 +11,16 @@ import configparser
 
 from subprocess import Popen, PIPE
 
+# Clean the sys.path. Only childs path or current dir can be used
+sys_path = []
 sys.path.append(os.getcwd())
+for path in sys.path:
+	if path[:len(os.getcwd())] == os.getcwd():
+		sys_path.append(path)
+sys.path = sys_path
+
+print(sys.path)
+
 colorama.init()
 from self_updater import SelfUpdater
 
@@ -117,13 +126,15 @@ if __name__ == "__main__":
 			window.createWelcomePage(Installer())
 		else:
 			installer.check(packages, progress)
-			window.mainloop()
-			window.quit()
 	else:
 		installer = _initModules(params)
 		installer.check(packages, progress)
 
 	progress.setValue(101, "Ready!")
+
+	if window:
+		window.mainloop()
+		window.quit()
 
 	window = None
 	gc.collect()
