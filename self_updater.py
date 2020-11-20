@@ -23,8 +23,7 @@ class SelfUpdater():
 	
 	def run(self):
 		if os.path.isdir(os.path.abspath(os.path.dirname(sys.argv[0]))+"/.git"):
-			self.progress.setValue(90, "DEVELOPER GIT PROJECT\n-- no update --")
-			self.progress.stop()
+			self.progress.setValue(50, "DEVELOPER GIT PROJECT\n-- no update --")
 			return
 
 		gl = gitlab.Gitlab("https://gitlab.com")
@@ -94,6 +93,3 @@ class SelfUpdater():
 				os.utime(infos[0], (int(infos[2]), int(infos[2])))
 				stats = os.stat(infos[0])
 			done += 1
-
-		self.progress.setValue(90, "-- updated --")
-		self.progress.stop()

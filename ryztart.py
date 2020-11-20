@@ -11,15 +11,15 @@ import configparser
 
 from subprocess import Popen, PIPE
 
-# Clean the sys.path. Only childs path or current dir can be used
-sys_path = []
-sys.path.append(os.getcwd())
-for path in sys.path:
-	if path[:len(os.getcwd())] == os.getcwd():
-		sys_path.append(path)
-sys.path = sys_path
 
-print(sys.path)
+if os.path.isdir("python"):
+	# It's an installation. Clean the sys.path. Only childs path or current dir can be used
+	sys_path = []
+	sys.path.append(os.getcwd())
+	for path in sys.path:
+		if path[:len(os.getcwd())] == os.getcwd():
+			sys_path.append(path)
+	sys.path = sys_path
 
 colorama.init()
 from self_updater import SelfUpdater
@@ -81,7 +81,6 @@ if __name__ == "__main__":
 
 		window = None
 		
-		
 		class WinPrintProgress():
 			
 			def __init__(self):
@@ -115,26 +114,26 @@ if __name__ == "__main__":
 
 	if platform.system() == "Linux":
 		if not window:
+			installer = _initModules(params)
 			window = _getwindow(params)
 			window.create()
-			progress = window.createProgressBar()
-			progress.setValue(101, "-- updated --")
-			progress.stop()
 
 		if args.install == 1:
 			# On windows, installer are not required
-			window.createWelcomePage(Installer())
+			window.createWelcomePage(installer)
+			print("ok")
 		else:
 			installer.check(packages, progress)
 	else:
 		installer = _initModules(params)
 		installer.check(packages, progress)
 
-	progress.setValue(101, "Ready!")
-
 	if window:
+		print("ici")
 		window.mainloop()
 		window.quit()
+	else:
+		progress.setValue(101, "Ready!")
 
 	window = None
 	gc.collect()
