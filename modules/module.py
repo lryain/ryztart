@@ -124,7 +124,7 @@ class Module:
 
 ### Config Management
 	def _getConfigPath(self):
-		path = appdirs.user_data_dir(Module.APPNAME, Module.AUTHOR, roaming=True)
+		path = appdirs.user_data_dir(Module.APPNAME, "", roaming=True)
 		if not os.path.isdir(path):
 			os.makedirs(path)
 		return path

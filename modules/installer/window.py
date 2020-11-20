@@ -31,9 +31,9 @@ class InstallerProgressBar(tk.Canvas):
 		
 		self.lastValue = value
 		if value >= 100:
-			print("["+_c("cyan")+"="*round((68*value)/100)+"]")
+			print("["+_c("cyan")+"="*round((99*value)/100)+"]")
 		else:
-			total = round((68*value)/100)
+			total = round((99*value)/100)
 			print("["+_c("cyan")+"="*+total+">"+" "*(68-total)+"]")
 		self.coords(self.fill_rec, (5, 15, (self.width*value)/100, 35))
 		self.delete(self.text)

@@ -193,9 +193,11 @@ class ClientInstaller(Module):
 		
 		return (patch_version, files, total_files, unpack_files)
 
-	def _checkDownloadedFileContent(self, downloaded):
+	def _checkDownloadedFileContent(self, filename, downloaded):
 		self.total_downloaded += downloaded
 		percent = (100*self.total_downloaded) / self.total_to_download
+		if filename and percent % 10 == 0:
+			self.setE("#-status", "Downloading: <span style='color: #ffffff'>{}</span>".format(filename))
 		self.setupE("#-file_progress", "style.width", "\"{}%\"".format(round(percent)))
 
 	def _checkDownloadedAllFiles(self, downloaded):
@@ -206,13 +208,9 @@ class ClientInstaller(Module):
 	def _downloadAndInstallFile(self, eid, patch_live_url, filename, patches, last_version, destination, unpack_to=""):
 		download = patches == []
 		if patches:
-			rd = (144-255) / len(patches)
-			vd = (238-165) / len(patches)
-			bd = (144-0) / len(patches)
-
-			r = 255
-			v = 165
-			b = 0
+			self.total_downloaded = 0
+			self.total_to_download = len(patches)
+			self.setE("#-status", "Patching: <span style='color: #ffffff'>{}</span>".format(filename))
 			for patch in patches:
 				url = patch_live_url+"%05d/%s_%05d.patch" % (int(patch[XML_VERSION]), p.splitext(filename)[0], int(patch[XML_VERSION]))
 				content = self.downloadFile(url);
@@ -226,30 +224,25 @@ class ClientInstaller(Module):
 				
 				if p.isfile(destination+"/unpack/"+filename):
 					os.remove(destination+"/unpack/"+filename)
-				result = subprocess.call(["modules/ryzom_installer/ryzom_client_patcher", "-p", destination+"/unpack/"+filename+".patch", "-s", destination+"/data/"+filename, "-d", destination+"/unpack/"+filename])
-				if result == 0:
+				result = subprocess.run(["modules/ryzom_installer/ryzom_client_patcher", "-p", destination+"/unpack/"+filename+".patch", "-s", destination+"/data/"+filename, "-d", destination+"/unpack/"+filename], capture_output=True)
+				if result.returncode == 0:
 					os.remove(destination+"/unpack/"+filename+".patch")
 					os.remove(destination+"/data/"+filename)
 					os.rename(destination+"/unpack/"+filename, destination+"/data/"+filename)
-					if not unpack_to:
-						#TODO: self.setE("#_status_%d" % eid, "<span style='color: rgb(%d,%d,%d)'>&#9632;</span><span class='tooltip'>%s</span>" % (round(r), round(v), round(b), filename))
-						pass
-
-					print("File patched successfully to version: %s", patch[XML_VERSION])
+					self.log("File patched successfully to version {}{}{}".format(_c("white"), patch[XML_VERSION], _c("reset")))
+					self._checkDownloadedFileContent("", 1)
 				else:
 					print("ERRRRRRRRRRRRORRRR in patch !!!!!")
 					#TODO: self.setE("#_status_%d" % eid, "<span style='color: red'>&#9632;</span><span class='tooltip'>%s</span>" % filename)
 					download = True
 					break
-				r += rd
-				v += vd
-				b += bd
+			self.setupE("#-status_%d" % eid, "style.backgroundColor", "\"green\"")
 
 		if download:
 			url = patch_live_url+"%05d/%s.lzma" % (int(last_version[XML_VERSION]), filename)
 			self.total_downloaded = 0
 			self.total_to_download = int(last_version[XML_7ZFILESIZE])
-			content = self.downloadFile(url, "GET", self._checkDownloadedFileContent);
+			content = self.downloadFile(url, "GET", lambda x: self._checkDownloadedFileContent(filename, x));
 			if content == None:
 				#TODO: self.setE("#_status_%d" % eid, "<span style='color: red'>&#9632;</span><span class='tooltip'>%s</span>" % filename)
 				return
@@ -373,6 +366,7 @@ class ClientInstaller(Module):
 								vers = versions[v]
 								remote_sha1 = toRyzomPatchHex(vers)
 								if remote_sha1 == local_sha1:
+									self.log("Found the version of this file: {}".format(vers[XML_VERSION]))
 									have_version = v+1
 									break
 							
@@ -386,13 +380,17 @@ class ClientInstaller(Module):
 								
 								if int(versions[-1][XML_7ZFILESIZE]) < size_of_all_patches: # The sum of all patches are higher than the 7z file. So don't use patchs!
 									self.log("Too much patchs, better download full file")
+								else:
+									self.log("This file need {} patches".format(len(patches_needed)))
 							else:
 								self.warning("File not found in versions")
 
 							patches_to_do.append([filename, patches_needed, versions[-1], unpack_to])
 		
 		current_version = 0
+		total_patches = 0
 		for ptodo in patches_to_do:
+			total_patches += len(ptodo[1])
 			if ptodo[2] and ptodo[2][0] > current_version:
 				current_version = ptodo[2][0]
 
@@ -404,7 +402,7 @@ class ClientInstaller(Module):
 			patch_change = "to v{}".format(patch_version)
 			if current_version < patch_version:
 				patch_change = "from v{} ".format(current_version)+patch_change
-			self.setE("#-infos", "<span class='message'>Patching {}</span>: {} files need update<br />".format(patch_change, len(patches_to_do)))
+			self.setE("#-infos", "<span class='message'>Patching {}</span><br />{} file(s) need update. {} patche(s) to do".format(patch_change, len(patches_to_do), total_patches))
 			self.setupE("#-button", "onclick", "function() {{ pywebview.api.run('{}', 'Update', '{}') }}".format(self.html_id, domain))
 		else:
 			self._setReadyToPlay()
