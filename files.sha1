@@ -27,8 +27,8 @@ ca9267bc6e8fd2c9310787199824275394e78c0f  modules/ryzom_news/main.css
 dd122581c8cd44d0227f9c305581ffcb4b6f1b46  modules/__init__.py
 497c0685048330c92918387dee60c3da1e53d8d5  modules/args_parser/args_parser.py
 51a16eddc41b6ad7ebb1661ffe5c1c9d1558c8a1  modules/args_parser/__init__.py
-5c1bf7f828d662ad064e77f7382cf7eaf4175a86  modules/installer/installer.py
-f6da23f745601e18ff29b8c6dd8b990f12fd2cdb  modules/installer/window.py
+757151ec5211e1da415ffa23ecdfe74752d39307  modules/installer/installer.py
+d08592154a84debd50f6d712b806b8e997233a65  modules/installer/window.py
 2c334eda57337fac3e61e11dca9c991c33f6bf8b  modules/installer/__init__.py
 6bd22e55e7c6de5880a8801c011ae23400ae911d  data/me.png
 b92ddf5149fdaa7f849536de5dfdf92406b9c782  data/bgA.jpg

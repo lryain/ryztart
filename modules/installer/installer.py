@@ -1,6 +1,7 @@
 import os
 import sys
 import locale
+import shutil
 import platform
 import importlib
 import subprocess
@@ -36,7 +37,7 @@ class Installer(Module):
 			# Manage better the version of Python. Maybe getting it from listdir() or app.ini
 			subprocess.call([install_dir+"/python/opt/python3.8/bin/pip3.8", "install", "--upgrade", "--target", install_dir+"/python/opt/python3.8/lib/python3.8/site-packages", package])
 	
-	def _fullCopyOrCurDir(self, install_dir):
+	def _fullCopyOrCurDir(self, progress, install_dir):
 		self.files_to_copy = []
 		self._copytree(os.path.abspath(os.getcwd()), install_dir)
 		total_files = len(self.files_to_copy)
@@ -46,23 +47,11 @@ class Installer(Module):
 			shutil.copy2(s, d)
 			i += 1
 
-	def run(self, progress, install_dir=""):
+	def install(self, progress, install_dir=""):
 		if os.path.isdir("python"):
 
 			if platform.system() == "Linux":
-				self._fullCopyOrCurDir(install_dir)
-
-				sys.path = sys.path[:-1]
-				sys.path.append(install_dir+os.sep+"modules")
-				os.chdir(install_dir)
-				
-				try:
-					from PyQt5.QtWebEngineWidgets import QWebEngineView
-				except:
-					progress.setValue(90, "Installing PyQT5...")
-					subprocess.call([install_dir+"/python/opt/python3.8/bin/pip3.8", "install", "--upgrade", "--target", install_dir+"/python/opt/python3.8/lib/python3.8/site-packages", "pyqt5"])
-					progress.setValue(95, "Installing PyQTWebEngine...")
-					subprocess.call([install_dir+"/python/opt/python3.8/bin/pip3.8", "install", "--upgrade", "--target", install_dir+"/python/opt/python3.8/lib/python3.8/site-packages", "pyqtwebengine"])
+				self._fullCopyOrCurDir(progress, install_dir)
 				desktop_file = '''
 [Desktop Entry]
 Encoding=UTF-8
@@ -108,8 +97,6 @@ LD_LIBRARY_PATH=. python/AppRun -X pycache_prefix=cache ryztart.py --uninstall 1
 				with open(uninstall_file_name, "w") as f:
 					f.write(uninstall_file_name)
 				os.chmod(uninstall_file_name, 0o775)
-
-				progress.setValue(100, "OK")
 
 	def check(self, packages, progress):
 		self.log("check")
