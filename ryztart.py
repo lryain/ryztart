@@ -52,7 +52,7 @@ def readKyssConfig(config):
 		packages = dict(config.items("packages"))
 
 	if config.has_section("packages-"+platform.system().lower()):
-		for k,v in dict(config.items("packages-"+platform.system().lower())):
+		for k,v in dict(config.items("packages-"+platform.system().lower())).items():
 			if "/" in k:
 				k = k.replace("/","[")+"]"
 			packages[k] = v
