@@ -128,6 +128,7 @@ LD_LIBRARY_PATH=. python/AppRun -X pycache_prefix=cache ryztart.py --uninstall 1
 			sys.path.append(install_dir+self._pythonPath())
 			pos = 98-(2*len(packages.keys()))
 			print(packages)
+			print(install_dir+self._pythonPath())
 			for package, package_try in packages.items():
 				pos += 1
 				progress.setValue(pos, "Checking {}...".format(package_try))
