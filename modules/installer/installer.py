@@ -120,21 +120,21 @@ LD_LIBRARY_PATH=. python/AppRun -X pycache_prefix=cache ryztart.py --uninstall 1
 		if os.path.isdir("python"):
 			pos = 98-(2*len(packages.keys()))
 			print(packages)
-			for k,v in packages.items():
+			for infos, package in packages.items():
 				progress.setValue(pos, "Checking {}...".format(k.upper()))
 				pos += 1
+				package_infos = infos.split("/")
+				if len(package_infos) == 2:
+					system, package_try = package_infos
+				else:
+					system = platform.system()
+					package_try = package_infos[0]
 				try:
-					importlib.import_module(k)
+					importlib.import_module(package_try)
 				except:
-					package_infos = v.split("/")
-					if len(package_infos) == 2:
-						system, package = package_infos
-					else:
-						system = platform.system()
-						package = package_infos[0]
 					
 					if system == platform.system():
-						progress.setValue(pos, "Installing {}. Please wait...".format(package[0].upper()+package[1:]))
+						progress.setValue(pos, "Installing {}. Please wait...".format(v[0].upper()+v[1:]))
 						self._installWithPip(package)
 					pos += 1
 		else:
