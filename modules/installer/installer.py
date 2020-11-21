@@ -35,6 +35,12 @@ class KyssInstaller(Module):
 	def getUsedZones(self):
 		return {"footer": 1}
 
+	def _pythonPath(self):
+		if platform.system() == "Linux":
+			return "/python/opt/python3.8/lib/python3.8/site-packages"
+		elif platform.system() == "Windows":
+			return "\\python\\Lib\\site-packages"
+
 	def _copytree(self, src, dst, symlinks=False, ignore=None):
 		if not os.path.exists(dst):
 			os.makedirs(dst)
@@ -46,13 +52,12 @@ class KyssInstaller(Module):
 			else:
 				self.files_to_copy.append((s, d))
 
-	def _installWithPip(self, package):
-		install_dir = os.getcwd()
+	def _installWithPip(self, package, install_dir):
 		if platform.system() == "Windows":
-			subprocess.call(["python\\python.exe", "-m", "pip", "install", "--upgrade", "--target", install_dir+os.sep+"python\\Lib\\site-packages", package])
+			subprocess.call(["python\\python.exe", "-m", "pip", "install", "--upgrade", "--target", install_dir+self._pythonPath(), package])
 		elif platform.system() == "Linux":
 			# Manage better the version of Python. Maybe getting it from listdir() or app.ini
-			subprocess.call([install_dir+"/python/opt/python3.8/bin/pip3.8", "install", "--upgrade", "--target", install_dir+"/python/opt/python3.8/lib/python3.8/site-packages", package])
+			subprocess.call([install_dir+"/python/opt/python3.8/bin/pip3.8", "install", "--upgrade", "--target", install_dir+self._pythonPath(), package])
 	
 	def _fullCopyOrCurDir(self, progress, install_dir):
 		self.files_to_copy = []
@@ -64,7 +69,7 @@ class KyssInstaller(Module):
 			shutil.copy2(s, d)
 			i += 1
 
-	def install(self, progress, install_dir=""):
+	def install(self, packages, progress, install_dir=""):
 		if os.path.isdir("python"):
 
 			if platform.system() == "Linux":
@@ -114,34 +119,29 @@ LD_LIBRARY_PATH=. python/AppRun -X pycache_prefix=cache ryztart.py --uninstall 1
 				with open(uninstall_file_name, "w") as f:
 					f.write(uninstall_file_name)
 				os.chmod(uninstall_file_name, 0o775)
+		self.check(packages, progress, install_dir)
 
-	def check(self, packages, progress):
-		self.log("check")
+	def check(self, packages, progress, install_dir=""):
 		if os.path.isdir("python"):
+			sys.path.append(install_dir+self._pythonPath())
 			pos = 98-(2*len(packages.keys()))
 			print(packages)
-			for k,v in packages.items():
-				progress.setValue(pos, "Checking {}...".format(k.upper()))
+			print(install_dir+self._pythonPath())
+			for package, package_try in packages.items():
 				pos += 1
+				progress.setValue(pos, "Checking {}...".format(package_try))
 				try:
-					importlib.import_module(k)
-				except:
-					package_infos = v.split("/")
-					if len(package_infos) == 2:
-						system, package = package_infos
-					else:
-						system = platform.system()
-						package = package_infos[0]
-					
-					if system == platform.system():
-						progress.setValue(pos, "Installing {}. Please wait...".format(package[0].upper()+package[1:]))
-						self._installWithPip(package)
-					pos += 1
+					importlib.import_module(package_try)
+				except Exception as e:
+					print(e)
+					progress.setValue(pos, "Installing {}. Please wait...".format(package[0].upper()+package[1:]))
+					self._installWithPip(package, install_dir)
+				pos += 1
 		else:
 			progress.setLabel("DEVELOPER GIT PROJECT")
 			progress.setValue(100, "-- no check --")
-			progress.stopIn(1000)
 
+		progress.stopIn(1000)
 
 
 

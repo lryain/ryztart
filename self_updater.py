@@ -1,7 +1,6 @@
 import os
 import sys
 import shutil
-import gitlab
 import hashlib
 import platform
 import subprocess
@@ -23,7 +22,7 @@ class KyssZenityProgress():
 			self.p.stdin.write(('%d\n' % value).encode())
 			self.p.stdin.write(('# %s\n' % message).encode())
 			self.p.stdin.flush()
-			print(_c("green")+"{}%".format(value)+_c("green"), message, _c("reset"))
+			print(c("green")+"{}%".format(value)+c("green"), message, c("reset"))
 		
 		def stop(self):
 			print("finished")
@@ -31,7 +30,7 @@ class KyssZenityProgress():
 class KyssPrintProgress():
 				
 	def setValue(self, value, message):
-		print(_c("green")+"{}%".format(value)+_c("green"), message, _c("reset"))
+		print(c("green")+"{}%".format(value)+c("green"), message, c("reset"))
 	
 	def stop(self):
 		print("finished")
@@ -59,15 +58,17 @@ class KyssUpdater():
 			self.progress.setValue(50, "DEVELOPER GIT PROJECT\n-- no update --")
 			return
 
-		gl = gitlab.Gitlab("https://gitlab.com")
-		project = gl.projects.get(19710616)
-
-		files_infos = project.files.raw("files.info", ref=self.params["branch"]).decode("utf-8").split("\n")
-		files_hashes = project.files.raw("files.sha1", ref=self.params["branch"]).decode("utf-8").split("\n")
-		#with open("files.info") as f:
-		#	files_infos = f.read().split("\n")
-		#with open("files.sha1") as f:
-		#	files_hashes = f.read().split("\n")
+		# The Gitlab way to update Kyss App
+		if self.params["update_url"] == "https://gitlab.com":
+			import gitlab
+			gl = gitlab.Gitlab("https://gitlab.com")
+			project = gl.projects.get(self.params["update_project"])
+			
+			files_infos = project.files.raw("files.info", ref=self.params["update_branch"]).decode("utf-8").split("\n")
+			files_hashes = project.files.raw("files.sha1", ref=self.params["update_branch"]).decode("utf-8").split("\n")
+		else:
+			files_infos = []
+			files_hashes = []
 
 		files_sha1 = {}
 		for files_hash in files_hashes:
