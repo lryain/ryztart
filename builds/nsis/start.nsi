@@ -1,6 +1,6 @@
 Name "RyZtart"
 Icon "icon.ico"
-OutFile "..\RyZtart\RyZtart.exe"
+OutFile "RyZtart.exe"
 
 ShowInstDetails hide
 SilentInstall silent
