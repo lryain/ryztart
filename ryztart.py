@@ -99,6 +99,7 @@ def getReadyProgressBar(window, params):
 	window = KyssZenityProgress()
 	if window.checkAvailability():
 		print("Using Zenity progress bar")
+		window.open()
 		return window
 	
 	# Finaly, last option are a simple print()
@@ -125,9 +126,13 @@ def selfUpdateAndCheckInstall(params, parser, progress, packages, window=None):
 	selfUpdate(params, progress)
 
 	print(c("cyan"), "-=== INIT MAIN MODULE", c("reset"))
-	initMainModule(params, parser)
-
-	from installer import KyssInstaller
+	try:
+		initMainModule(params, parser)
+		from installer import KyssInstaller
+	except:
+		progress.setValue(99, "Please restart {}".format(params["name"]))
+		progress.wait()
+		sys.exit(0)
 	installer = KyssInstaller()
 
 	# Use the internal Kyss installer
