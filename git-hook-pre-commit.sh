@@ -4,11 +4,24 @@ REVISION=$(git rev-list HEAD --count)
 sed -i "s/version_minor = .*/version_minor = $REVISION/" app.ini
 
 rm -rf modules/*/__pycache__
-find modules -type f -exec stat --format='%n %s %Y' '{}' + > files.info
-find data -type f -exec stat --format='%n %s %Y' '{}' + >> files.info
+rm files.info
+rm files.sha1
 
-find modules -type f -exec sha1sum '{}' + > files.sha1
-find data -type f -exec sha1sum '{}' + >> files.sha1
+BRANCH=$(git branch --show-current)
+
+FILES=$(git ls-tree -r $BRANCH --name-only  modules/ | sort)
+for file in $FILES
+do
+	stat --format='%n %s %Y' $file >> files.info
+	sha1sum $file >> files.sha1
+done
+
+FILES=$(git ls-tree -r $BRANCH --name-only  data/ | sort)
+for file in $FILES
+do
+	stat --format='%n %s %Y' $file >> files.info
+	sha1sum $file >> files.sha1
+done
 
 git add app.ini
 git add files.info
