@@ -15,7 +15,6 @@ modules/ryzom_installer/installer.py 32169 1605967328
 modules/ryzom_installer/profiles.html 208 1605963463
 modules/ryzom_installer/not_valid_path.html 195 1605704376
 modules/ryzom_installer/__init__.py 62 1605704376
-modules/ryzom_installer/actionbar.html 0 1605957284
 modules/ryzom_installer/libopenal.so.1.i386 972872 1605704376
 modules/ryzom_installer/found_profiles.html 1354 1605963693
 modules/ryzom_installer/ryzom_client_patcher 4336000 1605704376
