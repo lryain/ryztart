@@ -46,8 +46,7 @@ class KyssInstaller(Module):
 			else:
 				self.files_to_copy.append((s, d))
 
-	def _installWithPip(self, package):
-		install_dir = os.getcwd()
+	def _installWithPip(self, package, install_dir):
 		if platform.system() == "Windows":
 			subprocess.call(["python\\python.exe", "-m", "pip", "install", "--upgrade", "--target", install_dir+os.sep+"python\\Lib\\site-packages", package])
 		elif platform.system() == "Linux":
@@ -114,9 +113,9 @@ LD_LIBRARY_PATH=. python/AppRun -X pycache_prefix=cache ryztart.py --uninstall 1
 				with open(uninstall_file_name, "w") as f:
 					f.write(uninstall_file_name)
 				os.chmod(uninstall_file_name, 0o775)
-		self.check(packages, progress)
+		self.check(packages, progress, install_dir)
 
-	def check(self, packages, progress):
+	def check(self, packages, progress, install_dir=""):
 		if os.path.isdir("python"):
 			pos = 98-(2*len(packages.keys()))
 			print(packages)
@@ -128,7 +127,7 @@ LD_LIBRARY_PATH=. python/AppRun -X pycache_prefix=cache ryztart.py --uninstall 1
 				except Exception as e:
 					print(e)
 					progress.setValue(pos, "Installing {}. Please wait...".format(package[0].upper()+package[1:]))
-					self._installWithPip(package)
+					self._installWithPip(package, install_dir)
 				pos += 1
 		else:
 			progress.setLabel("DEVELOPER GIT PROJECT")
