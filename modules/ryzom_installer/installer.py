@@ -226,14 +226,18 @@ class ClientInstaller(Module):
 					os.remove(destination+"/unpack/"+filename)
 				result = subprocess.run(["modules/ryzom_installer/ryzom_client_patcher", "-p", destination+"/unpack/"+filename+".patch", "-s", destination+"/data/"+filename, "-d", destination+"/unpack/"+filename], capture_output=True)
 				if result.returncode == 0:
-					os.remove(destination+"/unpack/"+filename+".patch")
-					os.remove(destination+"/data/"+filename)
-					os.rename(destination+"/unpack/"+filename, destination+"/data/"+filename)
+					try:
+						os.remove(destination+"/unpack/"+filename+".patch")
+						os.remove(destination+"/data/"+filename)
+						os.rename(destination+"/unpack/"+filename, destination+"/data/"+filename)
+					except:
+						print("ERRRRRRRRRRRRORRRR in patch !!!!!")
+						download = True
+						break
 					self.log("File patched successfully to version {}{}{}".format(_c("white"), patch[XML_VERSION], _c("reset")))
 					self._checkDownloadedFileContent("", 1)
 				else:
 					print("ERRRRRRRRRRRRORRRR in patch !!!!!")
-					#TODO: self.setE("#_status_%d" % eid, "<span style='color: red'>&#9632;</span><span class='tooltip'>%s</span>" % filename)
 					download = True
 					break
 			self.setupE("#-status_%d" % eid, "style.backgroundColor", "\"green\"")
