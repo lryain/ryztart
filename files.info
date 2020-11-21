@@ -27,7 +27,7 @@ modules/ryzom_news/news.py 333 1605704376
 modules/__init__.py 2 1593792960
 modules/args_parser/args_parser.py 196 1605892361
 modules/args_parser/__init__.py 41 1605892355
-modules/installer/installer.py 4817 1605921831
+modules/installer/installer.py 5059 1605922155
 modules/installer/window.py 7320 1605916571
 modules/installer/__init__.py 172 1605891975
 data/me.png 16028 1605704376

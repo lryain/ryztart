@@ -28,12 +28,20 @@ from distutils.dir_util import copy_tree
 from pathlib import Path
 from module import Module
 
+sys.path.append(install_dir)
+
 locale.setlocale(locale.LC_ALL, "")
 
 class KyssInstaller(Module):
 
 	def getUsedZones(self):
 		return {"footer": 1}
+
+	def _pythonPath(self):
+		if platform.system() == "Linux":
+			return "/python/opt/python3.8/lib/python3.8/site-packages"
+		elif platform.system() == "Windows":
+			return "\\python\\Lib\\site-packages"
 
 	def _copytree(self, src, dst, symlinks=False, ignore=None):
 		if not os.path.exists(dst):
@@ -48,10 +56,10 @@ class KyssInstaller(Module):
 
 	def _installWithPip(self, package, install_dir):
 		if platform.system() == "Windows":
-			subprocess.call(["python\\python.exe", "-m", "pip", "install", "--upgrade", "--target", install_dir+os.sep+"python\\Lib\\site-packages", package])
+			subprocess.call(["python\\python.exe", "-m", "pip", "install", "--upgrade", "--target", install_dir+self._pythonPath(), package])
 		elif platform.system() == "Linux":
 			# Manage better the version of Python. Maybe getting it from listdir() or app.ini
-			subprocess.call([install_dir+"/python/opt/python3.8/bin/pip3.8", "install", "--upgrade", "--target", install_dir+"/python/opt/python3.8/lib/python3.8/site-packages", package])
+			subprocess.call([install_dir+"/python/opt/python3.8/bin/pip3.8", "install", "--upgrade", "--target", install_dir+self._pythonPath(), package])
 	
 	def _fullCopyOrCurDir(self, progress, install_dir):
 		self.files_to_copy = []
@@ -129,6 +137,7 @@ LD_LIBRARY_PATH=. python/AppRun -X pycache_prefix=cache ryztart.py --uninstall 1
 					progress.setValue(pos, "Installing {}. Please wait...".format(package[0].upper()+package[1:]))
 					self._installWithPip(package, install_dir)
 				pos += 1
+			sys.path.append(install_dir+self._pythonPath())
 		else:
 			progress.setLabel("DEVELOPER GIT PROJECT")
 			progress.setValue(100, "-- no check --")
