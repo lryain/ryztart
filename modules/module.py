@@ -190,7 +190,7 @@ class Module:
 			with open(filename) as f:
 				template = f.read()
 				template = chevron.render(template, values)
-				return template.replace("###/", Module.base_url)
+				return template
 
 		return "{} not found".format(filename)
 

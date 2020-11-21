@@ -71,17 +71,13 @@ class App(Module):
 
 	def call_Refresh(self, args=""):
 		contents = {"header": {}, "main": {}, "popup": {}, "footer": {}, "menu": {}}
-		if Module.window._is_http_server:
-			Module.base_url = "http://"+Module.window.real_url.split("/")[2]+"/"+os.getcwd().replace("\\", "/")+"/"
-		else:
-			Module.base_url = ""
 		
 		css = ""
 		for name, module in Module.modules.items():
 			self.log("Setup HTML for %s" % name)
 			css_module = self.modules[name].getCssFile()
 			if css_module:
-				css += "<link href=\"{}\" rel=\"stylesheet\">\n".format(Module.base_url+self.modules[name].getCssFile())
+				css += "<link href=\"file:{}\" rel=\"stylesheet\">\n".format(self.modules[name].getCssFile())
 			zones = module.getUsedZones()
 			for zone in contents:
 				if zone in zones:
@@ -118,7 +114,6 @@ class App(Module):
 		html = html.replace("{{popup}}", zones_html["popup"])
 		html = html.replace("{{css}}", css)
 	
-		html = html.replace("###/", Module.base_url)
 		Module.window.load_html(html)
 
 		self.log("Waiting for dom ready...")

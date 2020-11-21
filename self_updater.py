@@ -1,23 +1,56 @@
 import os
 import sys
 import shutil
-import hashlib
 import gitlab
+import hashlib
+import platform
+import subprocess
 
-class SelfUpdater():
+def c(name):
+	codes = {"red": "31", "green": "32", "yellow": "33", "blue": "34", "magenta": "35", "cyan": "36", "white": "37", "reset": "39"}
+	return "\033["+codes[name]+"m"
+	
+class KyssZenityProgress():
 
-	def __init__(self, progress, colors):
+		def __init__(self):
+			self.p = subprocess.Popen(["zenity", "--progress", "--percentage=0", "--text='Update'", "--auto-close=1", "--title='Ryztart'"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+		
+		def checkAvailability(self):
+			result = subprocess.run(["zenity", "--help"], capture_output=True)
+			return result.returncode
+		
+		def setValue(self, value, message):
+			self.p.stdin.write(('%d\n' % value).encode())
+			self.p.stdin.write(('# %s\n' % message).encode())
+			self.p.stdin.flush()
+			print(_c("green")+"{}%".format(value)+_c("green"), message, _c("reset"))
+		
+		def stop(self):
+			print("finished")
+
+class KyssPrintProgress():
+				
+	def setValue(self, value, message):
+		print(_c("green")+"{}%".format(value)+_c("green"), message, _c("reset"))
+	
+	def stop(self):
+		print("finished")
+
+
+class KyssUpdater():
+
+	def __init__(self, params, progress):
+		self.params = params
 		self.progress = progress
-		self.colors = colors
 	
 	def log(self, log):
-		print(self.colors("green"), "[SelfUpdater]", log, self.colors("reset"))
+		print(c("green"), "[SelfUpdater]", log, c("reset"))
 
 	def warning(self, log):
-		print(self.colors("magenta"), "[SelfUpdater]", log, self.colors("reset"))
+		print(c("magenta"), "[SelfUpdater]", log, c("reset"))
 
 	def error(self, log):
-		print(self.colors("red"), "[SelfUpdater]", log, self.colors("reset"))
+		print(c("red"), "[SelfUpdater]", log, c("reset"))
 
 
 	
@@ -29,8 +62,8 @@ class SelfUpdater():
 		gl = gitlab.Gitlab("https://gitlab.com")
 		project = gl.projects.get(19710616)
 
-		files_infos = project.files.raw("files.info", ref="master").decode("utf-8").split("\n")
-		files_hashes = project.files.raw("files.sha1", ref="master").decode("utf-8").split("\n")
+		files_infos = project.files.raw("files.info", ref=self.params["branch"]).decode("utf-8").split("\n")
+		files_hashes = project.files.raw("files.sha1", ref=self.params["branch"]).decode("utf-8").split("\n")
 		#with open("files.info") as f:
 		#	files_infos = f.read().split("\n")
 		#with open("files.sha1") as f:

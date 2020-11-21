@@ -1,5 +1,5 @@
 #main-ryzom_installer {
-	margin: 5px 10px;
+	 margin: 2px 10px 8px 10px;
 	font-family: 'Prosto One';
 }
 
@@ -68,6 +68,12 @@
 	margin-bottom: 2px;
 }
 
+#ryzom_installer-location {
+	width: 492px;
+	text-align: right;
+	font-size: 0.8rem;
+}
+
 #ryzom_installer-content {
 	display: flex;
 	align-items: center;
@@ -80,6 +86,7 @@
 	width: 492px;
 	border-radius: 5px;
 	padding: 5px;
+	font-size: 11pt;
 }
 
 #ryzom_installer-servers select {
