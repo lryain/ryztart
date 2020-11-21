@@ -138,7 +138,10 @@ LD_LIBRARY_PATH=. python/AppRun -X pycache_prefix=cache ryztart.py --uninstall 1
 						self._installWithPip(package)
 					pos += 1
 		else:
-			progress.setValue(102, "DEVELOPER GIT PROJECT\n-- no check --")
+			progress.setLabel("DEVELOPER GIT PROJECT")
+			progress.setValue(100, "-- no check --")
+			progress.stopIn(1000)
+
 
 
 

@@ -155,7 +155,7 @@ class ClientInstaller(Module):
 		self.setE("#-button", "PLAY")
 		self.setE("#-tooltip", "Start playing Ryzom")
 		self.setupE("#-button", "onclick", "function() { pywebview.api.run('"+self.html_id+"', 'Play') }")
-		self.setE("#-infos", "<div class='padding5'>Ryzom is up to date<br /></div>")
+		self.setE("#-infos", "Ryzom is up to date")
 
 	def _getPatchLiveUrl(self, domain):
 		if domain == "ryzom_dev":
@@ -557,7 +557,7 @@ class RyzomInstaller(Module):
 		self.selected_domain = domain
 		shard = self.getShardName(self.selected_domain)
 		ryzom_path = self.config.get(shard, "location")
-		self.setE("#-location", "<div class='padding5'>{}</div>".format(ryzom_path))
+		self.setE("#-location", "{}".format(ryzom_path))
 
 
 
