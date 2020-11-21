@@ -16,10 +16,10 @@ modules/ryzom_content_manager/menu.html 628 1605916977
 modules/ryzom_installer/found_profiles.html 1354 1605963693
 modules/ryzom_installer/found_servers.html 2052 1605704376
 modules/ryzom_installer/__init__.py 62 1605704376
-modules/ryzom_installer/installer.py 32169 1605967328
+modules/ryzom_installer/installer.py 32262 1605975070
 modules/ryzom_installer/libopenal.so.1.i386 972872 1605704376
 modules/ryzom_installer/libopenal.so.1.x86_64 916896 1605704376
-modules/ryzom_installer/main.css 2211 1605963577
+modules/ryzom_installer/main.css 2822 1605976120
 modules/ryzom_installer/main.html 706 1605963483
 modules/ryzom_installer/not_valid_path.html 195 1605704376
 modules/ryzom_installer/profile.html 155 1605963844
