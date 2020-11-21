@@ -126,7 +126,7 @@ def selfUpdateAndCheckInstall(params, parser, progress, packages, window=None):
 	# Use the internal Kyss installer
 	if window and args.install == 1:
 		print(c("cyan"), "-=== START INSTALLATION", c("reset"))
-		window.startInstallation(installer.install)
+		window.startInstallation(lambda progress, install_dir:installer.install(packages, progress, install_dir))
 		return
 
 	installer.check(packages, progress)

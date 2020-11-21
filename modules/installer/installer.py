@@ -64,7 +64,7 @@ class KyssInstaller(Module):
 			shutil.copy2(s, d)
 			i += 1
 
-	def install(self, progress, install_dir=""):
+	def install(self, packages, progress, install_dir=""):
 		if os.path.isdir("python"):
 
 			if platform.system() == "Linux":
@@ -114,9 +114,9 @@ LD_LIBRARY_PATH=. python/AppRun -X pycache_prefix=cache ryztart.py --uninstall 1
 				with open(uninstall_file_name, "w") as f:
 					f.write(uninstall_file_name)
 				os.chmod(uninstall_file_name, 0o775)
+		self.check(packages, progress)
 
 	def check(self, packages, progress):
-		self.log("check")
 		if os.path.isdir("python"):
 			pos = 98-(2*len(packages.keys()))
 			print(packages)
@@ -140,7 +140,8 @@ LD_LIBRARY_PATH=. python/AppRun -X pycache_prefix=cache ryztart.py --uninstall 1
 		else:
 			progress.setLabel("DEVELOPER GIT PROJECT")
 			progress.setValue(100, "-- no check --")
-			progress.stopIn(1000)
+
+		progress.stopIn(1000)
 
 
 
