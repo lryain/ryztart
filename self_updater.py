@@ -22,7 +22,7 @@ class KyssZenityProgress():
 			self.p.stdin.write(('%d\n' % value).encode())
 			self.p.stdin.write(('# %s\n' % message).encode())
 			self.p.stdin.flush()
-			print(_c("green")+"{}%".format(value)+_c("green"), message, _c("reset"))
+			print(c("green")+"{}%".format(value)+c("green"), message, c("reset"))
 		
 		def stop(self):
 			print("finished")
@@ -30,7 +30,7 @@ class KyssZenityProgress():
 class KyssPrintProgress():
 				
 	def setValue(self, value, message):
-		print(_c("green")+"{}%".format(value)+_c("green"), message, _c("reset"))
+		print(c("green")+"{}%".format(value)+c("green"), message, c("reset"))
 	
 	def stop(self):
 		print("finished")

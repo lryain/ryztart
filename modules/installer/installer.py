@@ -28,8 +28,6 @@ from distutils.dir_util import copy_tree
 from pathlib import Path
 from module import Module
 
-sys.path.append(install_dir)
-
 locale.setlocale(locale.LC_ALL, "")
 
 class KyssInstaller(Module):
