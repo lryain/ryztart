@@ -13,19 +13,20 @@ then
 fi
 
 ./$APPIMAGE --appimage-extract 
-mv squashfs-root RyZtart/python$PYTHON_VERSION
+mv squashfs-root RyZtart/python
 
-PYTHONHOME="python$PYTHON_VERSION/opt/python$PYTHON_VERSION"
-PIP="./python$PYTHON_VERSION/opt/python$PYTHON_VERSION/bin/pip$PYTHON_VERSION"
+PYTHONHOME="python/opt/python$PYTHON_VERSION"
+PIP="./python/opt/python$PYTHON_VERSION/bin/pip$PYTHON_VERSION"
 
 echo "#!/bin/bash" > RyZtart/install
-echo "LD_LIBRARY_PATH=. python$PYTHON_VERSION/AppRun -X pycache_prefix=cache ryztart.py --install 1" >> RyZtart/install
+echo "LD_LIBRARY_PATH=. python/AppRun -X pycache_prefix=cache ryztart.py --install 1" >> RyZtart/install
 chmod a+x RyZtart/install
 
 cp -r ../modules RyZtart
 cp -r ../data RyZtart
 cp ../ryztart.py RyZtart
-cp ../VERSION RyZtart
+cp ../self_updater.py RyZtart
+cp ../app.ini RyZtart
 cp libffi.so.6 RyZtart
 
 cd RyZtart
@@ -40,4 +41,7 @@ $PIP install -r ../../requirements-linux.txt
 cd ..
 
 chmod a+x RyZtart/ryztart
+rm ryztart.bin
 makeself RyZtart ryztart.bin "RyZtart Ryzom Launcher" ./install --install 1
+./ryztart.bin
+#rm -rf RyZtart
