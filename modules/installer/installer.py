@@ -125,7 +125,8 @@ LD_LIBRARY_PATH=. python/AppRun -X pycache_prefix=cache ryztart.py --uninstall 1
 				progress.setValue(pos, "Checking {}...".format(package_try))
 				try:
 					importlib.import_module(package_try)
-				except:
+				except Exception as e:
+					print(e)
 					progress.setValue(pos, "Installing {}. Please wait...".format(package[0].upper()+package[1:]))
 					self._installWithPip(package)
 				pos += 1
@@ -134,7 +135,6 @@ LD_LIBRARY_PATH=. python/AppRun -X pycache_prefix=cache ryztart.py --uninstall 1
 			progress.setValue(100, "-- no check --")
 
 		progress.stopIn(1000)
-
 
 
 
