@@ -59,7 +59,7 @@ class KyssUpdater():
 			return
 
 		# The Gitlab way to update Kyss App
-		if self.params["update_url"] == "htts://gitlab.com":
+		if self.params["update_url"] == "https://gitlab.com":
 			import gitlab
 			gl = gitlab.Gitlab("https://gitlab.com")
 			project = gl.projects.get(self.params["update_project"])
