@@ -4,6 +4,7 @@ import shutil
 import hashlib
 import platform
 import subprocess
+from subprocess import PIPE, Popen
 
 def c(name):
 	codes = {"red": "31", "green": "32", "yellow": "33", "blue": "34", "magenta": "35", "cyan": "36", "white": "37", "reset": "39"}
@@ -11,12 +12,12 @@ def c(name):
 	
 class KyssZenityProgress():
 
-		def __init__(self):
-			self.p = subprocess.Popen(["zenity", "--progress", "--percentage=0", "--text='Update'", "--auto-close=1", "--title='Ryztart'"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+		def open(self):
+			self.p = Popen(["zenity", "--progress", "--percentage=0", "--text=Updating..", "--auto-close=1", "--title=Kyss Self Updater"], stdin=PIPE, stdout=PIPE)
 		
 		def checkAvailability(self):
 			result = subprocess.run(["zenity", "--help"], capture_output=True)
-			return result.returncode
+			return result.returncode == 0
 		
 		def setValue(self, value, message):
 			self.p.stdin.write(('%d\n' % value).encode())
@@ -24,16 +25,23 @@ class KyssZenityProgress():
 			self.p.stdin.flush()
 			print(c("green")+"{}%".format(value)+c("green"), message, c("reset"))
 		
-		def stop(self):
+		def stopIn(self):
 			print("finished")
+
+		def wait(self):
+			self.p.wait()
+
 
 class KyssPrintProgress():
 				
 	def setValue(self, value, message):
 		print(c("green")+"{}%".format(value)+c("green"), message, c("reset"))
 	
-	def stop(self):
+	def stopIn(self):
 		print("finished")
+	
+	def wait(self):
+		pass
 
 
 class KyssUpdater():
@@ -50,7 +58,6 @@ class KyssUpdater():
 
 	def error(self, log):
 		print(c("red"), "[SelfUpdater]", log, c("reset"))
-
 
 	
 	def run(self):
