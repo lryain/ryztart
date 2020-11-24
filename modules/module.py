@@ -54,6 +54,9 @@ class ConfigIni:
 				print(e)
 				print("-"*40)
 
+	def hasSection(self, section):
+		return self.config.has_section(section)
+
 	def getSections(self):
 		return self.config.sections()
 	
@@ -73,6 +76,10 @@ class ConfigIni:
 			self.config[section] = {}
 		self.config[section][name] = value.replace("\\", "\\\\")
 		return self
+	
+	def remove(self, section, name):
+		self.config.remove_option(section, name)
+
 	
 	def save(self):
 		print("Save {}".format(self.file))
@@ -204,7 +211,8 @@ class Module:
 			if type(values) in (tuple, list):
 				for value in values:
 					if keys:
-						item[keys[i]] = value
+						if len(keys) > i:
+							item[keys[i]] = value
 					else:
 						item["_v{}_".format(i)] = value
 					i += 1
@@ -268,6 +276,8 @@ class Module:
 	def getModule(self, name):
 		if name in Module.modules:
 			return Module.modules[name]
+		self.error("Module {} not found".format(name))
+		self.log(Module.modules.keys())
 		return None
 
 	def getElements(self, search):
@@ -278,9 +288,14 @@ class Module:
 			return self.html_id + element[1:]
 		return element
 
-	def getE(self, name):
+	def getE(self, name, value=""):
 		e = Module.window.get_elements("#"+self.getElementName(name))
 		if e:
+			if value:
+				if value in e[0]:
+					return e[0][value]
+				else:
+					return ""
 			return e[0]
 		else:
 			self.log("Dom Element not found : {}".format(name))
@@ -299,10 +314,21 @@ class Module:
 		if (div != undefined)
 			div.%s = %s
 		else
-			console.log("is undefined")
+			console.log("%s is undefined")
 
-		 """ % (self.getElementName(element), param, value)
+		 """ % (self.getElementName(element), param, value, self.getElementName(element))
 		self.eval(js)
+
+	def callE(self, element, call):
+		js = r"""let div = document.getElementById("%s")
+		if (div != undefined)
+			div.%s
+		else
+			console.log("%s is undefined")
+
+		 """ % (self.getElementName(element), call, self.getElementName(element))
+		self.eval(js)
+
 
 	def addToE(self, element, html):
 		js = r"""let div = document.getElementById("%s")
@@ -327,7 +353,7 @@ class Module:
 			if (div.getAttribute("data-display") != "")
 				div.style.display = div.getAttribute("data-display")
 			else
-				div.style.display = "block"
+				div.style.removeProperty("display")
 			
 		}
 		 """ % self.getElementName(element)

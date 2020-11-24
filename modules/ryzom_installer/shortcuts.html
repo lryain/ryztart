@@ -1,0 +1,5 @@
+<select id="ryzom_installer-selected-shortcut" onchange="pywebview.api.run('ryzom_installer', 'SelectShortcut', this.value)">
+	{{#shortcuts}}
+	<option value="{{_id_}}">{{name}}</option>
+	{{/shortcuts}}
+</select>

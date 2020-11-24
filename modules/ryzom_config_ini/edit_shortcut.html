@@ -1,0 +1,23 @@
+<div id="ryzom_config_ini-edit">
+{{#new?}}
+<span class="title-orange">Profile</span><br />
+<select class="padding5" id="ryzom_config_ini-edit-profile">
+{{#profiles}}
+	<option value="{{id}}" {{selected}}>{{name}}</option>
+{{/profiles}}
+</select><br /><br />
+{{/new?}}
+{{#edit?}}
+<h2 class="title-orange bold">{{Profile}}</h2><br />
+{{/edit?}}
+<span class="title-orange">Name</span> of the shortcut<br />
+<input id="ryzom_config_ini-edit-name" value="{{name}}"/><br /><br />
+<span class="title-orange">Account name</span> used to log in Ryzom<br />
+<input id="ryzom_config_ini-edit-argname" value="{{argname}}"/><br /><br />
+<span class="title-orange">Password</span> used to log in Ryzom<br />
+<input id="ryzom_config_ini-edit-argpassword" value="{{argpassword}}"/><br /><br />
+Extra arguments to used with Ryzom client<br />
+<input id="ryzom_config_ini-edit-argextra" value="{{argextra}}"/><br /><br />
+
+<div><br /><a href="#" onclick="pywebview.api.run('ryzom_config_ini', 'ValidateEditShortcut', '{{__id__}}')" class="imgbutton">Validate</a><br /><br /></div>
+</div>

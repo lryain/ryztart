@@ -1,0 +1,14 @@
+<div id="ryzom_config_ini-edit">
+{{#new?}}
+<span class="title-orange">Folder</span> of the profile<br />
+<input id="ryzom_config_ini-edit-folder" value="{{folder}}"/><br /><br />
+<br /><br />
+{{/new?}}
+{{#edit?}}
+<h2 class="title-orange bold">Folder of prodile: {{folder}}</h2><br />
+{{/edit?}}
+<span class="title-orange">Name</span> of the profile<br />
+<input id="ryzom_config_ini-edit-name" value="{{name}}"/><br /><br />
+
+<div><br /><a href="#" onclick="pywebview.api.run('ryzom_config_ini', 'ValidateEditProfile', '{{__id__}}')" class="imgbutton">Validate</a><br /><br /></div>
+</div>
