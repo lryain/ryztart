@@ -229,6 +229,7 @@ class ClientInstaller(Module):
 						os.remove(destination+"/unpack/"+filename+".patch")
 						os.remove(destination+"/data/"+filename)
 						os.rename(destination+"/unpack/"+filename, destination+"/data/"+filename)
+						os.utime(destination+"/data/"+filename, (last_version[XML_FILETIME], last_version[XML_FILETIME]))
 					except:
 						print("ERRRRRRRRRRRRORRRR in patch !!!!!")
 						download = True
@@ -514,6 +515,7 @@ class RyzomInstaller(Module):
 				self.setE("#-select-shortcuts", self.getTemplateV2("shortcuts", {"shortcuts": shortcuts}))
 				self.showE("#-select-shortcuts")
 				return
+		self.selected_shortcut = ""
 		self.hideE("#-select-shortcuts")
 
 
