@@ -260,7 +260,7 @@ class RyzomConfigIni(Module):
 			for shard, shard_profiles in profiles.items():
 				for profile_id, profile in shard_profiles.items():
 					print(profile)
-					found_profiles.append({"__id__": profile_id, "name": profile[0], "shard": shard, "folder": profile[1]})
+					found_profiles.append({"__id__": profile_id, "name": profile[0], "shard": shard, "folder": profile[1].replace("\\", "\\\\")})
 
 		profiles_html = ""
 		i = 0
@@ -297,7 +297,7 @@ class RyzomConfigIni(Module):
 		found_shortcuts = []
 		for profile, profile_shortcuts in shortcuts.items():
 			for shortcut_id, shortcut in profile_shortcuts.items():
-				found_shortcuts.append({"__id__": shortcut_id, "name": shortcut[0], "profile": profile, "args": shortcut[1], "disabled": shortcut[2]})
+				found_shortcuts.append({"__id__": shortcut_id, "name": shortcut[0], "profile": profile, "args": shortcut[1].replace("\\", "\\\\"), "disabled": shortcut[2]})
 		
 		shortcuts_htmlA = ""
 		shortcuts_htmlB = ""
