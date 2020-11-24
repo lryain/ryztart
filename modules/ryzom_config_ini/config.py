@@ -80,7 +80,10 @@ class RyzomConfigIni(Module):
 			free_space = humanize.naturalsize(disk_usage.free, binary=True)
 
 			if len(versions) == 0:
-				self.setE("#-"+shard+"-message", "This path seems not contain a ryzom installation<br />Change or use this path for new installation (free space : {} / {})".format(free_space, total_space))
+				if p.isdir(selected_path+os.sep+"data") and p.isdir(selected_path+os.sep+"cfg") and p.isfile(selected_path+os.sep+"client_default.cfg"):
+					self.setE("#-"+shard+"-message", "This path contain a ryzom installation")
+				else:
+					self.setE("#-"+shard+"-message", "This path seems not contain a ryzom installation<br />Change or use this path for new installation (free space : {} / {})".format(free_space, total_space))
 			elif len(versions) == 1:
 				version = versions[0]
 				self.setE("#-"+shard+"-message", "This path contain a {} installation with version {}".format(version[0], version[1].split(" ")[0]))
