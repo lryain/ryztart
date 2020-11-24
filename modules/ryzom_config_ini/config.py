@@ -177,7 +177,7 @@ class RyzomConfigIni(Module):
 		file_types = ("All Files (*.*)", )
 		result = self.openFolderDialog()
 		if result and len(result) > 0:
-			selected_path = result[0].replace("\\", "\\\\")
+			selected_path = result[0]
 		else:
 			selected_path = self.getE("#-"+shard+"-path")["value"]
 			if not selected_path:
