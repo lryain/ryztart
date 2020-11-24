@@ -27,7 +27,6 @@ class KyssZenityProgress():
 			print(c("green")+"{}%".format(value)+c("green"), message, c("reset"))
 		
 		def stopIn(self, timer=""):
-			time.sleep(timer)
 			print("finished")
 
 		def wait(self):
@@ -40,7 +39,6 @@ class KyssPrintProgress():
 		print(c("green")+"{}%".format(value)+c("green"), message, c("reset"))
 	
 	def stopIn(self, timer):
-		time.sleep(timer)
 		print("finished")
 	
 	def wait(self):
