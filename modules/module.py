@@ -224,6 +224,9 @@ class Module:
 			final.append(item)
 		return final
 
+	def esc(self, string):
+		return string.replace("\\", "\\\\")
+
 	def getUsedZones(self):
 		return ()
 
