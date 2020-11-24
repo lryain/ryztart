@@ -46,10 +46,8 @@ class KyssInstaller(Module):
 		def remove_readonly(func, path, _):
 			os.chmod(path, stat.S_IWRITE)
 			func(path)
-		
-		shutil.rmtree(directory, onerror=remove_readonly)
 
-shutil.rmtree(directory, onerror=remove_readonly)
+		shutil.rmtree(directory, onerror=remove_readonly)
 
 	def _copytree(self, src, dst, symlinks=False, ignore=None):
 		if not os.path.exists(dst):
