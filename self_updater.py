@@ -20,13 +20,14 @@ class KyssZenityProgress():
 			result = subprocess.run(["zenity", "--help"], capture_output=True)
 			return result.returncode == 0
 		
-		def setValue(self, value, message):
+		def setValue(self, value, message=""):
 			self.p.stdin.write(('%d\n' % value).encode())
 			self.p.stdin.write(('# %s\n' % message).encode())
 			self.p.stdin.flush()
 			print(c("green")+"{}%".format(value)+c("green"), message, c("reset"))
 		
 		def stopIn(self, timer=""):
+			self.setValue(100)
 			print("finished")
 
 		def wait(self):
