@@ -1,5 +1,6 @@
 import os
 import sys
+import time
 import shutil
 import hashlib
 import platform
@@ -25,7 +26,8 @@ class KyssZenityProgress():
 			self.p.stdin.flush()
 			print(c("green")+"{}%".format(value)+c("green"), message, c("reset"))
 		
-		def stopIn(self):
+		def stopIn(self, timer=""):
+			time.sleep(timer)
 			print("finished")
 
 		def wait(self):
@@ -37,7 +39,8 @@ class KyssPrintProgress():
 	def setValue(self, value, message):
 		print(c("green")+"{}%".format(value)+c("green"), message, c("reset"))
 	
-	def stopIn(self):
+	def stopIn(self, timer):
+		time.sleep(timer)
 		print("finished")
 	
 	def wait(self):

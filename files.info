@@ -41,6 +41,8 @@ modules/ryzom_news/__init__.py 47 1605704376
 modules/ryzom_news/main.css 130 1605704376
 modules/ryzom_news/news.py 333 1605704376
 data/bgA.jpg 216292 1605703763
+data/config.png 17545 1606148052
+data/edit.png 1155 1600083460
 data/fonts.css 6193 1594081108
 data/footer.html 151 1605704376
 data/header.html 77 1594081108
@@ -53,6 +55,10 @@ data/installer.jpg 79781 1605703763
 data/main.css 5063 1606175008
 data/menu.png 6040 1605704376
 data/me.png 16028 1605704376
+data/play.png 24315 1606147488
 data/pub.pem 451 1594081108
+data/remove.png 575 1600393146
 data/ryzomchat.png 17551 1605704376
 data/server.png 9522 1605704376
+data/tick_off.png 6189 1606089802
+data/tick_on.png 7788 1606089782
