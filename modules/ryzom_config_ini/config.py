@@ -186,7 +186,7 @@ class RyzomConfigIni(Module):
 	def call_ValidateRyzomPaths(self, args):
 		for server in ("Atys", "Yubo", "Gingo"):
 			server_path = self.getE("#-"+server.lower()+"-path")
-			if server_path:
+			if server_path and "value" in server_path:
 				server_path = server_path["value"]
 				if not p.isdir(server_path):
 					os.makedirs(server_path)
