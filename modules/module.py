@@ -196,6 +196,9 @@ class Module:
 		if os.path.isfile(filename):
 			with open(filename) as f:
 				template = f.read()
+				if Module.base_url:
+					template = template.replace("file:", Module.base_url)
+
 				template = chevron.render(template, values)
 				return template
 
@@ -263,6 +266,9 @@ class Module:
 			self.log("Queuing...")
 			Module.js_in_queue.append(js)
 			return
+		
+		if Module.base_url:
+			js = js.replace("file:", Module.base_url)
 		
 		if self.StopAsked:
 			return

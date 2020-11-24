@@ -79,7 +79,10 @@ class App(Module):
 			self.log("Setup HTML for %s" % name)
 			css_module = self.modules[name].getCssFile()
 			if css_module:
-				css += "<link href=\"file:{}\" rel=\"stylesheet\">\n".format(self.modules[name].getCssFile())
+				if Module.base_url:
+					css += "<link href=\"{}{}\" rel=\"stylesheet\">\n".format(Module.base_url, self.modules[name].getCssFile())
+				else:
+					css += "<link href=\"file:{}\" rel=\"stylesheet\">\n".format(self.modules[name].getCssFile())
 			zones = module.getUsedZones()
 			for zone in final_zones:
 				if zone in zones:
@@ -115,6 +118,11 @@ class App(Module):
 		
 
 	def call_Refresh(self, args=""):
+		if Module.window._is_http_server:
+			Module.base_url = Module.webview.window.resolve_url("file://", should_serve=True)+"/"
+			#Module.base_url = Module.webview.window.resolve_url("file://", should_serve=True)+"/"+os.getcwd().replace("\\", "/")+"/"
+		else:
+			Module.base_url = ""
 		
 		self.getHtmlZonesAndCss()
 		zones_html = self.zones
@@ -136,7 +144,10 @@ class App(Module):
 		html = html.replace("{{menu}}", zones_html["menu"])
 		html = html.replace("{{popup}}", zones_html["popup"])
 		html = html.replace("{{css}}", self.css)
-	
+		
+		if Module.base_url:
+			html = html.replace("file:", Module.base_url)
+
 		Module.window.load_html(html)
 
 		self.log("Waiting for dom ready...")

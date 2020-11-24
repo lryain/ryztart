@@ -141,7 +141,7 @@ def selfUpdateAndCheckInstall(params, parser, progress, packages, window=None):
 		window.startInstallation(lambda progress, install_dir:installer.install(packages, progress, install_dir))
 		return
 
-	installer.check(packages, progress)
+	installer.check(packages, progress, os.getcwd())
 
 
 def startWebApp(params):

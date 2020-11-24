@@ -1,4 +1,4 @@
-f3adc8a01cc127ec99eb73ea69523c1b69776572  modules/app/app.py
+6b05a5f47a6205cbd17ac7b65b2abc2a5059ae73  modules/app/app.py
 5df7eeda1a42197b79c2d35725e88de76985adab  modules/app/__init__.py
 2093da380bd6ed0f630fd21a380cfe1506002dfa  modules/args_parser/args_parser.py
 58fae9c3e75c8453885ed7aca3ac3b5f6ff69ffe  modules/args_parser/__init__.py
@@ -6,7 +6,7 @@ dd122581c8cd44d0227f9c305581ffcb4b6f1b46  modules/__init__.py
 ebb37b1e01364b6fe747e26e946c54ba0d229029  modules/installer/__init__.py
 2a0ff3e829ce87601fd08ea041ff04a049e7405a  modules/installer/installer.py
 23c272ba9f078626d3f4e24aa7f5fb18ceee0d21  modules/installer/window.py
-6a1f0faf9dd04712fa777ea35f0326c90d772bc4  modules/module.py
+65d4538f8e817ca054abf9b1280a5bfac851b3bd  modules/module.py
 272b8535638598fd46163be1121999eb88ec0d1e  modules/ryzom_cfg/__init__.py
 3282fbc517251bfee0a2d4437043673afb6776a2  modules/ryzom_cfg/ryzomcfg.py
 58d6fcd8278047d582e0163d9f6bc4494656a6d4  modules/ryzom_config_ini/config.py

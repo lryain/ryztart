@@ -1,4 +1,4 @@
-modules/app/app.py 6249 1606082703
+modules/app/app.py 6752 1606225705
 modules/app/__init__.py 38 1594302720
 modules/args_parser/args_parser.py 196 1605892361
 modules/args_parser/__init__.py 41 1605892355
@@ -6,7 +6,7 @@ modules/__init__.py 2 1593792960
 modules/installer/__init__.py 172 1605891975
 modules/installer/installer.py 5620 1606189308
 modules/installer/window.py 7320 1605916571
-modules/module.py 12172 1606183193
+modules/module.py 12326 1606225464
 modules/ryzom_cfg/__init__.py 53 1605704376
 modules/ryzom_cfg/ryzomcfg.py 1684 1605704376
 modules/ryzom_config_ini/config.py 18959 1606187018
@@ -23,7 +23,7 @@ modules/ryzom_config_ini/shortcut.html 1207 1606181689
 modules/ryzom_content_manager/content_manager.py 1885 1606185087
 modules/ryzom_content_manager/__init__.py 79 1605704376
 modules/ryzom_content_manager/main.css 144 1606148962
-modules/ryzom_content_manager/menu.html 1018 1606156198
+modules/ryzom_content_manager/menu.html 1018 1606225309
 modules/ryzom_installer/__init__.py 62 1605704376
 modules/ryzom_installer/installer.py 22819 1606185840
 modules/ryzom_installer/libopenal.so.1.i386 972872 1605704376
