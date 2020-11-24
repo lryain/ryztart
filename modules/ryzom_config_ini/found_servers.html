@@ -1,0 +1,27 @@
+<br />
+<div class="hbox">
+	<span style="display: inline-block; width: 200px; color: white" class="em">Atys (Live Server)</span> <input id="ryzom_config_ini-atys-path" style="width: 400px; border: 1px solid black" class="em" type="text" />
+	<a id="ryzom_config_ini-add-server" href="#" onclick="pywebview.api.run('ryzom_config_ini', 'SelectRyzomPath', 'atys')" class="imgbutton-blue">Select Another Folder</a>
+</div>
+<span id="ryzom_config_ini-atys-message" class="message"></span>
+<br />
+<div class="hbox" style="justify-content: center">
+	<a href="#" onclick="pywebview.api.run('ryzom_config_ini', 'ValidateRyzomPaths', '')" class="imgbutton">Validate</a>
+</div>
+
+<div style="flex: 1"></div>
+
+<div>
+	<a id="ryzom_config_ini-advanced" onclick="document.getElementById('ryzom_config_ini-advanced-div').style.display='block'">Display Advanced Options (For members of the Ryzom Team)</a>
+</div>
+
+<div id="ryzom_config_ini-advanced-div">
+	<h3 class="title-orange">This other servers are only for Ryzom Team</h3>
+	<span style="display: inline-block; width: 200px; color: white" class="em">Yubo (Dev Server)</span> <input id="ryzom_config_ini-yubo-path" style="width: 400px; border: 1px solid black" class="em" type="text" />
+	<a id="ryzom_config_ini-add-server" href="#" onclick="pywebview.api.run('ryzom_config_ini', 'SelectRyzomPath', 'yubo')" class="ryzom_config_ini-button">Select Another Folder</a>
+	<span id="ryzom_config_ini-yubo-message" class="message"></span>
+	<div style="padding: 20px"></div>
+	<span style="display: inline-block; width: 200px; color: white" class="em">Gingo (Test Server)</span> <input id="ryzom_config_ini-gingo-path" style="width: 400px; border: 1px solid black" class="em" type="text" />
+	<a id="ryzom_config_ini-add-server" href="#" onclick="pywebview.api.run('ryzom_config_ini', 'SelectRyzomPath', 'gingo')" class="ryzom_config_ini-button">Select Another Folder</a>
+	<span id="ryzom_config_ini-gingo-message" class="message"></span>
+</div>

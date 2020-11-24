@@ -1,10 +1,24 @@
-<div id="ryzom_installer-content">
-	<div class="flex1">
-		<div id="ryzom_installer-location"></div>
+<div id="ryzom_installer-content" class="hbox flex1">
+	<div class="vbox flex1">
 		<div id="ryzom_installer-infos"></div>
 	</div>
-	<div class="hbox">
-		<div id="ryzom_installer-servers"></div>
-		<div class="tooltip-hover"><a id="ryzom_installer-button" href="#">{{button_label}}</a><span class="tooltip" id="ryzom_installer-tooltip">{{tooltip}}</span></div>
+	<div id="ryzom_installer-bar" class="hbox">
+		<div class="vbox" style="justify-content: center">
+			<span class="tooltip-hover">
+				<span id="ryzom_installer-select-servers"></span>
+				<span class="tooltip">Select the server where play</span>
+			</span>
+		</div>
+		<div class="vbox"  style="justify-content: center">
+			<span class="tooltip-hover">
+				<span id="ryzom_installer-select-profiles"></span>
+				<span class="tooltip">Select the profile to use</span>
+			</span>
+			<span class="tooltip-hover">
+				<span id="ryzom_installer-select-shortcuts"></span>
+				<span class="tooltip">Select the shortcut to use</span>
+			</span>
+		</div>
 	</div>
+	<div class="tooltip-hover"><a id="ryzom_installer-button" class="imgbutton" style="margin-left: 5px; padding: 20px" href="#">{{button_label}}</a><span class="tooltip" id="ryzom_installer-tooltip">{{tooltip}}</span></div>
 </div>

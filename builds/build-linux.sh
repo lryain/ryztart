@@ -41,7 +41,8 @@ $PIP install -r ../../requirements-linux.txt
 cd ..
 
 chmod a+x RyZtart/ryztart
-rm ryztart.bin
-makeself RyZtart ryztart.bin "RyZtart Ryzom Launcher" ./install --install 1
-./ryztart.bin
-#rm -rf RyZtart
+rm ryztart_installer.run.gz
+makeself RyZtart ryztart_installer.run "RyZtart Ryzom Launcher" ./install --install 1
+rm -rf RyZtart
+gzip ryztart_installer.run
+

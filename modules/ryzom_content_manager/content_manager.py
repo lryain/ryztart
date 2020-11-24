@@ -8,6 +8,7 @@ class RyzomContentManager(Module):
 	def _init(self):
 		self.activeZoneModules = {"main": [], "menu": []}
 		self.createdContent = []
+		self.selectedMenu = ""
 		
 	def getUsedZones(self):
 		return {"main": 999, "menu": 1}
@@ -29,22 +30,32 @@ class RyzomContentManager(Module):
 			Module.app.addModuleZone(zone, module, True)
 			return True
 		return False
+	
+	def selectMenu(self, module):
+		if self.selectedMenu:
+			self.callE("menu-"+self.selectedMenu, "classList.remove(\"selected\")")
+		self.selectedMenu = module
+		self.callE("menu-"+self.selectedMenu, "classList.add(\"selected\")")
 
 	def setup(self):
 		#by default, show news and installer
 		tpl = self.getTemplateV2("menu")
 		self.setZone("menu", tpl)
-		self.showModulesInZone("main", ("ryzom_news",))
-		self.showE("main-ryzom_installer")
+		self.showModulesInZone("main", ("ryzom_news", "ryzom_installer"))
 		self.showZone("menu")
+		self.selectMenu("ryzomplay")
 
-	def call_ShowRyzomChat(self, args):
-		Module.webview.create_window("Ryzom Chat", url="https://chat.ryzom.com/channel/pub-general")
-
-	def call_ShowMe(self, args):
+	def call_ShowRyzomPlay(self, args=""):
 		self.hideModulesInZone("main")
-		if self.initCreateContent("main", "me"):
-			content = "<iframe style='position: absolute; width: calc(100vw - 91px); height: calc(100vh - 126px); border: none' src='https://me.ryzom.com' />"
-			self.setE("main-me", content)
-		self.showModulesInZone("main", ("me",))
-		self.showE("menu-open-icon")
+		self.showModulesInZone("main", ("ryzom_news", "ryzom_installer"))
+		self.getModule("ryzom_installer").setup()
+		self.selectMenu("ryzomplay")
+
+	def call_ShowConfig(self, args=""):
+		self.hideModulesInZone("main")
+		self.showModulesInZone("main", ("ryzom_config_ini",))
+		self.getModule("ryzom_config_ini").setup(args)
+		self.selectMenu("config")
+
+	def call_ShowRyzomChat(self, args=""):
+		Module.webview.create_window("Ryzom Chat", url="https://chat.ryzom.com/channel/pub-general")

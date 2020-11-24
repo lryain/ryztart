@@ -15,7 +15,6 @@
 	padding: 4px;
 }
 
-
 #main-ryzom_ryzom_installer h5 {
 	color: #000000;
 	background-color: #1E90FF;
@@ -23,20 +22,36 @@
 	padding: 5px;
 }
 
-.ryzom_installer-big-element {
-	font-weight: bold;
-	padding: 10px;
-	height: 14px;
+
+#ryzom_installer-content {
+	align-items: center;
+}
+
+
+#ryzom_installer-bar {
+	height: 64px;
+}
+
+#ryzom_installer-bar select {
+	padding: 0 10px;
+	height: 30px;
 	border-radius: 5px;
 }
 
 
+#ryzom_installer-infos {
+	color: orange;
+	background-color: #000;
+	width: 492px;
+	border-radius: 5px;
+	padding: 5px;
+	font-size: 11pt;
+}
+
 #ryzom_installer-button {
 	padding: 10px;
 	height: 40px;
-	color: black;
 	font-weight: bold;
-	background-color: orange;
 	border: 1px solid black;
 	border-radius: 5px;
 	line-height: 50px;
@@ -60,7 +75,6 @@
 	font-size: 11pt;
 }
 
-
 #ryzom_installer-file_progress {
 	width: 0%;
 	height: 10px;
@@ -70,72 +84,6 @@
 
 #ryzom_installer-location {
 	width: 492px;
-	text-align: right;
-	font-size: 0.8rem;
-}
-
-#ryzom_installer-content {
-	display: flex;
-	align-items: center;
-	flex: 1;
-}
-
-#ryzom_installer-infos {
-	color: orange;
-	background-color: #000;
-	width: 492px;
-	border-radius: 5px;
-	padding: 5px;
-	font-size: 11pt;
-}
-
-#ryzom_installer-servers select {
-	margin: 5px;
-	padding: 0 10px;
-	height: 40px;
-	border-radius: 5px;
-}
-
-#ryzom_installer-profiles {
-	width: 60vw;
-	height: calc(100vh - 200px);
-	overflow-y: scroll;
-	margin: auto;
 	text-align: left;
-	background-color: #00000099;
-	border-radius: 5px;
-}
-
-#ryzom_installer-profiles label {
-	font-size: 14pt;
-}
-
-#ryzom_installer-profiles .args {
-	display: inline-block;
-	font-size: 10pt;
-	float: right;
-}
-
-#ryzom_installer-profiles .domain {
-	font-size: 10pt;
-	color: orange;
-}
-
-.ryzom_installer-button {
-	margin: 5px;
-	padding: 10px;
-	height: 40px;
-	color: white;
-	font-weight: bold;
-	border: 1px solid black;
-	background-color: #08c;
-	border-radius: 5px;
-	line-height: 40px;
-	text-decoration: none;
-}
-
-#ryzom_installer-progress-bar {
-	height: 20px;
-	background-color: orange;
-	border-radius: 5px;
+	font-size: 0.8rem;
 }

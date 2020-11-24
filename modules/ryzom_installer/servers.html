@@ -1,12 +1,6 @@
-<span class="tooltip-hover">
-	<select id="ryzom_installer-selected-server" onchange="pywebview.api.run('ryzom_installer', 'SelectServer', this.value)">
+<select id="ryzom_installer-selected-server" onchange="pywebview.api.run('ryzom_installer', 'SelectServer', this.value)">
 	{{#servers}}
 	<option value="{{_id_}}">{{_id_}}</option>
 	{{/servers}}
-	</select>
-	<span class="tooltip">Select the server where play</span>
-</span>
-<span class="tooltip-hover">
-	<span id="ryzom_installer-select-profiles"></span>
-	<span class="tooltip">Select the profile to use</span>
-</span>
+</select>
+

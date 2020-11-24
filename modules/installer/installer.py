@@ -17,6 +17,7 @@
 
 import os
 import sys
+import stat
 import locale
 import shutil
 import platform
@@ -40,6 +41,15 @@ class KyssInstaller(Module):
 			return "/python/opt/python3.8/lib/python3.8/site-packages"
 		elif platform.system() == "Windows":
 			return "\\python\\Lib\\site-packages"
+
+	def _removetree(self, folder):
+		def remove_readonly(func, path, _):
+			os.chmod(path, stat.S_IWRITE)
+			func(path)
+		
+		shutil.rmtree(directory, onerror=remove_readonly)
+
+shutil.rmtree(directory, onerror=remove_readonly)
 
 	def _copytree(self, src, dst, symlinks=False, ignore=None):
 		if not os.path.exists(dst):
@@ -73,6 +83,9 @@ class KyssInstaller(Module):
 		if os.path.isdir("python"):
 
 			if platform.system() == "Linux":
+				self._removetree(install_dir+os.sep+"python")
+				self._removetree(install_dir+os.sep+"data")
+				self._removetree(install_dir+os.sep+"modules")
 				self._fullCopyOrCurDir(progress, install_dir)
 				desktop_file = '''
 [Desktop Entry]
@@ -86,13 +99,19 @@ Icon={}/data/icon.png
 Exec={}/ryztart
 Categories=Game;
 Path={}'''.format(install_dir, install_dir, install_dir)
-				desktop_file_name = os.path.expanduser("~/.local/share/applications/ryztart.desktop")
+				app_path = os.path.expanduser("~/.local/share/applications/")
+				if not os.path.isdir(app_path):
+					os.makedirs(app_path)
+				desktop_file_name = app_path + "/ryztart.desktop"
 				with open(desktop_file_name, "w") as f:
 					f.write(desktop_file)
 				os.chmod(desktop_file_name, 0o775)
 				
-				with open(os.path.expanduser("~/.config/user-dirs.dirs")) as f:
-					user_dirs = f.read().split("\n")
+				if os.path.exists("~/.config/user-dirs.dirs"):
+					with open(os.path.expanduser("~/.config/user-dirs.dirs")) as f:
+						user_dirs = f.read().split("\n")
+				else:
+					user_dirs = []
 				for user_dir in user_dirs:
 					if "XDG_DESKTOP_DIR" in user_dir:
 						user_desktop_dir = os.path.expanduser(user_dir.split("=")[1].replace("\"", "").replace("$HOME", "~"))

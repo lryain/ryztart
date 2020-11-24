@@ -1,16 +1,15 @@
 import os
 import sys
-import platform
-import glob
 import json
 import stat
-import shutil
-import hashlib
-import xml.etree.ElementTree as ET
 import lzma
+import time
+import shutil
 import appdirs
+import hashlib
+import platform
 import subprocess
-import humanize
+import xml.etree.ElementTree as ET
 
 from os import path as p
 from queue import Queue
@@ -296,6 +295,8 @@ class ClientInstaller(Module):
 			pass
 
 	def checkNeedUpdate(self, destination, domain):
+		if not p.isdir(destination):
+			return
 		patch_version, files, total_files, unpack_files = self._getPatchList(domain)
 
 		self.workers = []
@@ -434,6 +435,7 @@ class RyzomInstaller(Module):
 	def _init(self):
 		self.servers = None
 		self.profiles = None
+		self.need_setup_main = False
 		self.ryzom_roaming_path = appdirs.user_data_dir("Ryzom", "", roaming=True)
 		self.ryzom_user_path = appdirs.user_data_dir("Ryzom", "", roaming=False)
 		self.config = ConfigIni(self.ryzom_roaming_path+"/ryzom.ini")
@@ -447,358 +449,156 @@ class RyzomInstaller(Module):
 	def getUsedZones(self):
 		return {"main": 500, "menu": 100}
 
-	def getShardName(self, name, default="Atys"):
-		domains = {"ryzom_live" : "Atys", "ryzom_dev" : "Yubo", "ryzom_test" : "Gingo", "ryzom_beta" : "Atys Beta"}
-		if name in domains:
-			return domains[name]
-		return default
-	
-	def getDomainName(self, name, default="ryzom_live"):
-		shards = {"Atys": "ryzom_live", "Yubo": "ryzom_dev", "Gingo": "ryzom_test", "Atys Beta": "ryzom_beta"}
-		if name in shards:
-			return shards[name]
-		return default
-		
-	
-	def getDomainVersionsFromPath(self, path):
-		if p.exists(path+os.sep+"client_default.cfg") and p.exists(path+os.sep+"unpack"):
-			versions = []
-			for x in glob.glob(path+os.sep+"unpack"+os.sep+"ryzom_*.version"):
-				with open(x) as f:
-					versions.append((p.basename(x).replace(".version", ""), f.read()))
-			return versions
-		return None
-
-	def getDomainFromClientCfg(self, filename, default="ryzom_live"):
-		domain = default
-		if p.isfile(filename):
-			with open(filename) as f:
-				lines = f.read().split("\n")
-				app_line = ""
-				mode = ""
-				for line in lines:
-					if mode == "application":
-						app_line += line
-						mode = "end"
-					elif mode == "end":
-						app_line += line
-						break
-					elif line[:11] == "Application":
-						mode = "application"
-						app_line = line
-				if app_line:
-					domain = app_line.split("\"")[1]
-		return domain
-
-
-
-	def updatePathInformations(self, shard, selected_path, versions):
-		if versions != None and p.isdir(selected_path):
-			disk_usage = shutil.disk_usage(selected_path)
-			total_space = humanize.naturalsize(disk_usage.total, binary=True)
-			free_space = humanize.naturalsize(disk_usage.free, binary=True)
-
-			if versions == None or len(versions) == 0:
-				self.setE("#-"+shard+"-message", "This path seems not contain a ryzom installation<br />Change or use this path for new installation (free space : {} / {})".format(free_space, total_space))
-			elif len(versions) == 1:
-				version = versions[0]
-				self.setE("#-"+shard+"-message", "This path contain a {} installation with version {}".format(version[0], version[1].split(" ")[0]))
-			else:
-				for version in versions:
-					if self.getShardName(version[0]).lower() == shard:
-						self.setE("#-"+shard+"-message", "This path contain a {} installation with version {}".format(version[0], version[1].split(" ")[0]))
-						return
-				self.setE("#-"+shard+"-message", "This path contain a {} installation with version {}".format(version[0], version[1].split(" ")[0]))
-		else:
-			self.setE("#-"+shard+"-message", "This path don't exists and will be created")
-
-	def getServersFromIni(self):
-		if not self.servers:
-			self.servers = {}
-			sections = self.config.getSections()
-			for server in ("Atys", "Yubo", "Gingo"):
-				if server in sections:
-					self.servers[server] = self.config.get(server, "location")
-		return self.servers
-
-	def getProfilesFromIni(self, filter_domain=""):
-		if not self.profiles:
-			self.profiles = {}
-			sections = self.config.getSections()
-			for section in sections:
-				if section[:8] == "profile_":
-					domain = self.config.get(section, "domain")
-					if not domain in self.profiles:
-						self.profiles[domain] = {}
-					profile = self.config.get(section)
-					self.profiles[domain][section[8:]] = (profile["id"], profile["name"], profile["args"])
-
-		if filter_domain and filter_domain in self.profiles:
-			return self.profiles[filter_domain]
-		return self.profiles
-
 	def selectServer(self, shard):
-		domain = self.getDomainName(shard)
-		servers = self.getServersFromIni()
-		if not shard in servers:
-			shard = "Atys"
-		
-		server = servers[shard]
-		profiles = self.getProfilesFromIni(domain)
+		cfg_ini = self.getModule("ryzom_config_ini")
+		domain = cfg_ini.getDomainName(shard)
+		servers = cfg_ini.getServersFromIni()
+
+		if shard in servers:
+			server_location = servers[shard]
+		else:
+			server_location = ""
+
+		if not p.isdir(server_location):
+			time.sleep(1)
+			self.getModule("ryzom_content_manager").call_ShowConfig("servers")
+			return
+
+		if len(servers) > 1:
+			self.setupE("#-selected-server", "value", "\"{}\"".format(shard))
+			self.showE("#-select-server")
+		else:
+			self.hideE("#-select-server")
+
+		profiles = cfg_ini.getProfilesFromIni(shard)
+		print(shard, profiles)
 		if not profiles:
-			profiles = {"0": (server+"_0", "Default", "")}
+			name, profile = cfg_ini.addDefaultProfile(shard)
+			profiles = {name: profile}
 	
-		profiles = self.templatize(profiles, ("folder_id", "name", "args"))
-		profiles.append({"_id_": "[ADD]", "folder_id": "", "name": "-- Add New Profile --", "args": ""})
-		self.selected_profile = profiles[0]["_id_"]
-		self.setE("#-select-profiles", self.getTemplateV2("profiles", {"profiles": profiles}))
-		self.showE("#-select-profiles")			
-		self.setupE("#-selected-server", "value", "\"{}\"".format(shard))
-		
+		profiles = self.templatize(profiles, ("name", "shard", "folder"))
+		if profiles:
+			selected_profile = profiles[0]["_id_"]
+		else:
+			selected_profile = ""
+			
+		if len(profiles) > 1:
+			self.setE("#-select-profiles", self.getTemplateV2("profiles", {"profiles": profiles}))
+			self.showE("#-select-profiles")
+		else:
+			self.hideE("#-select-profiles")
+	
+		self.call_SelectProfile(selected_profile)
+	
 		if domain == "ryzom_live" and self.config.get("beta", "enabled") == "1":
 			domain = "ryzom_beta"
-		self.clientIntaller.checkNeedUpdate(server, domain)
-		self.selected_domain = domain
-		shard = self.getShardName(self.selected_domain)
-		ryzom_path = self.config.get(shard, "location")
-		self.setE("#-location", "{}".format(ryzom_path))
 
+		self.clientIntaller.checkNeedUpdate(server_location, domain)
+		self.selected_shard = shard
 
-
-	def call_SelectServer(self, domain):
-		self.selectServer(domain)
+	def call_SelectServer(self, shard):
+		self.selectServer(shard)
 
 	def call_SelectProfile(self, profile):
-		if profile == "[ADD]":
-			print("ADDING NEW PROFILE")
-		else:
-			self.selected_profile = profile
+		cfg_ini = self.getModule("ryzom_config_ini")
+		self.selected_profile = profile
+		shortcuts = cfg_ini.getShortcutsFromIni(profile, skip_disabled=True)
+		if self.selected_profile and shortcuts:
+			shortcuts = self.templatize(shortcuts, ("name", "args"))
+			if shortcuts:
+				self.selected_shortcut = shortcuts[0]["_id_"]
+			else:
+				self.selected_shortcut = ""
+			
+			if len(shortcuts) > 1:
+				self.setE("#-select-shortcuts", self.getTemplateV2("shortcuts", {"shortcuts": shortcuts}))
+				self.showE("#-select-shortcuts")
+				return
+		self.hideE("#-select-shortcuts")
 
-	def call_SelectRyzomPath(self, shard):
-		file_types = ("All Files (*.*)", )
-		result = self.openFolderDialog()
-		if result and len(result) > 0:
-			selected_path = result[0]
-		else:
-			selected_path = self.getE("#-"+shard+"-path")["value"]
-			if not selected_path:
-				selected_path = self.ryzom_user_path
-		self.setupE("#-"+shard+"-path", "value", "\""+selected_path.replace("\"", "\\\"").replace("\\", "\\\\")+"\"")
-		versions = self.getDomainVersionsFromPath(selected_path)
-		self.updatePathInformations(shard, selected_path, versions)
-	
-	def call_ValidateRyzomPaths(self, args):
-		for server in ("Atys", "Yubo", "Gingo"):
-			server_path = self.getE("#-"+server.lower()+"-path")["value"]
-			if p.isdir(server_path):
-				self.config.set(server, "location", server_path)
-		self.config.save()
-		self.setup()
-	
-	
-	def call_SelectRyzomProfiles(self, args):
-		selected_profiles = {}
-		i = 0
-		choose_profiles = self.getElements("."+self.html_id+"-profile")
-		if choose_profiles:
-			for element in self.getElements("."+self.html_id+"-profile"):
-				if element["checked"]:
-					domain = element["attributes"]["data-domain"]
-					if not domain in selected_profiles:
-						selected_profiles[domain] = {}
-					pi = "profile_{}".format(i)
-					attrs = element["attributes"]
-					self.config.set(pi, "id", attrs["data-id"])
-					self.config.set(pi, "domain", self.getDomainName(self.getShardName(attrs["data-domain"]))) # sanitize the domain
-					self.config.set(pi, "name", attrs["data-name"])
-					self.config.set(pi, "args", attrs["data-args"])
-					i += 1
 
-			# check missing profiles
-			for domain in ("ryzom_live", "ryzom_dev", "ryzom_test"):
-				if not domain in selected_profiles:
-					print("missing domain {}".format(domain))
-					server = self.getShardName(domain)
-					pi = "profile_{}".format(i)
-					self.config.set(pi, "id", server.lower()+"_0")
-					self.config.set(pi, "domain", domain)
-					self.config.set(pi, "name", "Default")
-					self.config.set(pi, "args", "")
-					i += 1
-			self.config.save()
+	def call_SelectShortcut(self, shortcut):
+		self.selected_shortcut = shortcut
+
+	
+	def call_Setup(self, args=""):
 		self.setup()
 
 	def call_Update(self, domain):
 		self.clientIntaller.udpateFiles(domain)
 	
 	def call_Play(self, args):
+		cfg_ini = self.getModule("ryzom_config_ini")
+		
+		self.log("Selected [{}] [{}] [{}]".format(self.selected_shard, self.selected_profile, self.selected_shortcut))
+
 		print("START PLAYING")
 		self.setE("#-infos", "Ryzom are running...<br />")
 		self.hideE("#-add-server")
-		self.hideE("#-servers")
+		self.hideE("#-bar")
 		self.hideE("#-button")
 		
+		profiles = cfg_ini.getProfilesFromIni(self.selected_shard)
+		shortcuts = cfg_ini.getShortcutsFromIni(self.selected_profile)
 		
-		print(self.selected_domain)
-		
-		shard = self.getShardName(self.selected_domain)
-		self.log(shard)
-		ryzom_path = self.config.get(shard, "location")
+		ryzom_path = self.config.get(self.selected_shard, "location")
 		if not ryzom_path:
 			ryzom_path = self.config.get("Atys", "location")
+		if not ryzom_path or not p.isdir(ryzom_path):
+			time.sleep(1)
+			self.getModule("ryzom_content_manager").call_ShowConfig("servers")
+			return
+
+		if self.selected_profile in profiles:
+			folder = profiles[self.selected_profile][1]
+		else:
+			folder = ""
+		
+		if self.selected_shortcut in shortcuts:
+			args = shortcuts[self.selected_shortcut][1]
+		else:
+			args = ""
+		
 		retval = os.getcwd()
 		self.log("Go to {}".format(ryzom_path))
 		os.chdir(ryzom_path)
-		profile = self.config.get("profile_{}".format(self.selected_profile))
-		print("profile_{}".format(self.selected_profile))
-		# TODO : Use Ryzom Cfg module
-		if self.selected_profile != "":
-			client_cfg = self.ryzom_roaming_path+os.sep+profile["id"]+"/client.cfg";
-		else:
-			client_cfg = "client.cfg";
 
-		if p.isfile(client_cfg):
-			with open(client_cfg, "r") as client:
-				lines = client.read()
-				lines = lines.replace("\nPatchWanted", "\n//PatchWanted")
-				lines += "\nPatchWanted = \"0\";"
-			with open(client_cfg, "w") as client:
-				client.write(lines)
-		else:
-			with open("client.cfg", "w") as client:
-				client.write("RootConfigFilename = \"{}\";\nPatchWanted = \"0\";".format(ryzom_path))
-		
+		client_cfg = self.ryzom_roaming_path+os.sep+folder+os.sep+"client.cfg";
+
 		Module.window.minimize()
 		client_name = getClientName()
 		
-		args = ["./"+client_name]
+		client_args = ["./"+client_name]
 		
-		if self.selected_profile != "":
-			args.append("--profile")
-			args.append(profile["id"])
-			if "args" in profile:
-				for arg in profile["args"].split(" "):
-					args.append(arg)
+		if folder != "":
+			client_args.append("--profile")
+			client_args.append(folder)
+
+		client_args += args.split(" ")
 			
 		if platform.system() == "Linux": # maybe on macos too
 			# made client exectuable
 			st = os.stat(client_name)
 			os.chmod(client_name, st.st_mode | stat.S_IEXEC)
-			
-		subprocess.call(args)
+
+		self.log("Run: {}".format(" ".join(client_args)))
+		subprocess.call(client_args)
 		
 		os.chdir(retval)
 		Module.window.restore()
 		print("STOP PLAYING")
-		self.setE("#-infos", "Ryzom not running...<br />")
-		#self.showE("installer-add-server")
-		self.showE("#-servers")
+		self.setE("#-infos", "Ready to play!<br />")
+		self.showE("#-bar")
 		self.showE("#-button")
-	
+
 	def setup(self):
-		self.hideE("popup")
-		ryzom_default_path = self.ryzom_user_path
-		
 		## Load saved servers and profiles from ryzom.ini
-		servers = self.getServersFromIni()
-		profiles = self.getProfilesFromIni()
-		
-		self.log("We have {} servers:\n{} {}".format(len(servers), _c("cyan"), servers))
-		self.log("We have {} profiles:\n{} {}".format(len(profiles), _c("cyan"), profiles))
-		
-		if not servers or not "Atys" in servers:
-			self.setZone("popup-content", self.getTemplate("found_servers"))
-			ryzom_intallation_path = ""
-			if p.isfile(ryzom_default_path+os.sep+"ryzom_installer.ini"):
-				self.log("ryzom_installer.ini found at {}".format(ryzom_default_path))
-				config = ConfigIni(ryzom_default_path+os.sep+"ryzom_installer.ini")
-				ryzom_intallation_path = config.get("common", "installation_directory")
-			
-			if ryzom_intallation_path:
-				self.setE("#-message", "Installation directory  <strong>{}</strong> found in ryzom_installer.ini<br />".format(ryzom_intallation_path))
-			else:
-				self.setE("#-message", "No ryzom_installer.ini or missing installation directory<br />")
-				ryzom_intallation_path = ryzom_default_path
-
-			for server in ("Atys", "Yubo", "Gingo"):
-				path = ryzom_intallation_path+os.sep+self.getDomainName(server)
-				if not p.isdir(path):
-					self.addToE("#-message", "<strong>{}</strong> installation not found or not valid. Using default one.<br />".format(path))
-					path = ryzom_default_path+os.sep+self.getDomainName(server)
-				versions = self.getDomainVersionsFromPath(path)
-				self.setupE("#-"+server.lower()+"-path", "value", "\""+path.replace("\\", "\\\\")+"\"")
-				self.updatePathInformations(server.lower(), path, versions)
-
-			self.showE("popup")
-			return
-		
-		elif not profiles:
-			found_profiles = []
-			found_profiles_ids = []
-			i = 0
-			if p.isfile(ryzom_default_path+os.sep+"ryzom_installer.ini"):
-				self.log("ryzom_installer.ini found at {}".format(ryzom_default_path))
-				config = ConfigIni(ryzom_default_path+os.sep+"ryzom_installer.ini")
-				if config.get("profiles", "size"):
-					profiles_size = int(config.get("profiles", "size"))
-				else:
-					profiles_size = 0
-				self.log("Found {} profiles: ".format(profiles_size))
-				for i in range(profiles_size):
-					profile_name = "profile_{}".format(i)
-					profile_id = config.get(profile_name, "id")
-					server = config.get(profile_name, "server")
-					profile = {"i": i, "id": profile_id, "name": config.get(profile_name, "name"), "checked": "checked=\"checked\"", "args": config.get(profile_name, "arguments")}
-					root = self.ryzom_roaming_path
-					config_file = p.join(root, profile_id, "client.cfg")
-					domain = self.getDomainFromClientCfg(config_file)
-					profile["shard"] = self.getShardName(domain)
-					profile["domain"] = domain
-					found_profiles.append(profile)
-					found_profiles_ids.append(profile_id)
-					
-			#Check folders
-			folders = {}
-			for ryzom_roaming_folder in os.listdir(self.ryzom_roaming_path):
-				if not ryzom_roaming_folder in found_profiles_ids and p.isdir(self.ryzom_roaming_path+os.sep+ryzom_roaming_folder):
-					config_file = p.join(self.ryzom_roaming_path, ryzom_roaming_folder, "client.cfg")
-					if p.isfile(config_file):
-						i += 1
-						domain = self.getDomainFromClientCfg(config_file)
-						if ryzom_roaming_folder.isnumeric():
-							profile = {"i": i, "id": i, "shard": self.getShardName(domain), "checked": "checked=\"checked\"", "domain": domain, "name": ryzom_roaming_folder, "args": ""}
-						else:
-							profile = {"i": i, "id": i, "shard": self.getShardName(domain), "checked": "", "domain": domain, "name": "/"+ryzom_roaming_folder, "args": ""}
-						folders[profile["name"]] = profile
-						found_profiles_ids.append(ryzom_roaming_folder)
-			
-			for server, server_path in servers.items():
-				profile_id = p.basename(server_path)
-				if not profile_id in found_profiles_ids and p.isdir(server_path):
-					config_file = p.join(server_path, "client.cfg")
-					if p.isfile(config_file):
-						i += 1
-						domain = self.getDomainFromClientCfg(config_file)
-						profile = {"i": i, "id": i, "shard": self.getShardName(domain), "checked": "", "domain": domain, "name": "/"+profile_id, "args": ""}
-						folders[profile["name"]] = profile
-
-			found_foldersA = []
-			found_foldersB = []
-			for profile in sorted(folders.keys()):
-				if profile[0] != "/":
-					found_foldersA.append(folders[profile])
-				else:
-					found_foldersB.append(folders[profile])
-			found_folders = found_foldersA + found_foldersB
-
-			self.setZone("popup-content", self.getTemplateV2("found_profiles", {"profiles": found_profiles, "folders": found_folders, "cycle": self.t_cycle}))
-			self.showE("popup")
-			return
+		servers = self.getModule("ryzom_config_ini").getServersFromIni()
 
 		tmpl = self.getTemplateV2("main", {"button_label": "Checking..."})
 		self.setZone("main", tmpl)
 		servers_tmpl = self.getTemplateV2("servers", {"servers": self.templatize(servers)})
-		self.setE("#-servers", servers_tmpl)
+		self.setE("#-select-servers", servers_tmpl)
 		return self.selectServer("Atys")
 
 

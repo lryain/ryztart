@@ -1,8 +1,10 @@
 import os
+import sys
 import time
 import queue
 import pkgutil
 import threading
+import subprocess
 from pathlib import Path
 from module import Module
 from base64 import b64decode
@@ -32,6 +34,7 @@ class App(Module):
 
 
 	def loadModules(self):
+		Module.modules["app"] = self
 		for (_, name, _) in pkgutil.iter_modules([os.path.join(Path(__file__).parent.parent.parent, "modules/")]):
 			self.log(name)
 			if name != "module" and name != "app":
@@ -68,10 +71,9 @@ class App(Module):
 		else:
 			self.error("No module found: {}".format(module))
 
-
-	def call_Refresh(self, args=""):
-		contents = {"header": {}, "main": {}, "popup": {}, "footer": {}, "menu": {}}
-		
+	def getHtmlZonesAndCss(self):
+		modules_zones = {}
+		final_zones = {"header": {}, "main": {}, "popup": {}, "footer": {}, "menu": {}}
 		css = ""
 		for name, module in Module.modules.items():
 			self.log("Setup HTML for %s" % name)
@@ -79,22 +81,43 @@ class App(Module):
 			if css_module:
 				css += "<link href=\"file:{}\" rel=\"stylesheet\">\n".format(self.modules[name].getCssFile())
 			zones = module.getUsedZones()
-			for zone in contents:
+			for zone in final_zones:
 				if zone in zones:
 					zone_prio = zones[zone]
-					if not zone_prio in contents[zone]:
-						contents[zone][zone_prio] = []
+					if not zone_prio in final_zones[zone]:
+						final_zones[zone][zone_prio] = []
+						modules_zones[zone] = []
 					self.log("Added zone {} for module {}".format(zone, name))
-					contents[zone][zone_prio].append("<div class=\"zone\" data-display=\"block\" style=\"display: none\" id=\"{}-{}\"></div>".format(zone, name))
+					final_zones[zone][zone_prio].append("<div class=\"zone\" data-display=\"block\" style=\"display: none\" id=\"{}-{}\"></div>".format(zone, name))
+					modules_zones[zone].append(name)
 
 		zones_html = {}
-		for zone in contents:
+		for zone in final_zones:
 			zones_html[zone] = ""
-			sorted_zones = sorted(contents[zone])
+			sorted_zones = sorted(final_zones[zone])
 			for s_zone in sorted_zones:
-				htmls = contents[zone][s_zone]
+				htmls = final_zones[zone][s_zone]
 				for html in htmls:
 					zones_html[zone] += html
+
+		self.modules_zones = modules_zones
+		self.zones = zones_html
+		self.css = css
+
+	def setupZone(self, zone, ignore_modules=[]):
+		print("Setup zone:", zone)
+		self.setE(zone, self.zones[zone])
+		for module in self.modules_zones[zone]:
+			if not module in ignore_modules and module in self.modules:
+				print("Setup zone for module:", module)
+				self.modules[module].setup()
+				self.showE(zone+"-"+module)
+		
+
+	def call_Refresh(self, args=""):
+		
+		self.getHtmlZonesAndCss()
+		zones_html = self.zones
 
 		# Fill Templates
 		with open("data/header.html") as f:
@@ -112,7 +135,7 @@ class App(Module):
 		html = html.replace("{{main}}", zones_html["main"])
 		html = html.replace("{{menu}}", zones_html["menu"])
 		html = html.replace("{{popup}}", zones_html["popup"])
-		html = html.replace("{{css}}", css)
+		html = html.replace("{{css}}", self.css)
 	
 		Module.window.load_html(html)
 
@@ -149,6 +172,15 @@ class App(Module):
 
 	def call_SwitchMenu(self, args=""):
 		self.switchE("menu")
+
+	def call_OpenFolder(self, path):
+		print(sys.platform)
+		if sys.platform == "darwin":
+			subprocess.run(["open", "--", path])
+		elif sys.platform.startswith("linux"):
+			subprocess.run(["xdg-open", path])
+		elif sys.platform == "win32":
+			subprocess.run(["explorer", path])
 
 	def addModuleZone(self, zone, module, prepend=False):
 		if prepend:
