@@ -74,7 +74,7 @@ class ConfigIni:
 	def set(self, section, name, value):
 		if not section in self.config:
 			self.config[section] = {}
-		self.config[section][name] = value.replace("\\", "\\\\")
+		self.config[section][name] = value
 		return self
 	
 	def remove(self, section, name):
