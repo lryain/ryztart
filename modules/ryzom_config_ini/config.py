@@ -185,8 +185,11 @@ class RyzomConfigIni(Module):
 	
 	def call_ValidateRyzomPaths(self, args):
 		for server in ("Atys", "Yubo", "Gingo"):
-			server_path = self.getE("#-"+server.lower()+"-path")["value"]
-			if p.isdir(server_path):
+			server_path = self.getE("#-"+server.lower()+"-path")
+			if server_path:
+				server_path = server_path["value"]
+				if not p.isdir(server_path):
+					os.makedirs(server_path)
 				self.config.set(server, "location", server_path)
 		self.config.save()
 		self.getModule("ryzom_content_manager").call_ShowRyzomPlay()
