@@ -6,7 +6,7 @@ dd122581c8cd44d0227f9c305581ffcb4b6f1b46  modules/__init__.py
 ebb37b1e01364b6fe747e26e946c54ba0d229029  modules/installer/__init__.py
 2a0ff3e829ce87601fd08ea041ff04a049e7405a  modules/installer/installer.py
 23c272ba9f078626d3f4e24aa7f5fb18ceee0d21  modules/installer/window.py
-a51d36fdc498c12addf6a15b4e5041ea1c0ac165  modules/module.py
+4f462e294bb218e2132a46a45c781d0cef69faed  modules/module.py
 272b8535638598fd46163be1121999eb88ec0d1e  modules/ryzom_cfg/__init__.py
 3282fbc517251bfee0a2d4437043673afb6776a2  modules/ryzom_cfg/ryzomcfg.py
 c71fe6797cd114314a5df59f6c54fc7804ac05bc  modules/ryzom_config_ini/config.py

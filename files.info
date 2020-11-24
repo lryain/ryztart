@@ -6,10 +6,10 @@ modules/__init__.py 2 1593792960
 modules/installer/__init__.py 172 1605891975
 modules/installer/installer.py 5620 1606189308
 modules/installer/window.py 7320 1605916571
-modules/module.py 12367 1606231244
+modules/module.py 12363 1606233221
 modules/ryzom_cfg/__init__.py 53 1605704376
 modules/ryzom_cfg/ryzomcfg.py 1684 1605704376
-modules/ryzom_config_ini/config.py 19374 1606232696
+modules/ryzom_config_ini/config.py 19374 1606233252
 modules/ryzom_config_ini/configuration.html 956 1606231744
 modules/ryzom_config_ini/edit_profile.html 604 1606231832
 modules/ryzom_config_ini/edit_shortcut.html 1083 1606231753

@@ -64,11 +64,10 @@ class ConfigIni:
 		self.config = configparser.ConfigParser()
 
 	def get(self, section, name="", default=None):
-		if section in self.config:
+		if section in self.config.sections():
 			if not name:
 				return self.config[section]
-			if name in self.config[section]:
-				return self.config[section][name]
+			return self.config.get(section, name, fallback=default)
 		return default
 	
 	def set(self, section, name, value):
