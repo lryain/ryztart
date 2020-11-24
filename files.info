@@ -17,7 +17,7 @@ modules/ryzom_config_ini/found_profiles.html 1424 1606171655
 modules/ryzom_config_ini/found_servers.html 1969 1606186122
 modules/ryzom_config_ini/found_shortcuts.html 972 1606172386
 modules/ryzom_config_ini/__init__.py 56 1606152846
-modules/ryzom_config_ini/main.css 2425 1606187348
+modules/ryzom_config_ini/main.css 2418 1606229324
 modules/ryzom_config_ini/profile.html 912 1606171675
 modules/ryzom_config_ini/shortcut.html 1207 1606181689
 modules/ryzom_content_manager/content_manager.py 1885 1606185087

@@ -108,7 +108,7 @@
 	background-color: #111;
 	border-radius: 5px;
 	overflow: auto;
-	background-image: url("file:../../data/bgA.jpg");
+	background-image: url(../../data/bgA.jpg);
 	text-align: center;
 }
 
