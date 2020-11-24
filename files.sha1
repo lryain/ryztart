@@ -9,7 +9,7 @@ ebb37b1e01364b6fe747e26e946c54ba0d229029  modules/installer/__init__.py
 65d4538f8e817ca054abf9b1280a5bfac851b3bd  modules/module.py
 272b8535638598fd46163be1121999eb88ec0d1e  modules/ryzom_cfg/__init__.py
 3282fbc517251bfee0a2d4437043673afb6776a2  modules/ryzom_cfg/ryzomcfg.py
-138e6e796d60169a12a18876d492f258f285fd3a  modules/ryzom_config_ini/config.py
+23ec17e3cfb3612843e679a5a5b5170ba2a8fbce  modules/ryzom_config_ini/config.py
 56de495e17c5568b4e0172347d030fcc175a8c8d  modules/ryzom_config_ini/configuration.html
 ab6eb013bf81a87cf314fbc9b8beb7ff596af145  modules/ryzom_config_ini/edit_profile.html
 34b6e5b8c438345995add714945e1eed85efc551  modules/ryzom_config_ini/edit_shortcut.html

@@ -230,13 +230,16 @@ class RyzomConfigIni(Module):
 
 
 		for server in ("Atys", "Yubo", "Gingo"):
-			if servers:
+			if servers and server in servers:
 				path = servers[server]
 			else:
 				path = ryzom_intallation_path+os.sep+self.getDomainName(server)
 			if not p.isdir(path):
-				self.addToE("#-message", "<strong>{}</strong> installation not found or not valid. Using default one.<br />".format(path.replace("\\", "\\\\")))
-				path = ryzom_default_path+os.sep+self.getDomainName(server)
+				if server == "Atys":
+					self.addToE("#-message", "<strong>{}</strong> installation not found or not valid. Using default one.<br />".format(path.replace("\\", "\\\\")))
+					path = ryzom_default_path+os.sep+self.getDomainName(server)
+				else:
+					path = ""
 			versions = self.getDomainVersionsFromPath(path)
 			self.setupE("#-"+server.lower()+"-path", "value", "\""+path.replace("\\", "\\\\")+"\"")
 			self.updatePathInformations(server.lower(), path, versions)
