@@ -41,6 +41,8 @@ f9742693ff427cad7f519e4acfebd2b8f6c18614  modules/ryzom_installer/shortcuts.html
 ca9267bc6e8fd2c9310787199824275394e78c0f  modules/ryzom_news/main.css
 25c92e71ff5380f2df91c27558ca4aaffb0458b5  modules/ryzom_news/news.py
 b92ddf5149fdaa7f849536de5dfdf92406b9c782  data/bgA.jpg
+0d00c85e19bea1140ede118ae3498d12597a6d5d  data/config.png
+990942dd0d48e16aa3477a2fbfdc90303e7b845f  data/edit.png
 06b23e1a80f9dda1e852f8950d0eed0cf2906aef  data/fonts.css
 95c934e5353c0b072badd9f43686c336ae2c1eb6  data/footer.html
 35df4c48dd50a0453a6aedd6d4431f2187632e49  data/header.html
@@ -53,6 +55,10 @@ ee7f635fe4dd4227c40092c7661fceb31d288812  data/header.jpg
 58825aaf90d8f8e06d06b9fc9471a8d928ac09cc  data/main.css
 478f6a912312d83b10006cad7f2908e6f57d39a2  data/menu.png
 6bd22e55e7c6de5880a8801c011ae23400ae911d  data/me.png
+49d4a4f7ab1f0a71ebb353ab04c603cf6dc3f50d  data/play.png
 1b336b60d6775e3ece62033da86512d107c5eaa5  data/pub.pem
+99ff54fe245ac1da84937265d1c980775196577e  data/remove.png
 ffbbc5c97b6815f87545cbc6779498198ed23eab  data/ryzomchat.png
 da7c474d1ca6a640362d4edc2ef496d6776fb874  data/server.png
+ab0d89db7227417a1c15135708c5954ed9f1bc1b  data/tick_off.png
+6351d2f02f0ba9f93886d37a166100a26f91552d  data/tick_on.png
