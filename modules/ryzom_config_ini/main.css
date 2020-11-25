@@ -89,12 +89,6 @@
 	text-decoration: none;
 }
 
-#ryzom_config_ini-progress-bar {
-	height: 20px;
-	background-color: orange;
-	border-radius: 5px;
-}
-
 #ryzom_config_ini-message {
 	margin: 10px;
 	border-radius: 2px;

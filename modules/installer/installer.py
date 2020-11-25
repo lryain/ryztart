@@ -88,38 +88,21 @@ class KyssInstaller(Module):
 				self._removetree(install_dir+os.sep+"data")
 				self._removetree(install_dir+os.sep+"modules")
 				self._fullCopyOrCurDir(progress, install_dir)
-				desktop_file = '''
-[Desktop Entry]
-Encoding=UTF-8
-Value=1.0
-Type=Application
-Name=Ryztart
-GenericName=Ryztart
-Comment=The new Ryzom Launcher
-Icon={}/data/icon.png
-Exec={}/ryztart
-Categories=Game;
-Path={}'''.format(install_dir, install_dir, install_dir)
-				app_path = os.path.expanduser("~/.local/share/applications/")
-				if not os.path.isdir(app_path):
-					os.makedirs(app_path)
-				desktop_file_name = app_path + "/ryztart.desktop"
-				with open(desktop_file_name, "w") as f:
+				with open(install_dir+os.sep+"Ryztart.desktop", "r") as f:
+					desktop_file = f.read().replace("%", install_dir)
+				with open(install_dir+os.sep+"Ryztart.desktop", "w") as f:
 					f.write(desktop_file)
-				os.chmod(desktop_file_name, 0o775)
 				
-				if os.path.exists("~/.config/user-dirs.dirs"):
-					with open(os.path.expanduser("~/.config/user-dirs.dirs")) as f:
-						user_dirs = f.read().split("\n")
-				else:
-					user_dirs = []
-				for user_dir in user_dirs:
-					if "XDG_DESKTOP_DIR" in user_dir:
-						user_desktop_dir = os.path.expanduser(user_dir.split("=")[1].replace("\"", "").replace("$HOME", "~"))
-						desktop_file_name = user_desktop_dir+"/ryztart.desktop"
-						with open(desktop_file_name, "w") as f:
-							f.write(desktop_file)
-						os.chmod(desktop_file_name, 0o775)
+				try:
+					subprocess.run(["desktop-file-install", install_dir+os.sep+"Ryztart.desktop"])
+				except:
+					self.error("Ryztart.desktop not installed")
+
+				try:
+					subprocess.run(["xdg-desktop-icon", "install", install_dir+os.sep+"Ryztart.desktop"])
+				except:
+					self.error("Ryztart.desktop icon not installed in desktop")
+
 
 				ryztart_file = '''
 #!/bin/bash

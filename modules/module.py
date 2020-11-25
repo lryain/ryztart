@@ -169,21 +169,6 @@ class Module:
 		else:
 			print("ERROR: no method call_{} in module {} found".format(method, self.id))
 
-
-	def getTemplate(self, name, **values):
-		if ":" in name:
-			module, name = name.split(":")
-		else:
-			module = self.id
-			
-		filename = "modules/"+module+"/"+name+".html"
-
-		if os.path.isfile(filename):
-			with open(filename) as f:
-				template = f.read()
-				return self.tf.format(template, **values)
-		return "{} not found".format(filename)
-	
 	def getTemplateV2(self, name, values=[]):
 		if ":" in name:
 			module, name = name.split(":")
