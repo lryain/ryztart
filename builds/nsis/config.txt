@@ -7,5 +7,6 @@ InstallPath="%LOCALAPPDATA%\\Ryztart"
 Shortcut="Du,{%%T\\RyZtart.exe},{},{},{The New Ryzom Launcher},{RyZtart},{%%T},{%%T\\data\\icon.ico},{0}"
 Shortcut="Pu,{%%T\\RyZtart.exe},{},{},{The New Ryzom Launcher},{RyZtart},{%%T},{%%T\\data\\icon.ico},{0}"
 Shortcut="Su,{%%T\\RyZtart.exe},{},{},{The New Ryzom Launcher},{RyZtart},{%%T},{%%T\\data\\icon.ico},{0}"
+RunProgram="vcredist_x64.exe /install /passive /norestart"
 RunProgram="RyZtart.exe"
 ;!@InstallEnd@!
