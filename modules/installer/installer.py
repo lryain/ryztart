@@ -94,12 +94,12 @@ class KyssInstaller(Module):
 					f.write(desktop_file)
 				
 				try:
-					subprocess.run(["desktop-file-install", install_dir+os.sep+"Ryztart.desktop"])
+					subprocess.run(["xdg-desktop-menu", "install", "--novendor", install_dir+os.sep+"Ryztart.desktop"])
 				except:
 					self.error("Ryztart.desktop not installed")
 
 				try:
-					subprocess.run(["xdg-desktop-icon", "install", install_dir+os.sep+"Ryztart.desktop"])
+					subprocess.run(["xdg-desktop-icon", "install", "--novendor", install_dir+os.sep+"Ryztart.desktop"])
 				except:
 					self.error("Ryztart.desktop icon not installed in desktop")
 
