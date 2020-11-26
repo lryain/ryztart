@@ -4,7 +4,7 @@
 58fae9c3e75c8453885ed7aca3ac3b5f6ff69ffe  modules/args_parser/__init__.py
 dd122581c8cd44d0227f9c305581ffcb4b6f1b46  modules/__init__.py
 da39a3ee5e6b4b0d3255bfef95601890afd80709  modules/installer/__init__.py
-2daea807ea657850d0e960b0a433d87077de795c  modules/installer/installer.py
+7f1685b91e8c36adb5576a95ed7b494b7420a3af  modules/installer/installer.py
 289e46ebc4969688b3fa8c2ea1e6b63e143a6b63  modules/installer/window.py
 58dab51d0bdb64fe754974effeaaf46417c93727  modules/module.py
 272b8535638598fd46163be1121999eb88ec0d1e  modules/ryzom_cfg/__init__.py
@@ -63,7 +63,7 @@ ffbbc5c97b6815f87545cbc6779498198ed23eab  data/ryzomchat.png
 da7c474d1ca6a640362d4edc2ef496d6776fb874  data/server.png
 ab0d89db7227417a1c15135708c5954ed9f1bc1b  data/tick_off.png
 6351d2f02f0ba9f93886d37a166100a26f91552d  data/tick_on.png
-6e13f5d7bc5a971898fdf6c3890add915ff5fc67  data/update/ryztart.py
+197248f1ad223541e11f158bc623c69e9a8e1dc0  data/update/ryztart.py
 9a9cc319d422364c07edacd1c7142e0894b450f1  data/update/ryztart.pyv
 e17dfc032c3e8015190abdc94fb4f54ac6246926  data/update/self_updater.py
 9a9cc319d422364c07edacd1c7142e0894b450f1  data/update/self_updater.pyv

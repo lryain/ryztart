@@ -167,7 +167,9 @@ def selfUpdateAndCheckInstall(params, parser, progress, packages, window=None):
 	selfUpdate(params, progress)
 
 	# Reload installer, maybe has been self updated 
-	from modules.installer.installer import KyssInstaller
+	from importlib import reload
+	import modules.installer.installer as installer
+	installer = reload(installer)
 
 	print(c("cyan"), "-=== INIT MAIN MODULE", c("reset"))
 	try:
@@ -176,7 +178,7 @@ def selfUpdateAndCheckInstall(params, parser, progress, packages, window=None):
 		progress.setValue(99, "Please restart {}".format(params["name"]))
 		progress.wait()
 		sys.exit(0)
-	installer = KyssInstaller()
+	installer = installer.KyssInstaller()
 
 	# Use the internal Kyss installer
 	if window and args.install == 1:

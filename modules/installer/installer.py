@@ -127,7 +127,7 @@ LD_LIBRARY_PATH=. python/AppRun -X pycache_prefix=cache ryztart.py --uninstall 1
 		self.check(packages, progress, install_dir)
 
 	def check(self, packages, progress, install_dir=""):
-		self.log("CHECKING 6")
+		self.log("CHECKING 7")
 		if os.path.isdir("python"):
 
 			config = configparser.ConfigParser()
