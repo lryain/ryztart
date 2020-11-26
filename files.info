@@ -4,7 +4,7 @@ modules/args_parser/args_parser.py 196 1605892361
 modules/args_parser/__init__.py 41 1605892355
 modules/__init__.py 2 1593792960
 modules/installer/__init__.py 172 1605891975
-modules/installer/installer.py 6067 1606356060
+modules/installer/installer.py 6067 1606356345
 modules/installer/window.py 7418 1606355729
 modules/module.py 12016 1606266646
 modules/ryzom_cfg/__init__.py 53 1605704376
@@ -63,7 +63,7 @@ data/ryzomchat.png 17551 1605704376
 data/server.png 9522 1605704376
 data/tick_off.png 6189 1606089802
 data/tick_on.png 7788 1606089782
-data/update/ryztart.py 6930 1606356071
-data/update/ryztart.pyv 9 1606356071
+data/update/ryztart.py 6938 1606356352
+data/update/ryztart.pyv 9 1606356352
 data/update/self_updater.py 4297 1606355896
 data/update/self_updater.pyv 9 1606355896
