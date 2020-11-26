@@ -127,7 +127,10 @@ class KyssUpdater():
 					else:
 						#Todo: manage this error better
 						self.error("Patched corrumpted...")
+					try:
 						os.remove(infos[0]+".tmp")
+					except:
+						pass
 				elif need_log:
 					self.log("OK")
 
