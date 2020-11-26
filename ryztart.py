@@ -111,14 +111,12 @@ def readKyssConfig(config):
 
 def createTkWindow(params):
 	try:
-		from installer import KyssTkWindow
+		import modules.installer.window as InstallerWindow
 	except Exception as e:
 		print(e)
 		return None
-	
-	if not KyssTkWindow:
-		return None
-	return KyssTkWindow(params)
+
+	return InstallerWindow.KyssTkWindow(params)
 
 
 def waitAndCloseTkWindow(window):
@@ -169,10 +167,7 @@ def selfUpdateAndCheckInstall(params, parser, progress, packages, window=None):
 	selfUpdate(params, progress)
 
 	# Reload installer, maybe has been self updated 
-	import installer
-	from importlib import reload
-	installer = reload(installer)
-	from installer import KyssInstaller
+	from modules.installer.installer import KyssInstaller
 
 	print(c("cyan"), "-=== INIT MAIN MODULE", c("reset"))
 	try:
