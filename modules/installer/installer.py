@@ -136,6 +136,7 @@ LD_LIBRARY_PATH=. python/AppRun -X pycache_prefix=cache ryztart.py --uninstall 1
 			except:
 				version = 1
 			
+			print("KYSS VERSION:", version)
 			try:
 				with open("data/update/ryztart.pyv", "r") as f:
 					ryztart_latest_version = f.read()
