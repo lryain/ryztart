@@ -468,6 +468,9 @@ class RyzomInstaller(Module):
 		servers = cfg_ini.getServersFromIni()
 
 		self.selected_shard = shard
+		self.selected_profile = ""
+		self.setE("#-select-profiles", "")
+		self.hideE("#-select-profiles")
 
 		if shard in servers:
 			server_location = servers[shard]
@@ -500,9 +503,7 @@ class RyzomInstaller(Module):
 		if len(profiles) > 1:
 			self.setE("#-select-profiles", self.getTemplateV2("profiles", {"profiles": profiles}))
 			self.showE("#-select-profiles")
-		else:
-			self.hideE("#-select-profiles")
-	
+
 		self.call_SelectProfile(selected_profile)
 	
 		if domain == "ryzom_live" and self.config.get("beta", "enabled") == "1":
@@ -522,6 +523,10 @@ class RyzomInstaller(Module):
 		self.selectServer(shard)
 
 	def call_SelectProfile(self, profile):
+		self.selected_shortcut = ""
+		self.setE("#-select-shortcuts", "")
+		self.hideE("#-select-shortcuts")
+
 		cfg_ini = self.getModule("ryzom_config_ini")
 		self.selected_profile = profile
 		shortcuts = cfg_ini.getShortcutsFromIni(profile, skip_disabled=True)
@@ -529,15 +534,10 @@ class RyzomInstaller(Module):
 			shortcuts = self.templatize(shortcuts, ("name", "args"))
 			if shortcuts:
 				self.selected_shortcut = shortcuts[0]["_id_"]
-			else:
-				self.selected_shortcut = ""
 			
 			if len(shortcuts) > 1:
 				self.setE("#-select-shortcuts", self.getTemplateV2("shortcuts", {"shortcuts": shortcuts}))
 				self.showE("#-select-shortcuts")
-			return
-		self.selected_shortcut = ""
-		self.hideE("#-select-shortcuts")
 
 
 	def call_SelectShortcut(self, shortcut):
