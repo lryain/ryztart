@@ -168,6 +168,13 @@ def selfUpdateAndCheckInstall(params, parser, progress, packages, window=None):
 	print(c("cyan"), "-=== UPDATE", c("reset"))
 	selfUpdate(params, progress)
 
+	# Reload installer, maybe has been self updated 
+	try:
+		from importlib import reload
+		installer = reload(installer)
+	except:
+		pass
+
 	print(c("cyan"), "-=== INIT MAIN MODULE", c("reset"))
 	try:
 		initMainModule(params, parser)
