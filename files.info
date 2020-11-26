@@ -4,7 +4,7 @@ modules/args_parser/args_parser.py 196 1605892361
 modules/args_parser/__init__.py 41 1605892355
 modules/__init__.py 2 1593792960
 modules/installer/__init__.py 0 1606357001
-modules/installer/installer.py 6067 1606357155
+modules/installer/installer.py 6067 1606357308
 modules/installer/window.py 7418 1606355729
 modules/module.py 12016 1606266646
 modules/ryzom_cfg/__init__.py 53 1605704376
