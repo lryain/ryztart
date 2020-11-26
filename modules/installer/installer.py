@@ -23,6 +23,7 @@ import shutil
 import platform
 import importlib
 import subprocess
+import configparser
 
 from distutils.dir_util import copy_tree
 
@@ -81,6 +82,7 @@ class KyssInstaller(Module):
 			i += 1
 
 	def install(self, packages, progress, install_dir=""):
+
 		if os.path.isdir("python"):
 
 			if platform.system() == "Linux":
@@ -126,6 +128,33 @@ LD_LIBRARY_PATH=. python/AppRun -X pycache_prefix=cache ryztart.py --uninstall 1
 
 	def check(self, packages, progress, install_dir=""):
 		if os.path.isdir("python"):
+
+			config = configparser.ConfigParser()
+			try:
+				config.read("data/app.ini")
+				version = config.get("kyss", "version_minor")
+			except:
+				version = 1
+			
+			try:
+				with open("data/update/ryztart.pyv", "r") as f:
+					ryztart_latest_version = f.read()
+					if ryztart_latest_version >= version:
+						progress.setValue(pos, "Installing {}. Please wait...".format("ryztart.py"))
+						shutil.copy2("data/update/ryztart.py", "ryztart.py")
+			except:
+				self.error("Error while installing new ryztart.py version")
+			
+			try:
+				with open("data/update/self_update.pyv", "r") as f:
+					self_update_latest_version = f.read()
+					if self_update_latest_version >= version:
+						progress.setValue(pos, "Installing {}. Please wait...".format("self_update.py"))
+						shutil.copy2("data/update/self_update.py", "self_update.py")
+			except:
+				self.error("Error while installing new self_update.py version")
+			
+
 			sys.path.append(install_dir+self._pythonPath())
 			pos = 98-(2*len(packages.keys()))
 			print(packages)
@@ -136,7 +165,6 @@ LD_LIBRARY_PATH=. python/AppRun -X pycache_prefix=cache ryztart.py --uninstall 1
 				try:
 					importlib.import_module(package_try)
 				except Exception as e:
-					print(e)
 					progress.setValue(pos, "Installing {}. Please wait...".format(package[0].upper()+package[1:]))
 					self._installWithPip(package, install_dir)
 				pos += 1
