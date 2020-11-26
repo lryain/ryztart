@@ -85,7 +85,7 @@ def readKyssConfig(config):
 	packages = {}
 
 	try:
-		config.read("app.ini")
+		config.read("data/app.ini")
 	except Exception as e:
 		print(c("magenta"), "No app.ini. Using default values")
 	
