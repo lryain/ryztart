@@ -9,19 +9,6 @@ rm files.sha1
 
 BRANCH=$(git branch --show-current)
 
-FILES=$(git ls-tree -r $BRANCH --name-only  modules/ | sort)
-for file in $FILES
-do
-	stat --format="%n %s %Y" $file >> files.info
-	sha1sum $file >> files.sha1
-done
-
-FILES=$(git ls-tree -r $BRANCH --name-only  data/ | sort)
-for file in $FILES
-do
-	stat --format="%n %s %Y" $file >> files.info
-	sha1sum $file >> files.sha1
-done
 
 CHECK=$(git status -s ryztart.py)
 if [[ ${CHECK:0:1} == "M" ]]
@@ -36,9 +23,24 @@ then
 	echo REVISION > data/update/self_updater.pyv
 	cp self_updater.py data/update/self_updater.py
 fi
+git add data/update/*
+
+
+FILES=$(git ls-tree -r $BRANCH --name-only  modules/ | sort)
+for file in $FILES
+do
+	stat --format="%n %s %Y" $file >> files.info
+	sha1sum $file >> files.sha1
+done
+
+FILES=$(git ls-tree -r $BRANCH --name-only  data/ | sort)
+for file in $FILES
+do
+	stat --format="%n %s %Y" $file >> files.info
+	sha1sum $file >> files.sha1
+done
 
 git add data/app.ini
-git add data/update/*
 git add files.info
 git add files.sha1
 
