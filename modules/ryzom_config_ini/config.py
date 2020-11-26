@@ -79,7 +79,7 @@ class RyzomConfigIni(Module):
 			total_space = humanize.naturalsize(disk_usage.total, binary=True)
 			free_space = humanize.naturalsize(disk_usage.free, binary=True)
 
-			if len(versions) == 0:
+			if not versions:
 				if p.isdir(selected_path+os.sep+"data") and p.isdir(selected_path+os.sep+"cfg") and p.isfile(selected_path+os.sep+"client_default.cfg"):
 					self.setE("#-"+shard+"-message", "This path contain a ryzom installation")
 				else:
@@ -238,11 +238,8 @@ class RyzomConfigIni(Module):
 			else:
 				path = ryzom_intallation_path+os.sep+self.getDomainName(server)
 			if not p.isdir(path):
-				if server == "Atys":
-					self.addToE("#-message", "<strong>{}</strong> installation not found or not valid. Using default one.<br />".format(path.replace("\\", "\\\\")))
-					path = ryzom_default_path+os.sep+self.getDomainName(server)
-				else:
-					path = ""
+				self.addToE("#-message", "<strong>{}</strong> installation not found or not valid. Using default one.<br />".format(path.replace("\\", "\\\\")))
+				path = ryzom_default_path+os.sep+self.getDomainName(server)
 			versions = self.getDomainVersionsFromPath(path)
 			self.setupE("#-"+server.lower()+"-path", "value", "\""+path.replace("\\", "\\\\")+"\"")
 			self.updatePathInformations(server.lower(), path, versions)

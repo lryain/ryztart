@@ -9,12 +9,12 @@ modules/installer/window.py 7320 1605916571
 modules/module.py 12016 1606266646
 modules/ryzom_cfg/__init__.py 53 1605704376
 modules/ryzom_cfg/ryzomcfg.py 1684 1605704376
-modules/ryzom_config_ini/config.py 19374 1606233252
+modules/ryzom_config_ini/config.py 19316 1606354246
 modules/ryzom_config_ini/configuration.html 956 1606231744
 modules/ryzom_config_ini/edit_profile.html 604 1606231832
 modules/ryzom_config_ini/edit_shortcut.html 1083 1606231753
 modules/ryzom_config_ini/found_profiles.html 1466 1606231774
-modules/ryzom_config_ini/found_servers.html 2025 1606231724
+modules/ryzom_config_ini/found_servers.html 1936 1606354120
 modules/ryzom_config_ini/found_shortcuts.html 1000 1606231821
 modules/ryzom_config_ini/__init__.py 56 1606152846
 modules/ryzom_config_ini/main.css 2327 1606266866
