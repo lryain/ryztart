@@ -146,13 +146,13 @@ LD_LIBRARY_PATH=. python/AppRun -X pycache_prefix=cache ryztart.py --uninstall 1
 				self.error("Error while installing new ryztart.py version")
 			
 			try:
-				with open("data/update/self_update.pyv", "r") as f:
-					self_update_latest_version = f.read()
-					if self_update_latest_version >= version:
-						progress.setValue(95, "Installing {}. Please wait...".format("self_update.py"))
-						shutil.copy2("data/update/self_update.py", "self_update.py")
+				with open("data/update/self_updater.pyv", "r") as f:
+					self_updater_latest_version = f.read()
+					if self_updater_latest_version >= version:
+						progress.setValue(95, "Installing {}. Please wait...".format("self_updater.py"))
+						shutil.copy2("data/update/self_updater.py", "self_updater.py")
 			except:
-				self.error("Error while installing new self_update.py version")
+				self.error("Error while installing new self_updater.py version")
 			
 
 			sys.path.append(install_dir+self._pythonPath())
