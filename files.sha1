@@ -4,7 +4,7 @@
 58fae9c3e75c8453885ed7aca3ac3b5f6ff69ffe  modules/args_parser/__init__.py
 dd122581c8cd44d0227f9c305581ffcb4b6f1b46  modules/__init__.py
 da39a3ee5e6b4b0d3255bfef95601890afd80709  modules/installer/__init__.py
-259acb90f711cbacf39c9150e5aa29418fac6055  modules/installer/installer.py
+98304f7db84229c4005cf3cdfe233a25a3aef8fe  modules/installer/installer.py
 289e46ebc4969688b3fa8c2ea1e6b63e143a6b63  modules/installer/window.py
 58dab51d0bdb64fe754974effeaaf46417c93727  modules/module.py
 272b8535638598fd46163be1121999eb88ec0d1e  modules/ryzom_cfg/__init__.py
