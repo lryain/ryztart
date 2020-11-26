@@ -2,13 +2,13 @@
 
 REVISION=$(git rev-list HEAD --count)
 sed -i "s/version_minor = .*/version_minor = $REVISION/" data/app.ini
+git add data/app.ini
 
 rm -rf modules/*/__pycache__
 mv files.info files.info.last
 mv files.sha1 files.sha1.last
 
 BRANCH=$(git branch --show-current)
-
 
 CHECK=$(git status -s ryztart.py)
 if [[ ${CHECK:0:1} == "M" ]]
@@ -54,7 +54,6 @@ do
 	fi
 done
 
-git add data/app.ini
 git add files.info
 git add files.sha1
 rm files.info.last
