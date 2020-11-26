@@ -26,6 +26,9 @@ class KyssZenityProgress():
 			self.p.stdin.flush()
 			print(c("green")+"{}%".format(value)+c("green"), message, c("reset"))
 		
+		def setLabel(self, text):
+			self.setValue(50, text)
+		
 		def stopIn(self, timer=""):
 			self.setValue(100)
 			print("finished")
