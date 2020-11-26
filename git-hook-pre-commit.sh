@@ -13,14 +13,14 @@ BRANCH=$(git branch --show-current)
 CHECK=$(git status -s ryztart.py)
 if [[ ${CHECK:0:1} == "M" ]]
 then
-	echo REVISION > data/update/ryztart.pyv
+	echo $REVISION > data/update/ryztart.pyv
 	cp ryztart.py data/update/ryztart.py
 fi
 
 CHECK=$(git status -s self_updater.py)
 if [[ ${CHECK:0:1} == "M" ]]
 then
-	echo REVISION > data/update/self_updater.pyv
+	echo $REVISION > data/update/self_updater.pyv
 	cp self_updater.py data/update/self_updater.py
 fi
 git add data/update/*
