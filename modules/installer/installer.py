@@ -128,33 +128,6 @@ LD_LIBRARY_PATH=. python/AppRun -X pycache_prefix=cache ryztart.py --uninstall 1
 
 	def check(self, packages, progress, install_dir=""):
 		if os.path.isdir("python"):
-
-			config = configparser.ConfigParser()
-			try:
-				config.read("data/app.ini")
-				version = config.get("kyss", "version_minor")
-			except:
-				version = 1
-			
-			try:
-				with open("data/update/ryztart.pyv", "r") as f:
-					ryztart_latest_version = f.read()
-					if ryztart_latest_version >= version:
-						progress.setValue(90, "Installing {}. Please wait...".format("ryztart.py"))
-						shutil.copy2("data/update/ryztart.py", "ryztart.py")
-			except:
-				self.error("Error while installing new ryztart.py version")
-			
-			try:
-				with open("data/update/self_updater.pyv", "r") as f:
-					self_updater_latest_version = f.read()
-					if self_updater_latest_version >= version:
-						progress.setValue(95, "Installing {}. Please wait...".format("self_updater.py"))
-						shutil.copy2("data/update/self_updater.py", "self_updater.py")
-			except:
-				self.error("Error while installing new self_updater.py version")
-			
-
 			sys.path.append(install_dir+self._pythonPath())
 			pos = 98-(2*len(packages.keys()))
 			print(packages)

@@ -76,8 +76,11 @@ class KyssTkWindow(tk.Tk):
 		for n,v in default_params.items():
 			if not n in self.params:
 				self.params[n] = v
-	
 
+	def report_callback_exception(self, exc, val, tb):
+		sys.excepthook(exc, val, tb)
+		sys.exit(1)
+		
 	def _findXCenter(self, canvas, item):
 		coords = canvas.bbox(item)
 		# TODO: use geometry params for width

@@ -14,6 +14,7 @@ from subprocess import Popen, PIPE
 from urllib import parse, request
 
 
+
 ### Exception Handler. Pretty print and send report
 class KyssExceptionHanlder:
 	
@@ -84,7 +85,7 @@ def readKyssConfig(config):
 	packages = {}
 
 	try:
-		config.read("app.ini")
+		config.read("data/app.ini")
 	except Exception as e:
 		print(c("magenta"), "No app.ini. Using default values")
 	
@@ -111,14 +112,12 @@ def readKyssConfig(config):
 
 def createTkWindow(params):
 	try:
-		from installer import KyssTkWindow
+		import modules.installer.window as InstallerWindow
 	except Exception as e:
 		print(e)
 		return None
-	
-	if not KyssTkWindow:
-		return None
-	return KyssTkWindow(params)
+
+	return InstallerWindow.KyssTkWindow(params)
 
 
 def waitAndCloseTkWindow(window):
@@ -169,21 +168,18 @@ def selfUpdateAndCheckInstall(params, parser, progress, packages, window=None):
 	selfUpdate(params, progress)
 
 	# Reload installer, maybe has been self updated 
-	try:
-		from importlib import reload
-		installer = reload(installer)
-	except:
-		pass
+	from importlib import reload
+	import modules.installer.installer as installer
+	installer = reload(installer)
 
 	print(c("cyan"), "-=== INIT MAIN MODULE", c("reset"))
 	try:
 		initMainModule(params, parser)
-		from installer import KyssInstaller
 	except:
 		progress.setValue(99, "Please restart {}".format(params["name"]))
 		progress.wait()
 		sys.exit(0)
-	installer = KyssInstaller()
+	installer = installer.KyssInstaller()
 
 	# Use the internal Kyss installer
 	if window and args.install == 1:
