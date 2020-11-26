@@ -64,17 +64,16 @@ class ConfigIni:
 		self.config = configparser.ConfigParser()
 
 	def get(self, section, name="", default=None):
-		if section in self.config:
+		if section in self.config.sections():
 			if not name:
 				return self.config[section]
-			if name in self.config[section]:
-				return self.config[section][name]
+			return self.config.get(section, name, fallback=default)
 		return default
 	
 	def set(self, section, name, value):
 		if not section in self.config:
 			self.config[section] = {}
-		self.config[section][name] = value.replace("\\", "\\\\")
+		self.config[section][name] = value
 		return self
 	
 	def remove(self, section, name):
@@ -170,21 +169,6 @@ class Module:
 		else:
 			print("ERROR: no method call_{} in module {} found".format(method, self.id))
 
-
-	def getTemplate(self, name, **values):
-		if ":" in name:
-			module, name = name.split(":")
-		else:
-			module = self.id
-			
-		filename = "modules/"+module+"/"+name+".html"
-
-		if os.path.isfile(filename):
-			with open(filename) as f:
-				template = f.read()
-				return self.tf.format(template, **values)
-		return "{} not found".format(filename)
-	
 	def getTemplateV2(self, name, values=[]):
 		if ":" in name:
 			module, name = name.split(":")
@@ -223,6 +207,9 @@ class Module:
 				item["_value_"] = values
 			final.append(item)
 		return final
+
+	def esc(self, string):
+		return string.replace("\\", "\\\\")
 
 	def getUsedZones(self):
 		return ()

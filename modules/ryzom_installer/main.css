@@ -27,6 +27,17 @@
 	align-items: center;
 }
 
+#ryzom_installer-progress-text {
+	color: white;
+	font-size: 11pt;
+}
+
+#ryzom_installer-progress-bar {
+	height: 20px;
+	background-color: orange;
+	border-radius: 5px;
+}
+
 
 #ryzom_installer-bar {
 	height: 64px;
@@ -49,12 +60,12 @@
 }
 
 #ryzom_installer-button {
-	padding: 10px;
-	height: 40px;
+	display: inline-block;
+	padding: 20px;
+	margin-left: 10px;
 	font-weight: bold;
 	border: 1px solid black;
 	border-radius: 5px;
-	line-height: 50px;
 	text-decoration: none;
 }
 

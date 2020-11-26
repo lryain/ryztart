@@ -23,6 +23,7 @@ import shutil
 import platform
 import importlib
 import subprocess
+import configparser
 
 from distutils.dir_util import copy_tree
 
@@ -81,6 +82,7 @@ class KyssInstaller(Module):
 			i += 1
 
 	def install(self, packages, progress, install_dir=""):
+
 		if os.path.isdir("python"):
 
 			if platform.system() == "Linux":
@@ -88,38 +90,21 @@ class KyssInstaller(Module):
 				self._removetree(install_dir+os.sep+"data")
 				self._removetree(install_dir+os.sep+"modules")
 				self._fullCopyOrCurDir(progress, install_dir)
-				desktop_file = '''
-[Desktop Entry]
-Encoding=UTF-8
-Value=1.0
-Type=Application
-Name=Ryztart
-GenericName=Ryztart
-Comment=The new Ryzom Launcher
-Icon={}/data/icon.png
-Exec={}/ryztart
-Categories=Game;
-Path={}'''.format(install_dir, install_dir, install_dir)
-				app_path = os.path.expanduser("~/.local/share/applications/")
-				if not os.path.isdir(app_path):
-					os.makedirs(app_path)
-				desktop_file_name = app_path + "/ryztart.desktop"
-				with open(desktop_file_name, "w") as f:
+				with open(install_dir+os.sep+"Ryztart.desktop", "r") as f:
+					desktop_file = f.read().replace("%", install_dir)
+				with open(install_dir+os.sep+"Ryztart.desktop", "w") as f:
 					f.write(desktop_file)
-				os.chmod(desktop_file_name, 0o775)
 				
-				if os.path.exists("~/.config/user-dirs.dirs"):
-					with open(os.path.expanduser("~/.config/user-dirs.dirs")) as f:
-						user_dirs = f.read().split("\n")
-				else:
-					user_dirs = []
-				for user_dir in user_dirs:
-					if "XDG_DESKTOP_DIR" in user_dir:
-						user_desktop_dir = os.path.expanduser(user_dir.split("=")[1].replace("\"", "").replace("$HOME", "~"))
-						desktop_file_name = user_desktop_dir+"/ryztart.desktop"
-						with open(desktop_file_name, "w") as f:
-							f.write(desktop_file)
-						os.chmod(desktop_file_name, 0o775)
+				try:
+					subprocess.run(["xdg-desktop-menu", "install", "--novendor", install_dir+os.sep+"Ryztart.desktop"])
+				except:
+					self.error("Ryztart.desktop not installed")
+
+				try:
+					subprocess.run(["xdg-desktop-icon", "install", "--novendor", install_dir+os.sep+"Ryztart.desktop"])
+				except:
+					self.error("Ryztart.desktop icon not installed in desktop")
+
 
 				ryztart_file = '''
 #!/bin/bash
@@ -143,6 +128,33 @@ LD_LIBRARY_PATH=. python/AppRun -X pycache_prefix=cache ryztart.py --uninstall 1
 
 	def check(self, packages, progress, install_dir=""):
 		if os.path.isdir("python"):
+
+			config = configparser.ConfigParser()
+			try:
+				config.read("data/app.ini")
+				version = config.get("kyss", "version_minor")
+			except:
+				version = 1
+			
+			try:
+				with open("data/update/ryztart.pyv", "r") as f:
+					ryztart_latest_version = f.read()
+					if ryztart_latest_version >= version:
+						progress.setValue(90, "Installing {}. Please wait...".format("ryztart.py"))
+						shutil.copy2("data/update/ryztart.py", "ryztart.py")
+			except:
+				self.error("Error while installing new ryztart.py version")
+			
+			try:
+				with open("data/update/self_updater.pyv", "r") as f:
+					self_updater_latest_version = f.read()
+					if self_updater_latest_version >= version:
+						progress.setValue(95, "Installing {}. Please wait...".format("self_updater.py"))
+						shutil.copy2("data/update/self_updater.py", "self_updater.py")
+			except:
+				self.error("Error while installing new self_updater.py version")
+			
+
 			sys.path.append(install_dir+self._pythonPath())
 			pos = 98-(2*len(packages.keys()))
 			print(packages)
@@ -153,7 +165,6 @@ LD_LIBRARY_PATH=. python/AppRun -X pycache_prefix=cache ryztart.py --uninstall 1
 				try:
 					importlib.import_module(package_try)
 				except Exception as e:
-					print(e)
 					progress.setValue(pos, "Installing {}. Please wait...".format(package[0].upper()+package[1:]))
 					self._installWithPip(package, install_dir)
 				pos += 1

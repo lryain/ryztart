@@ -80,7 +80,10 @@ class RyzomConfigIni(Module):
 			free_space = humanize.naturalsize(disk_usage.free, binary=True)
 
 			if len(versions) == 0:
-				self.setE("#-"+shard+"-message", "This path seems not contain a ryzom installation<br />Change or use this path for new installation (free space : {} / {})".format(free_space, total_space))
+				if p.isdir(selected_path+os.sep+"data") and p.isdir(selected_path+os.sep+"cfg") and p.isfile(selected_path+os.sep+"client_default.cfg"):
+					self.setE("#-"+shard+"-message", "This path contain a ryzom installation")
+				else:
+					self.setE("#-"+shard+"-message", "This path seems not contain a ryzom installation<br />Change or use this path for new installation (free space : {} / {})".format(free_space, total_space))
 			elif len(versions) == 1:
 				version = versions[0]
 				self.setE("#-"+shard+"-message", "This path contain a {} installation with version {}".format(version[0], version[1].split(" ")[0]))
@@ -179,7 +182,7 @@ class RyzomConfigIni(Module):
 			selected_path = self.getE("#-"+shard+"-path")["value"]
 			if not selected_path:
 				selected_path = self.ryzom_user_path
-		self.setupE("#-"+shard+"-path", "value", "\""+selected_path.replace("\"", "\\\"").replace("\\", "\\\\")+"\"")
+		self.setupE("#-"+shard+"-path", "value", "\""+selected_path.replace("\"", "\\\"")+"\"")
 		versions = self.getDomainVersionsFromPath(selected_path)
 		self.updatePathInformations(shard, selected_path, versions)
 	
@@ -230,19 +233,21 @@ class RyzomConfigIni(Module):
 
 
 		for server in ("Atys", "Yubo", "Gingo"):
-			if servers:
+			if servers and server in servers:
 				path = servers[server]
 			else:
 				path = ryzom_intallation_path+os.sep+self.getDomainName(server)
 			if not p.isdir(path):
-				self.addToE("#-message", "<strong>{}</strong> installation not found or not valid. Using default one.<br />".format(path.replace("\\", "\\\\")))
-				path = ryzom_default_path+os.sep+self.getDomainName(server)
+				if server == "Atys":
+					self.addToE("#-message", "<strong>{}</strong> installation not found or not valid. Using default one.<br />".format(path.replace("\\", "\\\\")))
+					path = ryzom_default_path+os.sep+self.getDomainName(server)
+				else:
+					path = ""
 			versions = self.getDomainVersionsFromPath(path)
 			self.setupE("#-"+server.lower()+"-path", "value", "\""+path.replace("\\", "\\\\")+"\"")
 			self.updatePathInformations(server.lower(), path, versions)
 
 	def call_DisplayConfigProfiles(self, arg=""):
-		self.need_setup_main = True
 		self.selected_profiles = {}
 
 		message = ""
@@ -254,14 +259,14 @@ class RyzomConfigIni(Module):
 			for shard, shard_profiles in profiles.items():
 				for profile_id, profile in shard_profiles.items():
 					print(profile)
-					found_profiles.append({"__id__": profile_id, "name": profile[0], "shard": shard, "folder": profile[1]})
+					found_profiles.append({"__id__": profile_id, "name": profile[0], "shard": shard, "folder": self.esc(profile[1])})
 
 		profiles_html = ""
 		i = 0
 		for found_profile in found_profiles:
 			self.selected_profiles[found_profile["__id__"]] = found_profile
 			if p.isdir(self.ryzom_user_path+os.sep+found_profile["folder"]):
-				found_profile["folder_link?"] = {"folder": self.ryzom_user_path+os.sep+found_profile["folder"], "name": found_profile["folder"]}
+				found_profile["folder_link?"] = {"folder": self.esc(self.ryzom_user_path+os.sep+found_profile["folder"]), "name": found_profile["folder"]}
 				found_profile["domain"] = self.getDomainFromClientCfg(self.ryzom_user_path+os.sep+found_profile["folder"]+os.sep+"client.cfg")
 			else:
 				found_profile["folder_break?"] = {"name": found_profile["folder"]}
@@ -276,7 +281,7 @@ class RyzomConfigIni(Module):
 			i += 1
 			profiles_html += self.getTemplateV2("profile", found_profile)
 
-		content = self.getTemplateV2("found_profiles", {"profiles_location": self.ryzom_user_path, "profiles": profiles_html})
+		content = self.getTemplateV2("found_profiles", {"profiles_location": self.esc(self.ryzom_user_path), "profiles": profiles_html})
 		self.setZone("main", self.getTemplateV2("configuration", {"selected_profiles": "selected", "content": content}))
 		self.setMessage(message)
 
@@ -291,7 +296,7 @@ class RyzomConfigIni(Module):
 		found_shortcuts = []
 		for profile, profile_shortcuts in shortcuts.items():
 			for shortcut_id, shortcut in profile_shortcuts.items():
-				found_shortcuts.append({"__id__": shortcut_id, "name": shortcut[0], "profile": profile, "args": shortcut[1], "disabled": shortcut[2]})
+				found_shortcuts.append({"__id__": shortcut_id, "name": shortcut[0], "profile": profile, "args": self.esc(shortcut[1]), "disabled": shortcut[2]})
 		
 		shortcuts_htmlA = ""
 		shortcuts_htmlB = ""
@@ -307,7 +312,7 @@ class RyzomConfigIni(Module):
 					profile_name = shard_profiles[found_shortcut["profile"]][0]
 			found_shortcut["shard"] = profile_shard
 			if p.isdir(self.ryzom_user_path+os.sep+profile_folder):
-				found_shortcut["folder_link?"] = {"folder": self.ryzom_user_path+os.sep+profile_folder, "name": profile_name}
+				found_shortcut["folder_link?"] = {"folder": self.esc(self.ryzom_user_path+os.sep+profile_folder), "name": profile_name}
 				found_shortcut["domain"] = self.getDomainFromClientCfg(self.ryzom_user_path+os.sep+profile_folder+os.sep+"client.cfg")
 			else:
 				found_shortcut["folder_break?"] = {"name": profile_name}

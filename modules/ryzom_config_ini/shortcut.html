@@ -1,7 +1,7 @@
 <span id="ryzom_config_ini-shortcut-name-{{__id__}}" class="{{disabled}} cycle-{{cycle}}">{{name}}</span>
 <span class="folder {{disabled}} cycle-{{cycle}}">
 	{{#folder_link?}}
-		<a href="#" onclick="pywebview.api.run('app', 'OpenFolder', '{{folder}}')">{{name}}</a>
+		<a href="#" onclick="pywebview.api.run('app', 'OpenFolder', '{{folder}}'); return false">{{name}}</a>
 	{{/folder_link?}}
 	{{#folder_break?}}
 		<strong style="color: white">{{name}}</strong>
@@ -10,13 +10,13 @@
 <span class="domain {{disabled}} cycle-{{cycle}}">{{shard}} {{#folder_link?}}({{domain}}){{/folder_link?}}</span>
 <span id="ryzom_config_ini-shortcut-args-{{__id__}}" class="args {{disabled}} cycle-{{cycle}}">{{args}}</span>
 <span class="action cycle-{{cycle}}">
-	<a href="#" onclick="pywebview.api.run('ryzom_config_ini', 'EditShortcut', '{{__id__}}')"><img src="file:data/edit.png" /></a>
+	<a href="#" onclick="pywebview.api.run('ryzom_config_ini', 'EditShortcut', '{{__id__}}'); return false"><img src="file:data/edit.png" /></a>
 	&nbsp;
 	{{#remove?}}
-		<a href="#" onclick="pywebview.api.run('ryzom_config_ini', 'EnableDisableShortcut', '{{__id__}}')"><img id="ryzom_config_ini-shortcut-{{__id__}}" src="file:data/tick_on.png" /></a>
+		<a href="#" onclick="pywebview.api.run('ryzom_config_ini', 'EnableDisableShortcut', '{{__id__}}'); return false"><img id="ryzom_config_ini-shortcut-{{__id__}}" src="file:data/tick_on.png" /></a>
 	{{/remove?}}
 	{{#add?}}
-		<a href="#" onclick="pywebview.api.run('ryzom_config_ini', 'EnableDisableShortcut', '{{__id__}}')"><img id="ryzom_config_ini-shortcut-{{__id__}}" src="file:data/tick_off.png" /></a>
+		<a href="#" onclick="pywebview.api.run('ryzom_config_ini', 'EnableDisableShortcut', '{{__id__}}'); return false"><img id="ryzom_config_ini-shortcut-{{__id__}}" src="file:data/tick_off.png" /></a>
 	{{/add?}}
 
 </span>

@@ -4,6 +4,7 @@ import json
 import stat
 import lzma
 import time
+import psutil
 import shutil
 import appdirs
 import hashlib
@@ -153,8 +154,9 @@ class ClientInstaller(Module):
 	def _setReadyToPlay(self):
 		self.setE("#-button", "PLAY")
 		self.setE("#-tooltip", "Start playing Ryzom")
-		self.setupE("#-button", "onclick", "function() { pywebview.api.run('"+self.html_id+"', 'Play') }")
+		self.setupE("#-button", "onclick", "function() { pywebview.api.run('"+self.html_id+"', 'Play'); return false }")
 		self.setE("#-infos", "Ryzom is up to date")
+		self.state = "waiting"
 
 	def _getPatchLiveUrl(self, domain):
 		if domain == "ryzom_dev":
@@ -229,6 +231,7 @@ class ClientInstaller(Module):
 						os.remove(destination+"/unpack/"+filename+".patch")
 						os.remove(destination+"/data/"+filename)
 						os.rename(destination+"/unpack/"+filename, destination+"/data/"+filename)
+						os.utime(destination+"/data/"+filename, (last_version[XML_FILETIME], last_version[XML_FILETIME]))
 					except:
 						print("ERRRRRRRRRRRRORRRR in patch !!!!!")
 						download = True
@@ -309,11 +312,13 @@ class ClientInstaller(Module):
 		total_size = 0
 		all_files = files.items()
 		
-		self.setE("#-infos", self.getTemplate("ryzom_installer:progression"))
-		self.setupE("#-progress", "style.width", "\"{}px\"".format(total_files))
-			
+		self.setE("#-infos", self.getTemplateV2("ryzom_installer:progression"))
+
+		total_files = len(all_files)
+		i = 0
 		for filename, versions in all_files:
 			i += 1
+			self.setupE("#-progress-text", "innerText", "\"Checking {}...\"".format(filename))
 			self.setupE("#-progress-bar", "style.width", "\"{}%\"".format(round((100*i)/total_files)))
 			version = versions[-1]
 			total_size += version[2]
@@ -344,9 +349,6 @@ class ClientInstaller(Module):
 						patches_to_do.append([filename, [], versions[-1], unpack_to])
 				else:
 					destination_file = destination+os.sep+"data"+os.sep+"%s" % filename
-					#if not p.isfile(destination_file): # create an empty file who will be patched
-					#	f = open(destination_file, "wb")
-					#	f.close()
 
 					vers = versions[-1]
 					remote_sha1 = toRyzomPatchHex(vers)
@@ -408,7 +410,7 @@ class ClientInstaller(Module):
 			if current_version < patch_version:
 				patch_change = "from v{} ".format(current_version)+patch_change
 			self.setE("#-infos", "<span class='message'>Patching {}</span><br />{} file(s) need update. {} patche(s) to do".format(patch_change, len(patches_to_do), total_patches))
-			self.setupE("#-button", "onclick", "function() {{ pywebview.api.run('{}', 'Update', '{}') }}".format(self.html_id, domain))
+			self.setupE("#-button", "onclick", "function() {{ pywebview.api.run('{}', 'Update', '{}'); return false }}".format(self.html_id, domain))
 		else:
 			self._setReadyToPlay()
 	
@@ -433,6 +435,7 @@ class ClientInstaller(Module):
 class RyzomInstaller(Module):
 
 	def _init(self):
+		self.state = "waiting"
 		self.servers = None
 		self.profiles = None
 		self.need_setup_main = False
@@ -449,10 +452,22 @@ class RyzomInstaller(Module):
 	def getUsedZones(self):
 		return {"main": 500, "menu": 100}
 
+	def checkRyzomClientRuning(self):
+		processName = getClientName()
+		for proc in psutil.process_iter():
+			try:
+				if processName.lower() in proc.name().lower():
+					return True
+			except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess):
+				pass
+		return False
+
 	def selectServer(self, shard):
 		cfg_ini = self.getModule("ryzom_config_ini")
 		domain = cfg_ini.getDomainName(shard)
 		servers = cfg_ini.getServersFromIni()
+
+		self.selected_shard = shard
 
 		if shard in servers:
 			server_location = servers[shard]
@@ -471,7 +486,7 @@ class RyzomInstaller(Module):
 			self.hideE("#-select-server")
 
 		profiles = cfg_ini.getProfilesFromIni(shard)
-		print(shard, profiles)
+
 		if not profiles:
 			name, profile = cfg_ini.addDefaultProfile(shard)
 			profiles = {name: profile}
@@ -493,9 +508,16 @@ class RyzomInstaller(Module):
 		if domain == "ryzom_live" and self.config.get("beta", "enabled") == "1":
 			domain = "ryzom_beta"
 
-		self.clientIntaller.checkNeedUpdate(server_location, domain)
-		self.selected_shard = shard
-
+		if self.checkRyzomClientRuning():
+			self.setE("#-infos", "Ryzom is running. Finish your game session and refresh")
+			self.setE("#-tooltip", "Refresh this state")
+			self.setE("#-button", "REFRESH")
+			self.setupE("#-button", "onclick", "function() { pywebview.api.run('"+self.html_id+"', 'SelectServer', '"+shard+"'); return false }")
+			self.state = "running"
+		else:
+			self.state = "checking"
+			self.clientIntaller.checkNeedUpdate(server_location, domain)
+		
 	def call_SelectServer(self, shard):
 		self.selectServer(shard)
 
@@ -503,7 +525,7 @@ class RyzomInstaller(Module):
 		cfg_ini = self.getModule("ryzom_config_ini")
 		self.selected_profile = profile
 		shortcuts = cfg_ini.getShortcutsFromIni(profile, skip_disabled=True)
-		if self.selected_profile and shortcuts:
+		if profile and shortcuts:
 			shortcuts = self.templatize(shortcuts, ("name", "args"))
 			if shortcuts:
 				self.selected_shortcut = shortcuts[0]["_id_"]
@@ -513,7 +535,8 @@ class RyzomInstaller(Module):
 			if len(shortcuts) > 1:
 				self.setE("#-select-shortcuts", self.getTemplateV2("shortcuts", {"shortcuts": shortcuts}))
 				self.showE("#-select-shortcuts")
-				return
+			return
+		self.selected_shortcut = ""
 		self.hideE("#-select-shortcuts")
 
 
@@ -525,9 +548,17 @@ class RyzomInstaller(Module):
 		self.setup()
 
 	def call_Update(self, domain):
+		if self.state != "checking":
+			return
+			
+		self.setE("#-button", "Please Wait...")
+		self.state = "updating"
 		self.clientIntaller.udpateFiles(domain)
 	
 	def call_Play(self, args):
+		if self.state == "running":
+			return
+
 		cfg_ini = self.getModule("ryzom_config_ini")
 		
 		self.log("Selected [{}] [{}] [{}]".format(self.selected_shard, self.selected_profile, self.selected_shortcut))
@@ -559,10 +590,6 @@ class RyzomInstaller(Module):
 		else:
 			args = ""
 		
-		retval = os.getcwd()
-		self.log("Go to {}".format(ryzom_path))
-		os.chdir(ryzom_path)
-
 		client_cfg = self.ryzom_roaming_path+os.sep+folder+os.sep+"client.cfg";
 
 		Module.window.minimize()
@@ -578,13 +605,15 @@ class RyzomInstaller(Module):
 			
 		if platform.system() == "Linux": # maybe on macos too
 			# made client exectuable
-			st = os.stat(client_name)
-			os.chmod(client_name, st.st_mode | stat.S_IEXEC)
+			st = os.stat(ryzom_path+"/"+client_name)
+			os.chmod(ryzom_path+"/"+client_name, st.st_mode | stat.S_IEXEC)
 
 		self.log("Run: {}".format(" ".join(client_args)))
-		subprocess.call(client_args)
-		
-		os.chdir(retval)
+		self.state = "running"
+
+		subprocess.run(client_args, cwd=ryzom_path)
+
+		self.state = "waiting"
 		Module.window.restore()
 		print("STOP PLAYING")
 		self.setE("#-infos", "Ready to play!<br />")
@@ -592,6 +621,9 @@ class RyzomInstaller(Module):
 		self.showE("#-button")
 
 	def setup(self):
+		if self.state != "waiting":
+			return
+
 		## Load saved servers and profiles from ryzom.ini
 		servers = self.getModule("ryzom_config_ini").getServersFromIni()
 

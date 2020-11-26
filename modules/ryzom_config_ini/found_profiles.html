@@ -3,12 +3,12 @@
 	Ryzom Profiles are folders where client will save:<br />a client configuration (client.cfg), your screenshots and the saves of your characters.<br /><br />
 	Only one profile are required by server and self created if needed. A profile can't be removed if shortcuts use them<br />
 	<br />
-	If you want connect to your accounts with saved passwords, please add <a href="#" onclick="pywebview.api.run('ryzom_config_ini', 'DisplayConfigShortcuts')">shortcuts</a>, not profiles.<br />
+	If you want connect to your accounts with saved passwords, please add <a href="#" onclick="pywebview.api.run('ryzom_config_ini', 'DisplayConfigShortcuts'); return false">shortcuts</a>, not profiles.<br />
 	<br />
 	Only use profiles if you need different folders<br />
 	example: one for private characters, another for ryzom team characters<br />
 	<br />
-	Profiles are located in <strong><a href="#" onclick="pywebview.api.run('app', 'OpenFolder', '{{profiles_location}}')">{{profiles_location}}</a></strong><br />
+	Profiles are located in <strong><a href="#" onclick="pywebview.api.run('app', 'OpenFolder', '{{profiles_location}}'); return false">{{profiles_location}}</a></strong><br />
 </div>
 <div id="ryzom_config_ini-profiles" class="ryzom_config_ini-elements">
 	<span class="bg-orange bold">Name</span>
@@ -20,6 +20,6 @@
 </div>
 <div>
 	<br />
-		<a href="#" onclick="pywebview.api.run('ryzom_config_ini', 'EditProfile')" class="imgbutton" style="background-color: #08c;">Add new Profile</a>
+		<a href="#" onclick="pywebview.api.run('ryzom_config_ini', 'EditProfile'); return false" class="imgbutton" style="background-color: #08c;">Add new Profile</a>
 	<br /><br />
 </div>

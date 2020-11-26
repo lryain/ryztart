@@ -29,6 +29,8 @@ cp ../self_updater.py RyZtart
 cp ../app.ini RyZtart
 cp libffi.so.6 RyZtart
 
+cp linux-tools/Ryztart.desktop RyZtart
+
 cd RyZtart
 
 rm -rf modules/__pycache__/
@@ -44,5 +46,6 @@ chmod a+x RyZtart/ryztart
 rm ryztart_installer.run.gz
 makeself RyZtart ryztart_installer.run "RyZtart Ryzom Launcher" ./install --install 1
 rm -rf RyZtart
-gzip ryztart_installer.run
+chmod a+x ryztart_installer.run
+zip -0 ryztart_installer.zip ryztart_installer.run
 

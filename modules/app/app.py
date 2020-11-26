@@ -70,6 +70,7 @@ class App(Module):
 			Module.modules[module].call(method, args)
 		else:
 			self.error("No module found: {}".format(module))
+		return False
 
 	def getHtmlZonesAndCss(self):
 		modules_zones = {}
