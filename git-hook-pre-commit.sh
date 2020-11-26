@@ -38,6 +38,7 @@ then
 fi
 
 git add data/app.ini
+git add data/update/*
 git add files.info
 git add files.sha1
 
