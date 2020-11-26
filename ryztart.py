@@ -111,6 +111,7 @@ def readKyssConfig(config):
 
 def createTkWindow(params):
 	try:
+		import installer
 		from installer import KyssTkWindow
 	except Exception as e:
 		print(e)
