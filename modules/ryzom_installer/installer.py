@@ -608,7 +608,7 @@ class RyzomInstaller(Module):
 			st = os.stat(ryzom_path+"/"+client_name)
 			os.chmod(ryzom_path+"/"+client_name, st.st_mode | stat.S_IEXEC)
 
-		self.log("Run: {}".format(" ".join(client_args)))
+		self.log("Run in {}: {}".format(ryzom_path, " ".join(client_args)))
 		self.state = "running"
 
 		subprocess.run(client_args, cwd=ryzom_path)
