@@ -611,7 +611,7 @@ class RyzomInstaller(Module):
 		self.log("Run in {}: {}".format(ryzom_path, " ".join(client_args)))
 		self.state = "running"
 
-		subprocess.run(client_args, cwd=ryzom_path)
+		subprocess.run(client_args, cwd=ryzom_path.replace("\\", "\\\\"))
 
 		self.state = "waiting"
 		Module.window.restore()
