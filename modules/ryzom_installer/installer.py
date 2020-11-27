@@ -612,7 +612,10 @@ class RyzomInstaller(Module):
 		self.log("Run in {}: {}".format(ryzom_path, " ".join(client_args)))
 		self.state = "running"
 
-		subprocess.run(client_args, cwd=ryzom_path.replace("\\", "\\\\"))
+		if platform.system() == "Windows":
+			subprocess.run(client_args, cwd=ryzom_path, shell=True) #We need shell=True or cwd parameter don't works... strange, no?
+		else:
+			subprocess.run(client_args, cwd=ryzom_path)
 
 		self.state = "waiting"
 		Module.window.restore()
