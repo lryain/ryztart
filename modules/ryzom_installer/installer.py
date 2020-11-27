@@ -595,7 +595,7 @@ class RyzomInstaller(Module):
 		Module.window.minimize()
 		client_name = getClientName()
 		
-		client_args = ["./"+client_name]
+		client_args = [client_name]
 		
 		if folder != "":
 			client_args.append("--profile")
@@ -605,6 +605,7 @@ class RyzomInstaller(Module):
 			
 		if platform.system() == "Linux": # maybe on macos too
 			# made client exectuable
+			clients_args[0] = "./"+clients_args[0]
 			st = os.stat(ryzom_path+"/"+client_name)
 			os.chmod(ryzom_path+"/"+client_name, st.st_mode | stat.S_IEXEC)
 
