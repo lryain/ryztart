@@ -196,7 +196,10 @@ def startWebApp(params):
 
 	app = App()
 	width, height = params["webview_geometry"].split("x")
-	window = webview.create_window(params["name"], js_api=app, width=int(width), height=int(height))
+	try:
+		window = webview.create_window(params["name"], icon="data/icon", js_api=app, width=int(width), height=int(height))
+	except:
+		window = webview.create_window(params["name"], js_api=app, width=int(width), height=int(height))
 
 	app.initWebview(webview, window)
 	app.loadModules()
