@@ -82,7 +82,6 @@ class KyssInstaller(Module):
 			i += 1
 
 	def install(self, packages, progress, install_dir=""):
-
 		if os.path.isdir("python"):
 
 			if platform.system() == "Linux":
@@ -109,7 +108,7 @@ class KyssInstaller(Module):
 				ryztart_file = '''
 #!/bin/bash
 cd {}
-LD_LIBRARY_PATH=. python/AppRun -X pycache_prefix=cache ryztart.py
+LD_LIBRARY_PATH=./python/usr/lib:./python/opt/python3.8/lib/python3.8/site-packages/PyQt5/Qt/lib/:. python/AppRun -X pycache_prefix=cache ryztart.py
 '''.format(install_dir)
 				ryztart_file_name = install_dir+os.sep+"ryztart"
 				with open(ryztart_file_name, "w") as f:
@@ -118,7 +117,7 @@ LD_LIBRARY_PATH=. python/AppRun -X pycache_prefix=cache ryztart.py
 				uninstall_file = '''
 #!/bin/bash
 cd {}
-LD_LIBRARY_PATH=. python/AppRun -X pycache_prefix=cache ryztart.py --uninstall 1
+LD_LIBRARY_PATH=./python/usr/lib:./python/opt/python3.8/lib/python3.8/site-packages/PyQt5/Qt/lib/:. python/AppRun -X pycache_prefix=cache ryztart.py --uninstall 1
 '''.format(install_dir)
 				uninstall_file_name = install_dir+os.sep+"uninstall"
 				with open(uninstall_file_name, "w") as f:
