@@ -40,7 +40,7 @@ f9742693ff427cad7f519e4acfebd2b8f6c18614  modules/ryzom_installer/shortcuts.html
 051eaa63a6a0676e079ec7a46457249b53b4c7a9  modules/ryzom_news/__init__.py
 ca9267bc6e8fd2c9310787199824275394e78c0f  modules/ryzom_news/main.css
 25c92e71ff5380f2df91c27558ca4aaffb0458b5  modules/ryzom_news/news.py
-4258c55076e230476c174eafa97f2fdedb1b562b  data/app.ini
+d9cdd787d1f5d4d70b80788a0e825aa0cef70503  data/app.ini
 b92ddf5149fdaa7f849536de5dfdf92406b9c782  data/bgA.jpg
 0d00c85e19bea1140ede118ae3498d12597a6d5d  data/config.png
 990942dd0d48e16aa3477a2fbfdc90303e7b845f  data/edit.png
