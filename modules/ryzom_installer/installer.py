@@ -602,17 +602,17 @@ class RyzomInstaller(Module):
 			client_args.append(folder)
 
 		client_args += args.split(" ")
-			
+		shell = True
 		if platform.system() == "Linux": # maybe on macos too
 			# made client exectuable
-			client_args[0] = "./"+client_args[0]
+			client_args[0] = ryzom_path+os.sep+client_args[0]
 			st = os.stat(ryzom_path+"/"+client_name)
 			os.chmod(ryzom_path+"/"+client_name, st.st_mode | stat.S_IEXEC)
+			shell = False
 
 		self.log("Run in {}: {}".format(ryzom_path, " ".join(client_args)))
 		self.state = "running"
-
-		subprocess.run(client_args, cwd=ryzom_path, shell=True)
+		subprocess.run(client_args, cwd=ryzom_path, shell=shell)
 
 		self.state = "waiting"
 		Module.window.restore()

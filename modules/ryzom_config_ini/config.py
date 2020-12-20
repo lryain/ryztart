@@ -122,13 +122,16 @@ class RyzomConfigIni(Module):
 		sections = self.config.getSections()
 		for section in sections:
 			if section[:8] == "profile_":
-				shard = self.config.get(section, "shard")
-				if not shard:
-					shard = self.getShardName(self.config.get(section, "domain"))
+				profile = self.config.get(section)
+				domain = self.getDomainFromClientCfg(self.ryzom_user_path+os.sep+profile["folder"]+os.sep+"client.cfg")
+				shard = self.getShardName(domain)
 				if not shard in self.profiles:
 					self.profiles[shard] = {}
-				profile = self.config.get(section)
 				self.profiles[shard][section] = (profile["name"], profile["folder"])
+				
+				#shard = self.config.get(section, "shard")
+				#if not shard:
+				#	shard = self.getShardName(self.config.get(section, "domain"))
 
 		if filter_shard:
 			if filter_shard in self.profiles:
@@ -267,6 +270,7 @@ class RyzomConfigIni(Module):
 				found_profile["domain"] = self.getDomainFromClientCfg(self.ryzom_user_path+os.sep+found_profile["folder"]+os.sep+"client.cfg")
 			else:
 				found_profile["folder_break?"] = {"name": found_profile["folder"]}
+				found_profile["domain"] = "ryzom_live"
 			
 			if found_profile["__id__"] in shortcuts:
 				total_shortcuts = len(shortcuts[found_profile["__id__"]])
@@ -276,7 +280,10 @@ class RyzomConfigIni(Module):
 			found_profile["total_shortcuts"] = total_shortcuts
 			found_profile["cycle"] = "odd" if i % 2 else "even"
 			i += 1
+			
+			found_profile["shard"] = self.getShardName(found_profile["domain"])
 			profiles_html += self.getTemplateV2("profile", found_profile)
+
 
 		content = self.getTemplateV2("found_profiles", {"profiles_location": self.esc(self.ryzom_user_path), "profiles": profiles_html})
 		self.setZone("main", self.getTemplateV2("configuration", {"selected_profiles": "selected", "content": content}))
