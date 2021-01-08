@@ -510,14 +510,14 @@ class RyzomInstaller(Module):
 			domain = "ryzom_beta"
 
 		if self.checkRyzomClientRuning():
-			self.setE("#-infos", "Ryzom is running. Finish your game session and refresh")
-			self.setE("#-tooltip", "Refresh this state")
-			self.setE("#-button", "REFRESH")
-			self.setupE("#-button", "onclick", "function() { pywebview.api.run('"+self.html_id+"', 'SelectServer', '"+shard+"'); return false }")
-			self.state = "running"
-		else:
-			self.state = "checking"
-			self.clientIntaller.checkNeedUpdate(server_location, domain)
+			self.setE("#-infos", "Ryzom is running. Take care, update can fail if you patch an running client.")
+			#self.setE("#-tooltip", "Refresh this state")
+			#self.setE("#-button", "REFRESH")
+			#self.setupE("#-button", "onclick", "function() { pywebview.api.run('"+self.html_id+"', 'SelectServer', '"+shard+"'); return false }")
+			#self.state = "running"
+		#else:
+		self.state = "checking"
+		self.clientIntaller.checkNeedUpdate(server_location, domain)
 		
 	def call_SelectServer(self, shard):
 		self.selectServer(shard)
