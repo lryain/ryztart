@@ -1,4 +1,5 @@
 import os
+import re
 import sys
 import json
 import stat
@@ -151,11 +152,18 @@ class ClientInstaller(Module):
 					self._setReadyToPlay()
 			self.writedisk_queue.task_done()
 
+	def _getClientVersion(self):
+		client_name = self.getClientName();
+		re.compile("[0-9][0-9]?[0-9]?\\.[0-9][0-9]?[0-9]?\\.[0-9][0-9]?[0-9]?\\.[0-9][0-9]?[0-9]?[0-9]?[0-9]")
+		with open(self.patch_destination+os.sep+client_name) as f:
+			re.search
+		
+
 	def _setReadyToPlay(self):
 		self.setE("#-button", "PLAY")
 		self.setE("#-tooltip", "Start playing Ryzom")
 		self.setupE("#-button", "onclick", "function() { pywebview.api.run('"+self.html_id+"', 'Play'); return false }")
-		self.setE("#-infos", "Ryzom is up to date")
+		self.setE("#-infos", "Ryzom is up to date to version {}".format(self.patch_version))
 		self.state = "waiting"
 
 	def _getPatchLiveUrl(self, domain):
@@ -192,6 +200,7 @@ class ClientInstaller(Module):
 			for v in x.findall("_UnpackTo"):
 				unpack_files[bnp_name] = v.get("value") #Unpack .ref files, not the bnps
 		
+		self.patch_version = patch_version
 		return (patch_version, files, total_files, unpack_files)
 
 	def _checkDownloadedFileContent(self, filename, downloaded):
@@ -401,9 +410,9 @@ class ClientInstaller(Module):
 			if ptodo[2] and ptodo[2][0] > current_version:
 				current_version = ptodo[2][0]
 
+		self.patch_destination = destination
 		if patches_to_do:
 			self.patches_to_do = patches_to_do
-			self.patch_destination = destination
 			self.setE("#-button", "UPDATE")
 			self.setE("#-tooltip", "Ryzom need an update. Click and wait")
 			patch_change = "to v{}".format(patch_version)
