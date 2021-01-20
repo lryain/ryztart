@@ -37,7 +37,7 @@ def toRyzomPatchHex(xml_version):
 
 def getClientName():
 	if platform.system() == "Darwin":
-		return "ryzom_client"
+		return "Ryzom/Contents/MacOS/Ryzom"
 	
 	if platform.system() == "Linux":
 		return "ryzom_client"
