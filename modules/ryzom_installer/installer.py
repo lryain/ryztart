@@ -318,7 +318,9 @@ class ClientInstaller(Module):
 			pass
 
 	def checkNeedUpdate(self, destination, domain):
+		self.log("Cheking update in folder {}".format(destination))
 		if not p.isdir(destination):
+			self.error("No destination !")
 			return
 		patch_version, files, total_files, unpack_files = self._getPatchList(domain)
 
