@@ -540,7 +540,7 @@ class RyzomInstaller(Module):
 		#else:
 		self.state = "checking"
 		if platform.system() == "Darwin":
-			self.clientIntaller.checkNeedUpdate(server_location+"/Ryzom/Contents/Ressources", domain)
+			self.clientIntaller.checkNeedUpdate(server_location+"/Ryzom/Contents/Resources", domain)
 		else:
 			self.clientIntaller.checkNeedUpdate(server_location, domain)
 		
