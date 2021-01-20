@@ -628,11 +628,13 @@ class RyzomInstaller(Module):
 
 		client_args += args.split(" ")
 		shell = True
-		if platform.system() == "Linux": # maybe on macos too
+		if platform.system() == "Linux":
 			# made client exectuable
 			client_args[0] = ryzom_path+os.sep+client_args[0]
 			st = os.stat(ryzom_path+"/"+client_name)
 			os.chmod(ryzom_path+"/"+client_name, st.st_mode | stat.S_IEXEC)
+			shell = False
+		elif platform.system() == "Darwin":
 			shell = False
 
 		self.log("Run in {}: {}".format(ryzom_path, " ".join(client_args)))
