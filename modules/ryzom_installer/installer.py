@@ -537,7 +537,10 @@ class RyzomInstaller(Module):
 			#self.state = "running"
 		#else:
 		self.state = "checking"
-		self.clientIntaller.checkNeedUpdate(server_location, domain)
+		if platform.system() == "Darwin":
+			self.clientIntaller.checkNeedUpdate(server_location+"/Ryzom/Contents/Ressources", domain)
+		else:
+			self.clientIntaller.checkNeedUpdate(server_location, domain)
 		
 	def call_SelectServer(self, shard):
 		self.selectServer(shard)
