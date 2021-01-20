@@ -37,7 +37,7 @@ def toRyzomPatchHex(xml_version):
 
 def getClientName():
 	if platform.system() == "Darwin":
-		return "Ryzom/Contents/MacOS/Ryzom"
+		return "Ryzom.app/Contents/MacOS/Ryzom"
 	
 	if platform.system() == "Linux":
 		return "ryzom_client"
@@ -540,7 +540,7 @@ class RyzomInstaller(Module):
 		#else:
 		self.state = "checking"
 		if platform.system() == "Darwin":
-			self.clientIntaller.checkNeedUpdate(server_location+"/Ryzom/Contents/Resources", domain)
+			self.clientIntaller.checkNeedUpdate(server_location+"/Ryzom.app/Contents/Resources", domain)
 		else:
 			self.clientIntaller.checkNeedUpdate(server_location, domain)
 		
