@@ -245,7 +245,7 @@ class ClientInstaller(Module):
 				
 				if p.isfile(destination+"/unpack/"+filename):
 					os.remove(destination+"/unpack/"+filename)
-				result = subprocess.run(["modules/ryzom_installer/"+self.getPatcherName(), "-p", destination+"/unpack/"+filename+".patch", "-s", destination+"/data/"+filename, "-d", destination+"/unpack/"+filename], capture_output=True)
+				result = subprocess.run(["modules/ryzom_installer/"+getPatcherName(), "-p", destination+"/unpack/"+filename+".patch", "-s", destination+"/data/"+filename, "-d", destination+"/unpack/"+filename], capture_output=True)
 				if result.returncode == 0:
 					try:
 						os.remove(destination+"/unpack/"+filename+".patch")
@@ -281,9 +281,9 @@ class ClientInstaller(Module):
 	def _unpackFile(self, destination, filename, unpack_to):
 		try:
 			if filename in self.unpackables:
-				result = subprocess.call(["modules/ryzom_installer/"+self.getPatcherName(), "-u", destination+"/unpack/"+filename, "-d", destination+os.sep+"unpack"])
+				result = subprocess.call(["modules/ryzom_installer/"+getPatcherName(), "-u", destination+"/unpack/"+filename, "-d", destination+os.sep+"unpack"])
 			else:
-				result = subprocess.call(["modules/ryzom_installer/"+self.getPatcherName(), "-u", destination+"/unpack/"+filename, "-d", destination+unpack_to[1:]])
+				result = subprocess.call(["modules/ryzom_installer/"+getPatcherName(), "-u", destination+"/unpack/"+filename, "-d", destination+unpack_to[1:]])
 		except:
 			result = 1
 
