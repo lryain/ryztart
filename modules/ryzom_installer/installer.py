@@ -37,12 +37,23 @@ def toRyzomPatchHex(xml_version):
 
 def getClientName():
 	if platform.system() == "Darwin":
-		client_name = "ryzom_client"
-	elif platform.system() == "Linux":
-		client_name = "ryzom_client"
-	else:
-		client_name = "ryzom_client_r.exe"
-	return client_name
+		return "ryzom_client"
+	
+	if platform.system() == "Linux":
+		return "ryzom_client"
+	
+	return "ryzom_client_r.exe"
+
+
+def getPatcherName():
+	if platform.system() == "Darwin":
+		return "RyzomClientPatcher"
+	
+	if platform.system() == "Linux":
+		return "ryzom_client_patcher"
+	
+	return "ryzom_client_patcher.exe"
+
 
 class ClientInstaller(Module):
 
@@ -234,7 +245,7 @@ class ClientInstaller(Module):
 				
 				if p.isfile(destination+"/unpack/"+filename):
 					os.remove(destination+"/unpack/"+filename)
-				result = subprocess.run(["modules/ryzom_installer/ryzom_client_patcher", "-p", destination+"/unpack/"+filename+".patch", "-s", destination+"/data/"+filename, "-d", destination+"/unpack/"+filename], capture_output=True)
+				result = subprocess.run(["modules/ryzom_installer/"+self.getPatcherName(), "-p", destination+"/unpack/"+filename+".patch", "-s", destination+"/data/"+filename, "-d", destination+"/unpack/"+filename], capture_output=True)
 				if result.returncode == 0:
 					try:
 						os.remove(destination+"/unpack/"+filename+".patch")
@@ -270,9 +281,9 @@ class ClientInstaller(Module):
 	def _unpackFile(self, destination, filename, unpack_to):
 		try:
 			if filename in self.unpackables:
-				result = subprocess.call(["modules/ryzom_installer/ryzom_client_patcher", "-u", destination+"/unpack/"+filename, "-d", destination+os.sep+"unpack"])
+				result = subprocess.call(["modules/ryzom_installer/"+self.getPatcherName(), "-u", destination+"/unpack/"+filename, "-d", destination+os.sep+"unpack"])
 			else:
-				result = subprocess.call(["modules/ryzom_installer/ryzom_client_patcher", "-u", destination+"/unpack/"+filename, "-d", destination+unpack_to[1:]])
+				result = subprocess.call(["modules/ryzom_installer/"+self.getPatcherName(), "-u", destination+"/unpack/"+filename, "-d", destination+unpack_to[1:]])
 		except:
 			result = 1
 
