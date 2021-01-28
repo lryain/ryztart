@@ -3,13 +3,13 @@ modules/app/__init__.py 38 1594302720
 modules/args_parser/args_parser.py 196 1605892361
 modules/args_parser/__init__.py 41 1605892355
 modules/__init__.py 2 1593792960
-modules/installer/__init__.py 1067 1606398183
-modules/installer/installer.py 5254 1606574037
-modules/installer/window.py 7418 1606355729
+modules/installer/__init__.py 1067 1611864655
+modules/installer/installer.py 5254 1611864655
+modules/installer/window.py 7418 1611864655
 modules/module.py 12016 1606266646
 modules/ryzom_cfg/__init__.py 53 1605704376
 modules/ryzom_cfg/ryzomcfg.py 1684 1605704376
-modules/ryzom_config_ini/config.py 19589 1608466266
+modules/ryzom_config_ini/config.py 19589 1611877250
 modules/ryzom_config_ini/configuration.html 956 1606231744
 modules/ryzom_config_ini/edit_profile.html 604 1606231832
 modules/ryzom_config_ini/edit_shortcut.html 1083 1606231753
@@ -41,7 +41,7 @@ modules/ryzom_installer/shortcuts.html 212 1606083004
 modules/ryzom_news/__init__.py 47 1605704376
 modules/ryzom_news/main.css 130 1605704376
 modules/ryzom_news/news.py 333 1605704376
-data/app.ini 428 1611152490
+data/app.ini 428 1611877336
 data/bgA.jpg 216292 1605703763
 data/config.png 17545 1606148052
 data/edit.png 1155 1600083460
@@ -64,7 +64,7 @@ data/ryzomchat.png 17551 1605704376
 data/server.png 9522 1605704376
 data/tick_off.png 6189 1606089802
 data/tick_on.png 7788 1606089782
-data/update/ryztart.py 7076 1606519954
+data/update/ryztart.py 7076 1611864655
 data/update/ryztart.pyv 4 1606519954
-data/update/self_updater.py 4297 1606396866
+data/update/self_updater.py 4297 1611864655
 data/update/self_updater.pyv 4 1606396866
