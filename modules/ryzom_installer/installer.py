@@ -1,4 +1,5 @@
 import os
+import re
 import sys
 import json
 import stat
@@ -36,12 +37,23 @@ def toRyzomPatchHex(xml_version):
 
 def getClientName():
 	if platform.system() == "Darwin":
-		client_name = "ryzom_client"
-	elif platform.system() == "Linux":
-		client_name = "ryzom_client"
-	else:
-		client_name = "ryzom_client_r.exe"
-	return client_name
+		return "Ryzom.app/Contents/MacOS/Ryzom"
+	
+	if platform.system() == "Linux":
+		return "ryzom_client"
+	
+	return "ryzom_client_r.exe"
+
+
+def getPatcherName():
+	if platform.system() == "Darwin":
+		return "RyzomClientPatcher"
+	
+	if platform.system() == "Linux":
+		return "ryzom_client_patcher"
+	
+	return "ryzom_client_patcher.exe"
+
 
 class ClientInstaller(Module):
 
@@ -151,11 +163,18 @@ class ClientInstaller(Module):
 					self._setReadyToPlay()
 			self.writedisk_queue.task_done()
 
+	def _getClientVersion(self):
+		client_name = self.getClientName();
+		re.compile("[0-9][0-9]?[0-9]?\\.[0-9][0-9]?[0-9]?\\.[0-9][0-9]?[0-9]?\\.[0-9][0-9]?[0-9]?[0-9]?[0-9]")
+		with open(self.patch_destination+os.sep+client_name) as f:
+			re.search
+		
+
 	def _setReadyToPlay(self):
 		self.setE("#-button", "PLAY")
 		self.setE("#-tooltip", "Start playing Ryzom")
 		self.setupE("#-button", "onclick", "function() { pywebview.api.run('"+self.html_id+"', 'Play'); return false }")
-		self.setE("#-infos", "Ryzom is up to date")
+		self.setE("#-infos", "Ryzom is up to date to version {}".format(self.patch_version))
 		self.state = "waiting"
 
 	def _getPatchLiveUrl(self, domain):
@@ -192,6 +211,7 @@ class ClientInstaller(Module):
 			for v in x.findall("_UnpackTo"):
 				unpack_files[bnp_name] = v.get("value") #Unpack .ref files, not the bnps
 		
+		self.patch_version = patch_version
 		return (patch_version, files, total_files, unpack_files)
 
 	def _checkDownloadedFileContent(self, filename, downloaded):
@@ -225,7 +245,7 @@ class ClientInstaller(Module):
 				
 				if p.isfile(destination+"/unpack/"+filename):
 					os.remove(destination+"/unpack/"+filename)
-				result = subprocess.run(["modules/ryzom_installer/ryzom_client_patcher", "-p", destination+"/unpack/"+filename+".patch", "-s", destination+"/data/"+filename, "-d", destination+"/unpack/"+filename], capture_output=True)
+				result = subprocess.run(["modules/ryzom_installer/"+getPatcherName(), "-p", destination+"/unpack/"+filename+".patch", "-s", destination+"/data/"+filename, "-d", destination+"/unpack/"+filename], capture_output=True)
 				if result.returncode == 0:
 					try:
 						os.remove(destination+"/unpack/"+filename+".patch")
@@ -261,9 +281,9 @@ class ClientInstaller(Module):
 	def _unpackFile(self, destination, filename, unpack_to):
 		try:
 			if filename in self.unpackables:
-				result = subprocess.call(["modules/ryzom_installer/ryzom_client_patcher", "-u", destination+"/unpack/"+filename, "-d", destination+os.sep+"unpack"])
+				result = subprocess.call(["modules/ryzom_installer/"+getPatcherName(), "-u", destination+"/unpack/"+filename, "-d", destination+os.sep+"unpack"])
 			else:
-				result = subprocess.call(["modules/ryzom_installer/ryzom_client_patcher", "-u", destination+"/unpack/"+filename, "-d", destination+unpack_to[1:]])
+				result = subprocess.call(["modules/ryzom_installer/"+getPatcherName(), "-u", destination+"/unpack/"+filename, "-d", destination+unpack_to[1:]])
 		except:
 			result = 1
 
@@ -298,7 +318,9 @@ class ClientInstaller(Module):
 			pass
 
 	def checkNeedUpdate(self, destination, domain):
+		self.log("Cheking update in folder {}".format(destination))
 		if not p.isdir(destination):
+			self.error("No destination !")
 			return
 		patch_version, files, total_files, unpack_files = self._getPatchList(domain)
 
@@ -401,9 +423,9 @@ class ClientInstaller(Module):
 			if ptodo[2] and ptodo[2][0] > current_version:
 				current_version = ptodo[2][0]
 
+		self.patch_destination = destination
 		if patches_to_do:
 			self.patches_to_do = patches_to_do
-			self.patch_destination = destination
 			self.setE("#-button", "UPDATE")
 			self.setE("#-tooltip", "Ryzom need an update. Click and wait")
 			patch_change = "to v{}".format(patch_version)
@@ -510,13 +532,16 @@ class RyzomInstaller(Module):
 			domain = "ryzom_beta"
 
 		if self.checkRyzomClientRuning():
-			self.setE("#-infos", "Ryzom is running. Finish your game session and refresh")
-			self.setE("#-tooltip", "Refresh this state")
-			self.setE("#-button", "REFRESH")
-			self.setupE("#-button", "onclick", "function() { pywebview.api.run('"+self.html_id+"', 'SelectServer', '"+shard+"'); return false }")
-			self.state = "running"
+			self.setE("#-infos", "Ryzom is running. Take care, update can fail if you patch an running client.")
+			#self.setE("#-tooltip", "Refresh this state")
+			#self.setE("#-button", "REFRESH")
+			#self.setupE("#-button", "onclick", "function() { pywebview.api.run('"+self.html_id+"', 'SelectServer', '"+shard+"'); return false }")
+			#self.state = "running"
+		#else:
+		self.state = "checking"
+		if platform.system() == "Darwin":
+			self.clientIntaller.checkNeedUpdate(server_location+"/Ryzom.app/Contents/Resources", domain)
 		else:
-			self.state = "checking"
 			self.clientIntaller.checkNeedUpdate(server_location, domain)
 		
 	def call_SelectServer(self, shard):
@@ -595,23 +620,26 @@ class RyzomInstaller(Module):
 		Module.window.minimize()
 		client_name = getClientName()
 		
-		client_args = ["./"+client_name]
+		client_args = [client_name]
 		
 		if folder != "":
 			client_args.append("--profile")
 			client_args.append(folder)
 
 		client_args += args.split(" ")
-			
-		if platform.system() == "Linux": # maybe on macos too
+		shell = True
+		if platform.system() == "Linux":
 			# made client exectuable
+			client_args[0] = ryzom_path+os.sep+client_args[0]
 			st = os.stat(ryzom_path+"/"+client_name)
 			os.chmod(ryzom_path+"/"+client_name, st.st_mode | stat.S_IEXEC)
+			shell = False
+		elif platform.system() == "Darwin":
+			shell = False
 
-		self.log("Run: {}".format(" ".join(client_args)))
+		self.log("Run in {}: {}".format(ryzom_path, " ".join(client_args)))
 		self.state = "running"
-
-		subprocess.run(client_args, cwd=ryzom_path)
+		subprocess.run(client_args, cwd=ryzom_path, shell=shell)
 
 		self.state = "waiting"
 		Module.window.restore()

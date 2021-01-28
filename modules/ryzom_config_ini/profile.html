@@ -1,7 +1,7 @@
 <span class="{{disabled}} cycle-{{cycle}}">{{name}}</span>
 <span class="folder {{disabled}} cycle-{{cycle}}">
 	{{#folder_link?}}
-		<a href="#" onclick="pywebview.api.run('app', 'OpenFolder', '{{folder}}); return false'">{{name}}</a>
+		<a href="#" onclick="pywebview.api.run('app', 'OpenFolder', '{{folder}}'); return false">{{name}}</a>
 	{{/folder_link?}}
 	{{#folder_break?}}
 		<strong style="color: white">{{name}}</strong>
