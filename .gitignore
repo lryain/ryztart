@@ -4,8 +4,10 @@ env/
 build/
 dist/
 cache/
+.cache/
 
 builds/RyZtart/
 builds/win-python3.8/
 
 *.
+
