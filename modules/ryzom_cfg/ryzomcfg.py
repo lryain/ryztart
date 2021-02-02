@@ -5,13 +5,18 @@ from module import Module
 
 class RyzomCfgFile():
 	
-	def __init__(self, filename):
-		with open(filename, "r") as f:
-			content = f.read().split("\n")
+	def __init__(self, filename, RootConfigFilename=""):
+		if os.path.isfile(filename):
+			with open(filename, "r") as f:
+				content = f.read().split(";")
+		else:
+			content = []
+		self.filename = filename
 		self.raw_content = content
-		self.content = self.parse(content)
-	
-	def parse(self, lines):
+		self.content = self.parse(content, RootConfigFilename)
+		
+	def parse(self, lines, RootConfigFilename=""):
+		parameters = {}
 		for line in lines:
 			state = ""
 			values = []
@@ -23,7 +28,9 @@ class RyzomCfgFile():
 			end_of_line = False
 			for c in line:
 				append = False
-				if start_of_string:
+				if end_of_line:
+					pass
+				elif start_of_string:
 					if c == "\"":
 						value += c
 						start_of_string = False
@@ -33,9 +40,12 @@ class RyzomCfgFile():
 				else:
 					if first_slash and c != "/":
 						first_slash = False
-						value += "/"
+						value += "$["+c+"]"
 					elif first_slash: #start of comment
+						print("[["+line+"]]")
 						end_of_line = True
+						first_slash = False
+						append = True
 					elif c == "=": #start of value, end of var name
 						var = value.strip()
 						value = ""
@@ -63,21 +73,60 @@ class RyzomCfgFile():
 						values.append(value)
 						value = ""
 				
-				if end_of_line:
-					break
+				if end_of_line and c == "\n":
+					end_of_line = False
 
 		
 			if value.strip():
 				values.append(value.strip())
 
 			if values or var:
-				print(var, values)
-	
+				parameters[var] = values
+		if not "RootConfigFilename" in parameters and RootConfigFilename:
+				print("-----", RootConfigFilename)
+				if RootConfigFilename[0] != "\"":
+					RootConfigFilename = "\""+RootConfigFilename
+				if RootConfigFilename[-1] != "\"":
+					RootConfigFilename = RootConfigFilename+"\""
+				parameters["RootConfigFilename"] = [RootConfigFilename]
+		return parameters
+
+	def printvar(self, var):
+		return var+" "*(20-len(var))
+
+	def save(self):
+		final = []
+		final.append("RootConfigFilename   = "+self.content["RootConfigFilename"][0]) # Very important and first line
+		for var, value in self.content.items():
+			if var != "RootConfigFilename":
+				if len(value) == 1:
+					final.append(self.printvar(var)+" = "+value[0])
+				else:
+					values = []
+					last_i = 0
+					finalval = "\t"
+					for i in range(len(value)):
+						if i == len(value)-1:
+							finalval += value[i]+" "
+						else:
+							finalval += value[i]+", "
+						if (i+1) % 6 == 0:
+							finalval += "\n\t"
+					final.append(self.printvar(var)+" = {\n"+finalval+"\n}")
+		with open(self.filename, "w") as f:
+			f.write(";\n".join(final)+";")
+		
+	def update(self, var, value):
+		self.content[var] = value
+
+	def remove(self, var):
+		del(self.content[var])
+
 	def printAll(self):
 		print(self.content)
 
 class RyzomCfg(Module):
 	
-	def getCfg(self, filename):
+	def getCfg(self, filename, RootConfigFilename=""):
 		# Todo : made checks
-		return RyzomCfgFile(filename)
+		return RyzomCfgFile(filename, RootConfigFilename)

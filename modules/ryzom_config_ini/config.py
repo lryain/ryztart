@@ -53,25 +53,11 @@ class RyzomConfigIni(Module):
 		return None
 
 	def getDomainFromClientCfg(self, filename, default="ryzom_live"):
-		domain = default
-		if p.isfile(filename):
-			with open(filename) as f:
-				lines = f.read().split("\n")
-				app_line = ""
-				mode = ""
-				for line in lines:
-					if mode == "application":
-						app_line += line
-						mode = "end"
-					elif mode == "end":
-						app_line += line
-						break
-					elif line[:11] == "Application":
-						mode = "application"
-						app_line = line
-				if app_line:
-					domain = app_line.split("\"")[1]
-		return domain
+		RyzomCfg = self.getModule("ryzom_cfg")
+		cfg = RyzomCfg.getCfg(filename).content
+		if "Application" in cfg:
+			return cfg["Application"][0].replace("\"", "")
+		return default
 
 	def updatePathInformations(self, shard, selected_path, versions):
 		if versions != None and p.isdir(selected_path):
@@ -174,7 +160,21 @@ class RyzomConfigIni(Module):
 		self.config.set(pi, "folder", folder)
 		self.config.save()
 
+		servers = self.getServersFromIni()
+		if shard in servers:
+			root_location = servers[shard]
+		else:
+			root_location = ""
+
+		RyzomCfg = self.getModule("ryzom_cfg")
+		cfg = RyzomCfg.getCfg(self.ryzom_roaming_path+os.sep+folder+os.sep+"client.cfg", root_location)
+		cfg.update("Application", ["\""+self.getDomainName(shard)+"\"", "\"./client_ryzom_r.exe\"", "\"./\""])
+		cfg.save()
+
 		return pi, ["Default", shard, folder]
+
+	def call_Close(self, none):
+		self.hideE("popup")
 
 	def call_SelectRyzomPath(self, shard):
 		file_types = ("All Files (*.*)", )
@@ -352,6 +352,8 @@ class RyzomConfigIni(Module):
 			profile["new?"] = True
 
 		profile["__id__"] = profile_id
+		profile["shards"] = self.templatize({"Atys": "Atys", "Yubo": "Yubo", "Gingo": "Gingo"})
+		print(profile["shards"])
 		self.setE("popup", self.getTemplateV2("edit_profile", profile))
 		self.showE("popup")
 
@@ -369,6 +371,8 @@ class RyzomConfigIni(Module):
 			return True
 			
 		name = self.getE("#-edit-name", "value")
+		shard = self.getE("#-edit-shard", "value")
+		print(shard)
 		if not name:
 			self.setMessage("Invalid name of profile")
 		else:
@@ -384,6 +388,13 @@ class RyzomConfigIni(Module):
 					i += 1
 					profile_id = "profile_{}".format(i)
 				self.config.set(profile_id, "folder", folder)
+
+			cfgname = self.ryzom_roaming_path+os.sep+self.config.get(profile_id, "folder")+os.sep+"client.cfg"
+			print(cfgname)
+			if os.path.isfile(cfgname):
+				ryzomCfg = self.getModule("ryzom_cfg").getCfg(cfgname)
+				ryzomCfg.printAll()
+				
 
 			self.config.set(profile_id, "name", name)
 			self.config.save()
