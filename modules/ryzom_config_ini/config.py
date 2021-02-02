@@ -155,7 +155,7 @@ class RyzomConfigIni(Module):
 			folder = "{}".format(i)
 		os.makedirs(self.ryzom_roaming_path+os.sep+folder)
 		pi = "profile_{}".format(folder)
-		self.config.set(pi, "name", "Default")
+		self.config.set(pi, "name", shard[0].upper()+shard[1:].lower())
 		self.config.set(pi, "shard", shard)
 		self.config.set(pi, "folder", folder)
 		self.config.save()
