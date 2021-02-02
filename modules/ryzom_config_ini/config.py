@@ -123,7 +123,7 @@ class RyzomConfigIni(Module):
 		for section in sections:
 			if section[:8] == "profile_":
 				profile = self.config.get(section)
-				domain = self.getDomainFromClientCfg(self.ryzom_user_path+os.sep+profile["folder"]+os.sep+"client.cfg")
+				domain = self.getDomainFromClientCfg(self.ryzom_roaming_path+os.sep+profile["folder"]+os.sep+"client.cfg")
 				shard = self.getShardName(domain)
 				if not shard in self.profiles:
 					self.profiles[shard] = {}
@@ -164,10 +164,10 @@ class RyzomConfigIni(Module):
 		self.log(shard)
 		i = 0
 		folder = "{}".format(i)
-		while p.isdir(self.ryzom_user_path+os.sep+folder):
+		while p.isdir(self.ryzom_roaming_path+os.sep+folder):
 			i += 1
 			folder = "{}".format(i)
-		os.makedirs(self.ryzom_user_path+os.sep+folder)
+		os.makedirs(self.ryzom_roaming_path+os.sep+folder)
 		pi = "profile_{}".format(folder)
 		self.config.set(pi, "name", "Default")
 		self.config.set(pi, "shard", shard)
@@ -265,9 +265,9 @@ class RyzomConfigIni(Module):
 		i = 0
 		for found_profile in found_profiles:
 			self.selected_profiles[found_profile["__id__"]] = found_profile
-			if p.isdir(self.ryzom_user_path+os.sep+found_profile["folder"]):
-				found_profile["folder_link?"] = {"folder": self.esc(self.ryzom_user_path+os.sep+found_profile["folder"]), "name": found_profile["folder"]}
-				found_profile["domain"] = self.getDomainFromClientCfg(self.ryzom_user_path+os.sep+found_profile["folder"]+os.sep+"client.cfg")
+			if p.isdir(self.ryzom_roaming_path+os.sep+found_profile["folder"]):
+				found_profile["folder_link?"] = {"folder": self.esc(self.ryzom_roaming_path+os.sep+found_profile["folder"]), "name": found_profile["folder"]}
+				found_profile["domain"] = self.getDomainFromClientCfg(self.ryzom_roaming_path+os.sep+found_profile["folder"]+os.sep+"client.cfg")
 			else:
 				found_profile["folder_break?"] = {"name": found_profile["folder"]}
 				found_profile["domain"] = "ryzom_live"
@@ -285,7 +285,7 @@ class RyzomConfigIni(Module):
 			profiles_html += self.getTemplateV2("profile", found_profile)
 
 
-		content = self.getTemplateV2("found_profiles", {"profiles_location": self.esc(self.ryzom_user_path), "profiles": profiles_html})
+		content = self.getTemplateV2("found_profiles", {"profiles_location": self.esc(self.ryzom_roaming_path), "profiles": profiles_html})
 		self.setZone("main", self.getTemplateV2("configuration", {"selected_profiles": "selected", "content": content}))
 		self.setMessage(message)
 
@@ -315,9 +315,9 @@ class RyzomConfigIni(Module):
 					profile_shard = shard
 					profile_name = shard_profiles[found_shortcut["profile"]][0]
 			found_shortcut["shard"] = profile_shard
-			if p.isdir(self.ryzom_user_path+os.sep+profile_folder):
-				found_shortcut["folder_link?"] = {"folder": self.esc(self.ryzom_user_path+os.sep+profile_folder), "name": profile_name}
-				found_shortcut["domain"] = self.getDomainFromClientCfg(self.ryzom_user_path+os.sep+profile_folder+os.sep+"client.cfg")
+			if p.isdir(self.ryzom_roaming_path+os.sep+profile_folder):
+				found_shortcut["folder_link?"] = {"folder": self.esc(self.ryzom_roaming_path+os.sep+profile_folder), "name": profile_name}
+				found_shortcut["domain"] = self.getDomainFromClientCfg(self.ryzom_roaming_path+os.sep+profile_folder+os.sep+"client.cfg")
 			else:
 				found_shortcut["folder_break?"] = {"name": profile_name}
 
@@ -344,7 +344,7 @@ class RyzomConfigIni(Module):
 		else:
 			i = len(self.selected_profiles)-1
 			folder = "{}".format(i)
-			while p.isdir(self.ryzom_user_path+os.sep+folder):
+			while p.isdir(self.ryzom_roaming_path+os.sep+folder):
 				i += 1
 				folder = "{}".format(i)
 				
@@ -364,7 +364,7 @@ class RyzomConfigIni(Module):
 				if not ((oc >= ord("a") and oc <= ord("z")) or (oc >= ord("A") and oc <= ord("Z")) or (oc >= ord("0") and oc <= ord("9")) or c == "_"):
 					return False
 			
-			if p.isdir(self.ryzom_user_path+os.sep+name):
+			if p.isdir(self.ryzom_roaming_path+os.sep+name):
 				return False
 			return True
 			
@@ -479,9 +479,9 @@ class RyzomConfigIni(Module):
 	def importProfilesAndShortcuts(self):
 		# Check ryzom_installer.ini
 		profiles = {}
-		if p.isfile(self.ryzom_user_path+os.sep+"ryzom_installer.ini"):
-			self.log("ryzom_installer.ini found at {}".format(self.ryzom_user_path))
-			config = ConfigIni(self.ryzom_user_path+os.sep+"ryzom_installer.ini")
+		if p.isfile(self.ryzom_roaming_path+os.sep+"ryzom_installer.ini"):
+			self.log("ryzom_installer.ini found at {}".format(self.ryzom_roaming_path))
+			config = ConfigIni(self.ryzom_roaming_path+os.sep+"ryzom_installer.ini")
 			if config.get("profiles", "size"):
 				profiles_size = int(config.get("profiles", "size"))
 			else:
@@ -511,8 +511,7 @@ class RyzomConfigIni(Module):
 		self.config.save()
 
 	def setup(self, display=""):
-		ryzom_default_path = self.ryzom_user_path
-		
+	
 		## Load saved servers and profiles from ryzom.ini
 		servers = self.getServersFromIni()
 		profiles = self.getProfilesFromIni()
