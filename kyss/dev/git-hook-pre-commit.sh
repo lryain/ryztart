@@ -23,6 +23,14 @@ then
 	echo $REVISION > data/update/self_updater.pyv
 	cp self_updater.py data/update/self_updater.py
 fi
+
+CHECK=$(git status -s kyss.py)
+if [[ ${CHECK:0:1} == "M" ]]
+then
+	echo $REVISION > data/update/kyss.pyv
+	cp kyss.py data/update/kyss.py
+fi
+
 git add data/update/*
 
 

@@ -140,9 +140,6 @@ class Kyss():
 		if self.window:
 			self.window.after(100, lambda: self.doSelfUpdate())
 			self.window.mainloop()
-#			self.window.quit()
-#			self.window = None
-#			gc.collect()
 		else:
 			self.doSelfUpdate()
 
@@ -169,13 +166,12 @@ class Kyss():
 		window.closing += app.onClosing
 
 		if platform.system() == "Windows":
-			#CEF gui need an http_server to serve local files
 			webview.start(app.call_Refresh, http_server=True, gui=self.params["windows_gui"], debug=True)
 		else:
 			webview.start(app.call_Refresh, http_server=True, gui=self.params["linux_gui"], debug=True)
 		app.stopModules()
 		app.exit()
-		print("Bye...")
+		print(c("red"), "Bye...")
 
 	def start(self):
 		print(c("cyan"), "-=== CREATE PROGRESS BAR", c("reset"))

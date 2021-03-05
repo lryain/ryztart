@@ -55,7 +55,7 @@ if os.path.isdir("python"):
 		if path[:len(os.getcwd())] == os.getcwd():
 			sys_path.append(path)
 	sys.path = sys_path
-#sys.path.append(os.getcwd())
+sys.path.append(os.getcwd())
 sys.path.append(os.getcwd()+os.path.sep+"modules")
 
 
