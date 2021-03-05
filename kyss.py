@@ -171,7 +171,7 @@ class Kyss():
 			webview.start(app.call_Refresh, http_server=True, gui=self.params["linux_gui"], debug=True)
 		app.stopModules()
 		app.exit()
-		print("Bye...")
+		print(c("red"), "Bye...")
 
 	def start(self):
 		print(c("cyan"), "-=== CREATE PROGRESS BAR", c("reset"))
