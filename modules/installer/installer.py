@@ -18,7 +18,6 @@
 import os
 import sys
 import stat
-import locale
 import shutil
 import platform
 import importlib
@@ -29,8 +28,6 @@ from distutils.dir_util import copy_tree
 
 from pathlib import Path
 from module import Module
-
-locale.setlocale(locale.LC_ALL, "")
 
 class KyssInstaller(Module):
 

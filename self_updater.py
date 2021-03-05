@@ -4,51 +4,10 @@ import time
 import shutil
 import hashlib
 import platform
-import subprocess
-from subprocess import PIPE, Popen
 
 def c(name):
 	codes = {"red": "31", "green": "32", "yellow": "33", "blue": "34", "magenta": "35", "cyan": "36", "white": "37", "reset": "39"}
 	return "\033["+codes[name]+"m"
-
-
-class KyssZenityProgress():
-
-		def open(self):
-			self.p = Popen(["zenity", "--progress", "--percentage=0", "--text=Updating..", "--auto-close=1", "--title=Kyss Self Updater"], stdin=PIPE, stdout=PIPE)
-		
-		def checkAvailability(self):
-			result = subprocess.run(["zenity", "--help"], capture_output=True)
-			return result.returncode == 0
-		
-		def setValue(self, value, message=""):
-			self.p.stdin.write(('%d\n' % value).encode())
-			self.p.stdin.write(('# %s\n' % message).encode())
-			self.p.stdin.flush()
-			print(c("green")+"{}%".format(value)+c("green"), message, c("reset"))
-		
-		def setLabel(self, text):
-			self.setValue(50, text)
-		
-		def stopIn(self, timer=""):
-			self.setValue(100)
-			print("finished")
-
-		def wait(self):
-			self.p.wait()
-
-
-class KyssPrintProgress():
-				
-	def setValue(self, value, message):
-		print(c("green")+"{}%".format(value)+c("green"), message, c("reset"))
-	
-	def stopIn(self, timer):
-		print("finished")
-	
-	def wait(self):
-		pass
-
 
 class KyssUpdater():
 
@@ -68,8 +27,8 @@ class KyssUpdater():
 	
 	def run(self):
 		if os.path.isdir(os.path.abspath(os.path.dirname(sys.argv[0]))+"/.git"):
-			self.progress.setValue(50, "DEVELOPER GIT PROJECT\n-- no update --")
-			return
+			#self.progress.setValue(90, "DEVELOPER GIT PROJECT: no update")
+			return False
 
 		# The Gitlab way to update Kyss App
 		if self.params["update_url"] == "https://gitlab.com":
@@ -143,3 +102,4 @@ class KyssUpdater():
 				os.utime(infos[0], (int(infos[2]), int(infos[2])))
 				stats = os.stat(infos[0])
 			done += 1
+		return True

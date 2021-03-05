@@ -32,3 +32,19 @@ if os.path.isfile("data/update/self_updater.pyv"):
 		print("[Kyss] Self Updating self_updater.py")
 		shutil.copy2("data/update/self_updater.py", "self_updater.py")
 		shutil.copy2("data/update/self_updater.pyv", ".self_updater.pyv")
+
+
+if os.path.isfile(".kyss.pyv"):
+	with open(".kyss.pyv", "r") as f:
+		kyss_version = int(f.read())
+else:
+	kyss_version = 0
+
+if os.path.isfile("data/update/kyss.pyv"):
+	with open("data/update/kyss.pyv", "r") as f:
+		kyss_latest_version = int(f.read())
+	
+	if kyss_latest_version > kyss_version:
+		print("[Kyss] Self Updating kyss.py")
+		shutil.copy2("data/update/kyss.py", "kyss.py")
+		shutil.copy2("data/update/kyss.pyv", ".kyss.pyv")

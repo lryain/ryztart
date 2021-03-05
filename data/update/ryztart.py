@@ -1,19 +1,14 @@
 import os
-import gc
 import sys
 import logging
 import datetime
 import platform
-import argparse
 import colorama
-import threading
 import traceback
 import configparser
 
 from subprocess import Popen, PIPE
 from urllib import parse, request
-
-
 
 ### Exception Handler. Pretty print and send report
 class KyssExceptionHanlder:
@@ -60,182 +55,18 @@ if os.path.isdir("python"):
 		if path[:len(os.getcwd())] == os.getcwd():
 			sys_path.append(path)
 	sys.path = sys_path
-sys.path.append(os.getcwd())
+#sys.path.append(os.getcwd())
 sys.path.append(os.getcwd()+os.path.sep+"modules")
 
 
 ### Init console outpot in color (needed for windows)
 colorama.init()
 
-### Load SelfUpdater and progress bars
-from self_updater import KyssZenityProgress, KyssPrintProgress, KyssUpdater, c
 
-
-
-### START ###
-def startKyssApp(parser):
-	parser.add_argument("--install", type=int, choices=[0, 1], help="start installation process if enabled", default=0)
-	args = parser.parse_args()
-	return args
-
-
-# Each Kyss App can have an app.ini with list of parameters and packages to download
-def readKyssConfig(config):
-	params = {}
-	packages = {}
-
-	try:
-		config.read("data/app.ini")
-	except Exception as e:
-		print(c("magenta"), "No app.ini. Using default values")
-	
-	if config.has_section("kyss"):
-		params = dict(config.items("kyss"))
-
-	if config.has_section("packages"):
-		packages = dict(config.items("packages"))
-
-	if config.has_section("packages-"+platform.system().lower()):
-		for k,v in dict(config.items("packages-"+platform.system().lower())).items():
-			if "/" in k:
-				k = k.replace("/","[")+"]"
-			packages[k] = v
-
-
-	default_params = {"name": "My Kyss App", "author": "Me", "version_major": "0", "version_minor": "1",
-		"windows_gui": "cef", "linux_gui": "qt", "webview_geometry": "1024x780", "branch": "master"}
-	for n,v in default_params.items():
-		if not n in params:
-			params[n] = v
-	return params, packages
-
-
-def createTkWindow(params):
-	try:
-		import modules.installer.window as InstallerWindow
-	except Exception as e:
-		print(e)
-		return None
-
-	return InstallerWindow.KyssTkWindow(params)
-
-
-def waitAndCloseTkWindow(window):
-	if window:
-		window.mainloop()
-		window.quit()
-		window = None
-		gc.collect()
-
-
-# Each system can use a different progressbar to display status of self update and installation. The code below try to found the best
-def getReadyProgressBar(window, params):
-	
-	# First, try to use TKinter from window param. Default in Linux. Optionnal in windows
-	if window:
-		window.create()
-		print("Using TK progress bar")
-		return window.createProgressBar()
-	
-	# Second check if Zenity are available
-	window = KyssZenityProgress()
-	if window.checkAvailability():
-		print("Using Zenity progress bar")
-		window.open()
-		return window
-	
-	# Finaly, last option are a simple print()
-	print("Using Print() progress bar")
-	return KyssPrintProgress()
-
-
-def selfUpdate(params, progress):
-	updater = KyssUpdater(params, progress)
-	updater.run()
-
-
-def initMainModule(params, parser):
-	from args_parser import KyssArgsParser
-	from module import Module
-
-	Module.setAppInfos(params["name"], params["author"], params["version_major"]+"."+params["version_minor"])
-	Module.mainThread = threading.currentThread()
-	Module.args = KyssArgsParser().parse(parser)
-
-
-def selfUpdateAndCheckInstall(params, parser, progress, packages, window=None):
-	print(c("cyan"), "-=== UPDATE", c("reset"))
-	selfUpdate(params, progress)
-
-	# Reload installer, maybe has been self updated 
-	from importlib import reload
-	import modules.installer.installer as installer
-	installer = reload(installer)
-
-	print(c("cyan"), "-=== INIT MAIN MODULE", c("reset"))
-	try:
-		initMainModule(params, parser)
-	except:
-		progress.setValue(99, "Please restart {}".format(params["name"]))
-		progress.wait()
-		sys.exit(0)
-	installer = installer.KyssInstaller()
-
-	# Use the internal Kyss installer
-	if window and args.install == 1:
-		print(c("cyan"), "-=== START INSTALLATION", c("reset"))
-		window.startInstallation(lambda progress, install_dir:installer.install(packages, progress, install_dir))
-		return
-
-	installer.check(packages, progress, os.getcwd())
-
-
-def startWebApp(params):
-	import webview
-	from app import App
-
-	app = App()
-	width, height = params["webview_geometry"].split("x")
-	try:
-		window = webview.create_window(params["name"], icon="data/icon", js_api=app, width=int(width), height=int(height))
-	except:
-		window = webview.create_window(params["name"], js_api=app, width=int(width), height=int(height))
-
-	app.initWebview(webview, window)
-	app.loadModules()
-
-	window.loaded += app.onLoaded
-	window.closed += app.onClosed
-	window.closing += app.onClosing
-
-	if platform.system() == "Windows":
-		#CEF gui need an http_server to serve local files
-		webview.start(app.call_Refresh, http_server=True, gui=params["windows_gui"], debug=True)
-	else:
-		webview.start(app.call_Refresh, http_server=True, gui=params["linux_gui"], debug=True)
-	app.stopModules()
-	app.exit()
-	print("Bye...")
+### Load Kyss
+from kyss import Kyss
+k = Kyss()
 
 
 if __name__ == "__main__":
-	parser = argparse.ArgumentParser()
-	config = configparser.ConfigParser()
-	params, packages = readKyssConfig(config)
-	
-	print(c("cyan"), "-=== START KYSS SYSTEM", c("reset"))
-	args = startKyssApp(parser)
-	
-	print(c("cyan"), "-=== CREATE PROGRESS BAR", c("reset"))
-	window = createTkWindow(params) # May return None if Tk not installed
-	progress = getReadyProgressBar(window, params)
-	
-	print(c("cyan"), "-=== SELF UPDATE AND CHECK INSTALL", c("reset"))
-	if window:
-		window.after(100, lambda: selfUpdateAndCheckInstall(params, parser, progress, packages, window))
-		waitAndCloseTkWindow(window)
-	else:
-		selfUpdateAndCheckInstall(params, parser, progress, packages)
-	
-	print(c("cyan"), "-=== START WEBVIEW APP", c("reset"))
-	startWebApp(params)
+	k.start()
