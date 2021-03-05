@@ -85,7 +85,7 @@ class ClientInstaller(Module):
 		
 		if platform.system() == "Darwin":
 			exedll_name = "exedll_osx.bnp"
-		elif platform.machine() == "x86_64":
+		elif sys.maxsize > 2**32:
 			exedll_name = "exedll_"+ryzom_platforms[platform.system()]+"64.bnp"
 		else:
 			exedll_name = "exedll_"+ryzom_platforms[platform.system()]+"32.bnp"
