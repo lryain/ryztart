@@ -118,7 +118,10 @@ class ClientInstaller(Module):
 				self.setE("#-status", "Uncompressed: <span style='color: #ffffff'>{}</span>".format(filename))
 				local_sha1 = hashlib.sha1(uncompressed).hexdigest()
 				if local_sha1 == wanted_sha1:
+					self.log("Same sha1 {}".format(filename))
 					self.writedisk_queue.put((eid, destination, filename, uncompressed, unpack_to, mtime))
+				else:
+					self.error("Bad sha1 {}".format(filename))
 			else:
 				self.writedisk_queue.put(("#finished", "", "", "", "", ""))
 			self.uncompress_queueA.task_done()
@@ -316,7 +319,7 @@ class ClientInstaller(Module):
 						continue
 					unpacked_filename, unpacked_file_ext = p.splitext(unpacked_file)
 					if not p.isdir(destination+unpack_to[1:]):
-						os.makedirs(destination+unpa_writediskFilesFromQueueck_to[1:])
+						os.makedirs(destination+unpack_to[1:])
 					self.log("Move {} to {}".format(destination+os.sep+"unpack"+os.sep+"tmp"+os.sep+unpacked_file, destination+unpack_to[1:]+unpacked_file))
 					try:
 						os.replace(destination+os.sep+"unpack"+os.sep+"tmp"+os.sep+unpacked_file, destination+unpack_to[1:]+unpacked_file)
