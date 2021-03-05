@@ -1,5 +1,5 @@
 __pycache__/
-
+.cache/
 env/
 build/
 dist/
@@ -9,5 +9,5 @@ cache/
 builds/RyZtart/
 builds/win-python3.8/
 
-*.
+*.lst
 

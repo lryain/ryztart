@@ -4,11 +4,11 @@ import traceback
 import tkinter as tk
 from tkinter import filedialog, StringVar
 from PIL import ImageTk, Image
-from self_updater import c
 
 class KyssProgressBar(tk.Canvas):
 	
 	def __init__(self, parent, width, height, color):
+		print("init progress bar")
 		tk.Canvas.__init__(self, parent, bg="#070707", highlightthickness=0)
 		self.active = True
 		self.lastValue = -1
@@ -32,29 +32,32 @@ class KyssProgressBar(tk.Canvas):
 			return
 		
 		self.lastValue = value
-		if value >= 100:
-			print("["+c("cyan")+"="*round((68*value)/100)+"]")
-		else:
-			total = round((68*value)/100)
-			print("["+c("cyan")+"="*+total+">"+" "*(68-total)+"]")
+		#if value >= 100:
+		#	print("["+c("cyan")+"="*round((68*value)/100)+"]")
+		#else:
+		#	total = round((68*value)/100)
+		#	print("["+c("cyan")+"="*+total+">"+" "*(68-total)+"]")
 		self.coords(self.fill_rec, (15, 15, (self.width*value)/100, 35))
 		self.delete(self.text)
 		self.text = self.create_text(self.width+25, 12+self.height/2, text="{} %".format(value), font="Lucida 10 bold", fill="orange")
 		self.delete(self.info)
 		self.info = self.create_text(self.width/2, 10+self.height/2, font="Lucida 10 bold", text=infos, fill="white")
 		self.parent.update()
+		if value == 100:
+			self.stopIn(500)
 
 	def setLabel(self, text):
 		self.label.set(text)
 
 	def stopIn(self, delay=1000):
 		self.parent.root.after(delay, self.parent.root.destroy)
-	
+
 
 class KyssTkWindow(tk.Tk):
 
 	def __init__(self, params=None):
 		tk.Tk.__init__(self)
+		self.progress = None
 		default_params = {
 			"geometry": "600x580",
 			"bg": "black",
@@ -88,10 +91,13 @@ class KyssTkWindow(tk.Tk):
 
 	def _clearFrame(self):
 		for widget in self.frame.winfo_children():
-			widget.destroy()
+			if widget == self.progress:
+				widget.forget()
+			else:
+				widget.destroy()
 			
 	def create(self):
-		print(c("green")+"[Kyss Installer]", c("yellow")+"Create window", c("reset"))
+		#print(c("green")+"[Kyss Installer]", c("yellow")+"Create window", c("reset"))
 		self.title(self.params["title"])
 
 		self.geometry(self.params["geometry"])
@@ -121,6 +127,7 @@ class KyssTkWindow(tk.Tk):
 		self.frame = tk.Frame(self, bg="#222")
 		self.frame.pack(side="top", fill="both", expand=True)
 
+
 	def createProgressBar(self, text=""):
 		self._clearFrame()
 
@@ -135,16 +142,18 @@ class KyssTkWindow(tk.Tk):
 		label.pack(side="top", expand=True)
 		
 		self.frame.root = self
-		progress = KyssProgressBar(self.frame, 535, 30, "#07b")
-		progress.pack(side="top", fill="both", expand=True)
-		progress.label = label_text
+		if not self.progress:
+			self.progress = KyssProgressBar(self.frame, 535, 30, "#07b")
+		self.progress.pack(side="top", fill="both", expand=True)
+		self.progress.label = label_text
 
 		frame = tk.Frame(self.frame, bg="#070707")
 		frame.pack(side="top", fill="both", expand=True)
 
 		but = tk.Button(frame, text="Cancel", command=lambda: sys.exit())
 		but.pack(padx="10", side="right")
-		return progress
+		
+		return self.progress
 
 
 	def startInstallation(self, installer):
@@ -162,7 +171,6 @@ class KyssTkWindow(tk.Tk):
 
 		but = tk.Button(frame, text="Cancel", command=lambda: sys.exit())
 		but.pack(padx="10", side="right")
-		print("ok")
 	
 	def startFileChoose(self):
 		self._clearFrame()
@@ -177,11 +185,21 @@ class KyssTkWindow(tk.Tk):
 		entry.insert(0, os.path.expanduser("~"+os.sep+self.params["name"]))
 		entry.pack(side="left", fill="both", pady=10, expand=True)
 
-		def updateEntry(dirname):
+		def openFileChooser(entry):
+			initialdir = entry.get()
+			if not os.path.isdir(initialdir):
+				initialdir = os.sep.join(os.path.split(initialdir)[:-1])
+				
+			folder = filedialog.askdirectory(parent=self, initialdir=initialdir, title="Select", mustexist=tk.TRUE)
 			entry.delete(0, "end")
-			entry.insert(0, dirname+os.sep+self.params["name"])
-
-		but = tk.Button(frame, text="Select", command=lambda: updateEntry(filedialog.askdirectory(initialdir=os.path.expanduser("~"))))
+			if folder:
+				entry.insert(0, folder+os.sep+self.params["name"])
+			else:
+				entry.insert(0, os.path.expanduser("~"+os.sep+self.params["name"]))
+		
+		openFileChooser(entry)
+		
+		but = tk.Button(frame, text="Select", command=lambda: openFileChooser(entry))
 		but.pack(padx="10", side="right")
 
 		frame = tk.Frame(self.frame, bg="#070707")
@@ -194,6 +212,7 @@ class KyssTkWindow(tk.Tk):
 		but.pack(padx="10", side="right")
 
 	def callInstaller(self, install_dir):
+		print("create progress bar")
 		progress = self.createProgressBar()
 		self.installer(progress, install_dir)
 		self.showEndInstallPage()

@@ -239,6 +239,10 @@ body {
 	background-color: #08c;
 }
 
+.bg-red {
+	color: white;
+	background-color: #CC0C00;
+}
 
 .cycle-odd {
 	background-color: #00000055;
@@ -334,6 +338,10 @@ background-color: #000000ff;
 	background-color: #00000099;
 	margin: 2px 10px;
 	padding: 10px;
+	border-radius: 5px;
+}
+
+.rounded {
 	border-radius: 5px;
 }
 
