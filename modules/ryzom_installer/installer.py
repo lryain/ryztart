@@ -625,10 +625,10 @@ class RyzomInstaller(Module):
 		self.log("Selected [{}] [{}] [{}]".format(self.selected_shard, self.selected_profile, self.selected_shortcut))
 
 		print("START PLAYING")
-		self.setE("#-infos", "Ryzom are running...<br />")
-		self.hideE("#-add-server")
-		self.hideE("#-bar")
-		self.hideE("#-button")
+		self.setE("#-infos", "Ryzom client are running on {}...<br />".format(self.selected_shard))
+		#self.hideE("#-add-server")
+		#self.hideE("#-bar")
+		#self.hideE("#-button")
 		
 		profiles = cfg_ini.getProfilesFromIni(self.selected_shard)
 		shortcuts = cfg_ini.getShortcutsFromIni(self.selected_profile)
@@ -653,7 +653,7 @@ class RyzomInstaller(Module):
 		
 		client_cfg = self.ryzom_roaming_path+os.sep+folder+os.sep+"client.cfg";
 
-		Module.window.minimize()
+		#Module.window.minimize()
 		client_name = getClientName()
 		
 		client_args = [client_name]
@@ -678,11 +678,11 @@ class RyzomInstaller(Module):
 		subprocess.run(client_args, cwd=ryzom_path, shell=shell)
 
 		self.state = "waiting"
-		Module.window.restore()
+		#Module.window.restore()
 		print("STOP PLAYING")
-		self.setE("#-infos", "Ready to play!<br />")
-		self.showE("#-bar")
-		self.showE("#-button")
+		#self.setE("#-infos", "Ready to play!<br />")
+		#self.showE("#-bar")
+		#self.showE("#-button")
 
 	def setup(self):
 		if self.state != "waiting":
