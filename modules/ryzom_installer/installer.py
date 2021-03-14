@@ -510,15 +510,16 @@ class RyzomInstaller(Module):
 	def getUsedZones(self):
 		return {"main": 500, "menu": 100}
 
-	def checkRyzomClientRuning(self):
+	def getRunningClients(self):
+		clients = []
 		processName = getClientName()
 		for proc in psutil.process_iter():
 			try:
 				if processName.lower() in proc.name().lower():
-					return True
+					clients.append((proc.pid, proc.name(), proc.cmdline(),))
 			except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess):
 				pass
-		return False
+		return clients
 
 	def selectServer(self, shard):
 		cfg_ini = self.getModule("ryzom_config_ini")
@@ -567,7 +568,7 @@ class RyzomInstaller(Module):
 		if domain == "ryzom_live" and self.config.get("beta", "enabled") == "1":
 			domain = "ryzom_beta"
 
-		if self.checkRyzomClientRuning():
+		if len(self.getRunningClients()) > 0:
 			self.setE("#-infos", "Ryzom is running. Take care, update can fail if you patch an running client.")
 			#self.setE("#-tooltip", "Refresh this state")
 			#self.setE("#-button", "REFRESH")
@@ -617,15 +618,14 @@ class RyzomInstaller(Module):
 		self.clientIntaller.udpateFiles(domain)
 	
 	def call_Play(self, args):
-		if self.state == "running":
-			return
+		#if self.state == "running":
+		#	return
 
 		cfg_ini = self.getModule("ryzom_config_ini")
 		
 		self.log("Selected [{}] [{}] [{}]".format(self.selected_shard, self.selected_profile, self.selected_shortcut))
 
 		print("START PLAYING")
-		self.setE("#-infos", "Ryzom client are running on {}...<br />".format(self.selected_shard))
 		#self.hideE("#-add-server")
 		#self.hideE("#-bar")
 		#self.hideE("#-button")
@@ -662,8 +662,16 @@ class RyzomInstaller(Module):
 			client_args.append("--profile")
 			client_args.append(folder)
 
-		client_args += args.split(" ")
-		shell = True
+		user_args = args.split(" ")
+		client_args += user_args
+		
+		running_clients = self.getRunningClients()
+		for running_client in running_clients:
+			print(user_args, running_client[2])
+			if user_args and len(running_client[2]) > 3 and user_args[0] == running_client[2][3]:
+				self.setE("#-infos", "<span class='error'>Ryzom client with same account are already running!</span><br />".format(len(running_clients)+1))
+				return
+				
 		if platform.system() == "Linux":
 			# made client exectuable
 			client_args[0] = ryzom_path+os.sep+client_args[0]
@@ -675,12 +683,17 @@ class RyzomInstaller(Module):
 
 		self.log("Run in {}: {}".format(ryzom_path, " ".join(client_args)))
 		self.state = "running"
+		self.setE("#-infos", "{} Ryzom client(s) are running...<br />".format(len(running_clients)+1))
 		subprocess.run(client_args, cwd=ryzom_path, shell=shell)
 
-		self.state = "waiting"
 		#Module.window.restore()
 		print("STOP PLAYING")
-		#self.setE("#-infos", "Ready to play!<br />")
+		running_clients = len(self.getRunningClients())
+		if running_clients == 0:
+			self.state = "waiting"
+			self.setE("#-infos", "Ready to play!<br />")
+		else:
+			self.setE("#-infos", "{} Ryzom client(s) are running...<br />".format(running_clients))
 		#self.showE("#-bar")
 		#self.showE("#-button")
 

@@ -244,6 +244,10 @@ body {
 	background-color: #CC0C00;
 }
 
+.error {
+	color: #FF8D8D;
+}
+
 .cycle-odd {
 	background-color: #00000055;
 }
