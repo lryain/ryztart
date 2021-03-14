@@ -668,7 +668,7 @@ class RyzomInstaller(Module):
 		running_clients = self.getRunningClients()
 		for running_client in running_clients:
 			print(user_args, running_client[2])
-			if user_args[0] != "" and len(running_client[2]) > 3 and user_args[0] == running_client[2][3]:
+			if user_args[0] != "" and len(running_client[2]) > 3 and running_client[1] == folder and user_args[0] == running_client[2][3]:
 				self.setE("#-infos", "<span class='error'>Ryzom client with same account are already running!</span><br />".format(len(running_clients)+1))
 				return
 		
