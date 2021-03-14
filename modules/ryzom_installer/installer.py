@@ -671,7 +671,8 @@ class RyzomInstaller(Module):
 			if user_args and len(running_client[2]) > 3 and user_args[0] == running_client[2][3]:
 				self.setE("#-infos", "<span class='error'>Ryzom client with same account are already running!</span><br />".format(len(running_clients)+1))
 				return
-				
+		
+		shell = True
 		if platform.system() == "Linux":
 			# made client exectuable
 			client_args[0] = ryzom_path+os.sep+client_args[0]
