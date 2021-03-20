@@ -580,6 +580,7 @@ class RyzomInstaller(Module):
 			self.clientIntaller.checkNeedUpdate(server_location+"/Ryzom.app/Contents/Resources", domain)
 		else:
 			self.clientIntaller.checkNeedUpdate(server_location, domain)
+		self.state = "waiting"
 		
 	def call_SelectServer(self, shard):
 		self.selectServer(shard)
@@ -699,7 +700,7 @@ class RyzomInstaller(Module):
 		#self.showE("#-button")
 
 	def setup(self):
-		if self.state != "waiting":
+		if self.state == "updating" or self.state == "checking":
 			return
 
 		## Load saved servers and profiles from ryzom.ini
