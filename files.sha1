@@ -41,7 +41,7 @@ f9742693ff427cad7f519e4acfebd2b8f6c18614  modules/ryzom_installer/shortcuts.html
 051eaa63a6a0676e079ec7a46457249b53b4c7a9  modules/ryzom_news/__init__.py
 ca9267bc6e8fd2c9310787199824275394e78c0f  modules/ryzom_news/main.css
 25c92e71ff5380f2df91c27558ca4aaffb0458b5  modules/ryzom_news/news.py
-5bc5578e249a2848e9b06a9abab0ea4299ef09c6  data/app.ini
+fc99f15247b4ecf1179b1d16f9acb8dd84edd946  data/app.ini
 b92ddf5149fdaa7f849536de5dfdf92406b9c782  data/bgA.jpg
 0d00c85e19bea1140ede118ae3498d12597a6d5d  data/config.png
 990942dd0d48e16aa3477a2fbfdc90303e7b845f  data/edit.png
@@ -65,8 +65,8 @@ ffbbc5c97b6815f87545cbc6779498198ed23eab  data/ryzomchat.png
 da7c474d1ca6a640362d4edc2ef496d6776fb874  data/server.png
 ab0d89db7227417a1c15135708c5954ed9f1bc1b  data/tick_off.png
 6351d2f02f0ba9f93886d37a166100a26f91552d  data/tick_on.png
-23fbb0b55cbdf10a44ee3bd5a1ed3aa2d4f2b82a  data/update/kyss.py
-e394d2c2bebfe558bb730fe903f55de321a039b1  data/update/kyss.pyv
+049bbe1272493ab22b4d1fa1fc8426ef4a3b5c16  data/update/kyss.py
+b540fdb9436804ec65174096ee105c0fb4e5265d  data/update/kyss.pyv
 dc8f9b03c3c3fbd7b6f85971509263ef2fc21dd8  data/update/ryztart.py
 d801e09be8362dd274e570ac746ecdff70607a52  data/update/ryztart.pyv
 e8fd106cfb0207244608625ce4c21a6738e1b5bd  data/update/self_updater.py
