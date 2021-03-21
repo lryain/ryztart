@@ -9,11 +9,11 @@ modules/installer/window.py 7929 1614246166
 modules/module.py 12016 1606266646
 modules/ryzom_cfg/__init__.py 53 1612234495
 modules/ryzom_cfg/ryzomcfg.py 3259 1612234431
-modules/ryzom_config_ini/config.py 20191 1612234826
+modules/ryzom_config_ini/config.py 20535 1616321163
 modules/ryzom_config_ini/configuration.html 956 1606231744
 modules/ryzom_config_ini/edit_profile.html 981 1614246166
 modules/ryzom_config_ini/edit_shortcut.html 1083 1606231753
-modules/ryzom_config_ini/found_profiles.html 1466 1606231774
+modules/ryzom_config_ini/found_profiles.html 1466 1616240204
 modules/ryzom_config_ini/found_servers.html 1936 1606354120
 modules/ryzom_config_ini/found_shortcuts.html 1000 1606231821
 modules/ryzom_config_ini/__init__.py 56 1606152846
@@ -41,7 +41,7 @@ modules/ryzom_installer/shortcuts.html 212 1606083004
 modules/ryzom_news/__init__.py 47 1605704376
 modules/ryzom_news/main.css 130 1605704376
 modules/ryzom_news/news.py 333 1605704376
-data/app.ini 428 1616232401
+data/app.ini 478 1616321549
 data/bgA.jpg 216292 1605703763
 data/config.png 17545 1606148052
 data/edit.png 1155 1600083460

@@ -185,7 +185,7 @@ class RyzomConfigIni(Module):
 			selected_path = self.getE("#-"+shard+"-path")["value"]
 			if not selected_path:
 				selected_path = self.ryzom_user_path
-		self.setupE("#-"+shard+"-path", "value", "\""+selected_path.replace("\"", "\\\"")+"\"")
+		self.setupE("#-"+shard+"-path", "value", "\""+selected_path.replace("\\", "\\\\").replace("\"", "\\\"")+"\"")
 		versions = self.getDomainVersionsFromPath(selected_path)
 		self.updatePathInformations(shard, selected_path, versions)
 	
