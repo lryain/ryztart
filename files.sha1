@@ -41,7 +41,7 @@ f9742693ff427cad7f519e4acfebd2b8f6c18614  modules/ryzom_installer/shortcuts.html
 051eaa63a6a0676e079ec7a46457249b53b4c7a9  modules/ryzom_news/__init__.py
 ca9267bc6e8fd2c9310787199824275394e78c0f  modules/ryzom_news/main.css
 25c92e71ff5380f2df91c27558ca4aaffb0458b5  modules/ryzom_news/news.py
-fc99f15247b4ecf1179b1d16f9acb8dd84edd946  data/app.ini
+afb10941cf0a3efcf5f34b22c73f1b17d03f7257  data/app.ini
 b92ddf5149fdaa7f849536de5dfdf92406b9c782  data/bgA.jpg
 0d00c85e19bea1140ede118ae3498d12597a6d5d  data/config.png
 990942dd0d48e16aa3477a2fbfdc90303e7b845f  data/edit.png
@@ -50,7 +50,6 @@ b92ddf5149fdaa7f849536de5dfdf92406b9c782  data/bgA.jpg
 35df4c48dd50a0453a6aedd6d4431f2187632e49  data/header.html
 ee7f635fe4dd4227c40092c7661fceb31d288812  data/header.jpg
 880b314b13239afe36e3d6696e1e98ac0a53a6ab  data/icon.ico
-3c7682ffbce83a87f2a051e6ae6fb4b2fc1858be  data/icon_install.ico
 e843db7e95985514e13ed2cce66e0dc54e234b27  data/icon_install.png
 32518271cb14d72c58e2ba95145c10d7bf96c929  data/icon.png
 606b9eab34253be1ff67bdbbfc8e34b71d834b13  data/index.html
