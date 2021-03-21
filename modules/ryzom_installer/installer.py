@@ -112,10 +112,11 @@ class ClientInstaller(Module):
 		while True:
 			eid, destination, filename, compressed, wanted_sha1, unpack_to, mtime = self.uncompress_queueA.get()
 			if eid != "#finished":
-				self.log("Uncompress {}".format(filename))
+				self.log("Uncompress {}...".format(filename))
+				self.setE("#-status", "Uncompress <span style='color: #ffffff'>{}</span>...".format(filename))
 				self.setupE("#-status_%d" % eid, "style.backgroundColor", "\"yellow\"")
 				uncompressed = lzma.decompress(compressed)
-				self.setE("#-status", "Uncompressed: <span style='color: #ffffff'>{}</span>".format(filename))
+				self.setE("#-status", "Writing to disk <span style='color: #ffffff'>{}</span>...".format(filename))
 				local_sha1 = hashlib.sha1(uncompressed).hexdigest()
 				if local_sha1 == wanted_sha1:
 					self.log("Same sha1 {}".format(filename))
@@ -132,9 +133,9 @@ class ClientInstaller(Module):
 			eid, destination, filename, compressed, wanted_sha1, unpack_to, mtime = self.uncompress_queueB.get()
 			if eid != "#finished":
 				self.log("Uncompress {}".format(filename))
+				self.setE("#-status", "Uncompress <span style='color: #ffffff'>{}</span>...".format(filename))
 				self.setupE("#-status_%d" % eid, "style.backgroundColor", "\"yellow\"")
 				uncompressed = lzma.decompress(compressed)
-				self.setE("#-status", "Uncompressed: <span style='color: #ffffff'>{}</span>".format(filename))
 				local_sha1 = hashlib.sha1(uncompressed).hexdigest()
 				if local_sha1 == wanted_sha1:
 					self.writedisk_queue.put((eid, destination, filename, uncompressed, unpack_to, mtime))
@@ -150,6 +151,7 @@ class ClientInstaller(Module):
 			print(eid, destination, filename, unpack_to)
 			if eid != "#finished":
 				self.log("Writing {}".format(filename))
+				self.setE("#-status", "Writing to disk <span style='color: #ffffff'>{}</span>...".format(filename))
 				self.setupE("#-status_%d" % eid, "style.backgroundColor", "\"lightgreen\"")
 				if not unpack_to:
 					with open(destination+os.sep+"data"+os.sep+filename, "wb") as f:
@@ -157,11 +159,12 @@ class ClientInstaller(Module):
 					os.utime(destination+os.sep+"data"+os.sep+filename, (mtime, mtime))
 				else:
 					self.log("Unpack {}".format(filename))
+					self.setE("#-status", "Unpacking <span style='color: #ffffff'>{}</span>...".format(filename))
 					with open(destination+os.sep+"unpack"+os.sep+filename, "wb") as f:
 						f.write(uncompressed)
 					self._unpackFile(destination, filename, unpack_to)
 					os.utime(destination+os.sep+"unpack"+os.sep+filename, (mtime, mtime))
-				self.setE("#-status", "Writed: <span style='color: #ffffff'>{}</span>".format(filename))
+				#self.setE("#-status", "Patched <span style='color: #ffffff'>{}</span>!".format(filename))
 				self.setupE("#-status_%d" % eid, "style.backgroundColor", "\"green\"")
 			else:
 				self.need_finish -= 1
@@ -611,7 +614,7 @@ class RyzomInstaller(Module):
 		self.setup()
 
 	def call_Update(self, domain):
-		if self.state != "checking":
+		if self.state == "updating" or self.state == "checking":
 			return
 			
 		self.setE("#-button", "Please Wait...")

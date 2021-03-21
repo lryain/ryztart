@@ -25,7 +25,7 @@ e80025a8e83a102fcd27840cf4a3b3d79c209928  modules/ryzom_content_manager/__init__
 dcc271cc6bab58b733e5cb6b930680d6cc730040  modules/ryzom_content_manager/main.css
 ee6ebffce6d6f558fc0940e60442062ef022a88b  modules/ryzom_content_manager/menu.html
 91258013da872719fb4a69f7bdfb7cde61d4afc9  modules/ryzom_installer/__init__.py
-19a6ff699d1bc29ffcdecd12b23dbb973f989ad3  modules/ryzom_installer/installer.py
+b558adcf54a930a64ad5f0f2ec651bdb07bf1a6b  modules/ryzom_installer/installer.py
 51e60dd132620ad64138983df8d8c22994ae107f  modules/ryzom_installer/libopenal.so.1.i386
 ef1761c8a56829777b74d201e82dc83b5f608461  modules/ryzom_installer/libopenal.so.1.x86_64
 058df7ce3e45c9627af78a6dc9245a10b46763e4  modules/ryzom_installer/main.css
@@ -41,7 +41,7 @@ f9742693ff427cad7f519e4acfebd2b8f6c18614  modules/ryzom_installer/shortcuts.html
 051eaa63a6a0676e079ec7a46457249b53b4c7a9  modules/ryzom_news/__init__.py
 ca9267bc6e8fd2c9310787199824275394e78c0f  modules/ryzom_news/main.css
 25c92e71ff5380f2df91c27558ca4aaffb0458b5  modules/ryzom_news/news.py
-afb10941cf0a3efcf5f34b22c73f1b17d03f7257  data/app.ini
+c09dd6d6eaf4c77507224c90c5a61d565f9f4a3a  data/app.ini
 b92ddf5149fdaa7f849536de5dfdf92406b9c782  data/bgA.jpg
 0d00c85e19bea1140ede118ae3498d12597a6d5d  data/config.png
 990942dd0d48e16aa3477a2fbfdc90303e7b845f  data/edit.png
@@ -57,13 +57,17 @@ e843db7e95985514e13ed2cce66e0dc54e234b27  data/icon_install.png
 4331a578c377ea51ba88ec402b4c68e30e407965  data/main.css
 478f6a912312d83b10006cad7f2908e6f57d39a2  data/menu.png
 6bd22e55e7c6de5880a8801c011ae23400ae911d  data/me.png
+a36c1caa79bb37959f103c831fdd87d38054df69  data/modern-header.bmp
+0962ebb91cf0904ae0ecec8ee0cefb0721017e2b  data/modern-wizard.bmp
 49d4a4f7ab1f0a71ebb353ab04c603cf6dc3f50d  data/play.png
 1b336b60d6775e3ece62033da86512d107c5eaa5  data/pub.pem
 99ff54fe245ac1da84937265d1c980775196577e  data/remove.png
 ffbbc5c97b6815f87545cbc6779498198ed23eab  data/ryzomchat.png
+3c7682ffbce83a87f2a051e6ae6fb4b2fc1858be  data/Ryztart.ico
 da7c474d1ca6a640362d4edc2ef496d6776fb874  data/server.png
 ab0d89db7227417a1c15135708c5954ed9f1bc1b  data/tick_off.png
 6351d2f02f0ba9f93886d37a166100a26f91552d  data/tick_on.png
+3587b6541ac6f2c3c20f33e751d5d1840861b9ff  data/Uninstall.ico
 049bbe1272493ab22b4d1fa1fc8426ef4a3b5c16  data/update/kyss.py
 b540fdb9436804ec65174096ee105c0fb4e5265d  data/update/kyss.pyv
 dc8f9b03c3c3fbd7b6f85971509263ef2fc21dd8  data/update/ryztart.py
