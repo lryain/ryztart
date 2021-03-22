@@ -2,6 +2,7 @@ import os
 import sys
 import time
 import queue
+import appdirs
 import pkgutil
 import threading
 import subprocess
@@ -9,6 +10,7 @@ from pathlib import Path
 from module import Module
 from base64 import b64decode
 from importlib import import_module
+from cryptography.fernet import Fernet
 
 class App(Module):
 	dom_ready = False
@@ -22,6 +24,15 @@ class App(Module):
 
 	def _init(self):
 		self.threadQueue = queue.Queue()
+		keyfilename = self._getConfigPath()+os.sep+"crypt.key"
+		if not os.path.isfile(keyfilename):
+			self.cryptkey = Fernet.generate_key()
+			with open(keyfilename, "wb") as key_file:
+				key_file.write(self.cryptkey)
+		else:
+			with open(keyfilename, "rb") as key_file:
+				self.cryptkey = key_file.read()
+		self.fernet = Fernet(self.cryptkey)
 
 	def initWebview(self, webview, window):
 		self.links = {}
@@ -117,6 +128,24 @@ class App(Module):
 				self.modules[module].setup()
 				self.showE(zone+"-"+module)
 		
+	def addModuleZone(self, zone, module, prepend=False):
+		if prepend:
+			self.prependToE(zone, "<div class=\"zone\" data-display=\"block\" style=\"display: none\" id=\"{}-{}\"></div>".format(zone, module))
+		else:
+			self.addToE(zone, "<div class=\"zone\" data-display=\"block\" style=\"display: none\" id=\"{}-{}\"></div>".format(zone, module))
+
+
+	def encrypt(self, text):
+		try:
+			return self.fernet.encrypt(text.encode()).decode()
+		except:
+			return text
+	
+	def decrypt(self, text):
+		try:
+			return self.fernet.decrypt(text.encode()).decode()
+		except:
+			return text
 
 	def call_Refresh(self, args=""):
 		if Module.window._is_http_server:
@@ -193,12 +222,6 @@ class App(Module):
 			subprocess.run(["xdg-open", path])
 		elif sys.platform == "win32":
 			subprocess.run(["explorer", path])
-
-	def addModuleZone(self, zone, module, prepend=False):
-		if prepend:
-			self.prependToE(zone, "<div class=\"zone\" data-display=\"block\" style=\"display: none\" id=\"{}-{}\"></div>".format(zone, module))
-		else:
-			self.addToE(zone, "<div class=\"zone\" data-display=\"block\" style=\"display: none\" id=\"{}-{}\"></div>".format(zone, module))
 
 	def onLoaded(self):
 		self.dom_ready = True

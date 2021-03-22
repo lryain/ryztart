@@ -269,7 +269,13 @@ class ClientInstaller(Module):
 				
 				if p.isfile(destination+"/unpack/"+filename):
 					os.remove(destination+"/unpack/"+filename)
-				result = subprocess.run(["modules/ryzom_installer/"+getPatcherName(), "-p", destination+"/unpack/"+filename+".patch", "-s", destination+"/data/"+filename, "-d", destination+"/unpack/"+filename], capture_output=True)
+				
+				if platform.system() == "Windows":
+					dest = destination.encode("utf-8").decode("cp1252")
+				else:
+					dest = destination
+				
+				result = subprocess.run(["modules/ryzom_installer/"+getPatcherName(), "-p", dest+"/unpack/"+filename+".patch", "-s", dest+"/data/"+filename, "-d", dest+"/unpack/"+filename], capture_output=True)
 				if result.returncode == 0:
 					try:
 						os.remove(destination+"/unpack/"+filename+".patch")
@@ -307,9 +313,17 @@ class ClientInstaller(Module):
 			if unpack_to:
 				if not p.isdir(destination+os.sep+"unpack"+os.sep+"tmp/"):
 					os.makedirs(destination+os.sep+"unpack"+os.sep+"tmp/")
-				result = subprocess.call(["modules"+os.sep+"ryzom_installer"+os.sep+getPatcherName(), "-u", destination+os.sep+"unpack"+os.sep+filename, "-d", destination+os.sep+"unpack"+os.sep+"tmp"])
+				if platform.system() == "Windows":
+					dest = destination.encode("utf-8").decode("cp1252")
+				else:
+					dest = destination
+				result = subprocess.call(["modules"+os.sep+"ryzom_installer"+os.sep+getPatcherName(), "-u", dest+os.sep+"unpack"+os.sep+filename, "-d", dest+os.sep+"unpack"+os.sep+"tmp"])
 			else:
-				result = subprocess.call(["modules"+os.sep+"ryzom_installer"+os.sep+getPatcherName(), "-u", destination+os.sep+"unpack"+os.sep+filename, "-d", destination+unpack_to[1:]])
+				if platform.system() == "Windows":
+					dest = destination.encode("utf-8").decode("cp1252")
+				else:
+					dest = destination
+				result = subprocess.call(["modules"+os.sep+"ryzom_installer"+os.sep+getPatcherName(), "-u", dest+os.sep+"unpack"+os.sep+filename, "-d", dest+unpack_to[1:]])
 		except:
 			self.error("Can't unpack {}".format(filename))
 			result = 1

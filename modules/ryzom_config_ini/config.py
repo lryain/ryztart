@@ -308,7 +308,14 @@ class RyzomConfigIni(Module):
 		iB = 0
 		for found_shortcut in found_shortcuts:
 			self.selected_shortcuts[found_shortcut["__id__"]] = found_shortcut
-			print(found_shortcut["profile"])
+			profile_args = []
+			args = found_shortcut["args"]
+			for arg in args.split(" "):
+				if len(arg) > 40:
+					profile_args.append("*****")
+				else:
+					profile_args.append(arg)
+			found_shortcut["args"] = " ".join(profile_args)
 			for shard, shard_profiles in profiles.items():
 				if found_shortcut["profile"] in shard_profiles:
 					profile_folder = shard_profiles[found_shortcut["profile"]][1]
@@ -332,7 +339,7 @@ class RyzomConfigIni(Module):
 				found_shortcut["remove?"] = {"id": found_shortcut["__id__"]}
 				iA += 1
 				shortcuts_htmlA += self.getTemplateV2("shortcut", found_shortcut)
-				
+			found_shortcut["args"] = args
 		content = self.getTemplateV2("found_shortcuts", {"shortcuts": shortcuts_htmlA+shortcuts_htmlB})
 		self.setZone("main", self.getTemplateV2("configuration", {"selected_shortcuts": "selected", "content": content}))
 		self.setMessage(message)
@@ -422,24 +429,17 @@ class RyzomConfigIni(Module):
 			args = shortcut["args"].split(" ", 3)
 			name = ""
 			password = ""
-			extra = ""
+			slot = ""
 			if args[0] and args[0][0] != "/":
 				name = args[0]
 				if len(args) > 1 and args[1]:
 					if args[1][0] != "/":
 						password = args[1]
-						if len(args) > 2:
-							extra = " ".join(args[2:])
-					else:
-						extra = " ".join(args[1:])
-				else:
-					extra = " ".join(args[1:])
-			else:
-				extra = " ".join(args)
+						if len(args) > 3:
+							slot = args[3]
 		
 			shortcut["argname"] = name
-			shortcut["argpassword"] = password
-			shortcut["argextra"] = extra
+			shortcut["argpassword"] = self.app.decrypt(password)
 			shortcut["__id__"] = shortcut_id
 			shortcut["new?"] = True
 		else:
@@ -455,10 +455,12 @@ class RyzomConfigIni(Module):
 
 		final_profiles = []
 		for pid, profile in profiles.items():
+			print("slot{}".format(slot))
 			final_profiles.append({"id": pid, "name": profile[0], "selected": "selected='selected'" if pid == shortcut["profile"] else ""})
 
 		shortcut["profiles"] = final_profiles
 		shortcut["new?"] = True
+		shortcut["slot{}?".format(slot)] =  True
 		
 		self.setE("popup", self.getTemplateV2("edit_shortcut", shortcut))
 		self.showE("popup")
@@ -469,7 +471,11 @@ class RyzomConfigIni(Module):
 			self.setMessage("Invalid name of shortcut")
 		else:
 			profile = self.getE("#-edit-profile", "value")
-			args = [self.getE("#-edit-argname", "value"), self.getE("#-edit-argpassword", "value"), self.getE("#-edit-argextra", "value")]
+			slot = self.getE("#-edit-argslot", "value")
+			if slot:
+				args = [self.getE("#-edit-argname", "value"), self.app.encrypt(self.getE("#-edit-argpassword", "value")), "slot", slot]
+			else:
+				args = [self.getE("#-edit-argname", "value"), self.app.encrypt(self.getE("#-edit-argpassword", "value"))]
 			args = " ".join(args).replace("  ", " ")
 			if not shortcut_id:
 				i = len(self.selected_shortcuts)-1

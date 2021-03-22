@@ -1,23 +1,37 @@
 <div id="ryzom_config_ini-edit">
-{{#new?}}
-<span class="title-orange">Profile</span><br />
-<select class="padding5" id="ryzom_config_ini-edit-profile">
-{{#profiles}}
-	<option value="{{id}}" {{selected}}>{{name}}</option>
-{{/profiles}}
-</select><br /><br />
-{{/new?}}
-{{#edit?}}
-<h2 class="title-orange bold">{{Profile}}</h2><br />
-{{/edit?}}
-<span class="title-orange">Name</span> of the shortcut<br />
-<input id="ryzom_config_ini-edit-name" value="{{name}}"/><br /><br />
-<span class="title-orange">Account name</span> used to log in Ryzom<br />
-<input id="ryzom_config_ini-edit-argname" value="{{argname}}"/><br /><br />
-<span class="title-orange">Password</span> used to log in Ryzom<br />
-<input id="ryzom_config_ini-edit-argpassword" value="{{argpassword}}"/><br /><br />
-Extra arguments to used with Ryzom client<br />
-<input id="ryzom_config_ini-edit-argextra" value="{{argextra}}"/><br /><br />
+	{{#new?}}
+	<span class="title-orange">Profile</span><br />
+	<select class="padding5" id="ryzom_config_ini-edit-profile">
+	{{#profiles}}
+		<option value="{{id}}" {{selected}}>{{name}}</option>
+	{{/profiles}}
+	</select><br /><br />
+	{{/new?}}
+	{{#edit?}}
+	<h2 class="title-orange bold">{{Profile}}</h2><br />
+	{{/edit?}}
+	<span class="title-orange">Name</span><br />For the shortcut<br />
+	<input id="ryzom_config_ini-edit-name" value="{{name}}"/><br /><br />
+	<span class="title-orange">Account name</span><br />Will be used to log in Ryzom<br />
+	<input id="ryzom_config_ini-edit-argname" value="{{argname}}"/><br /><br />
+	<span class="title-orange">Password</span><br />Will be used to log in Ryzom<br />
+	<input id="ryzom_config_ini-edit-argpassword" value="{{argpassword}}"/><br /><br />
+	<span class="title-orange">What character connect?</span><br /><span class="tiny-info">Only works if account and password are setup</span><br />
+	<select class="padding5"  id="ryzom_config_ini-edit-argslot">
+		<option value="">Let me choose the character</option>
+		<option value="0" {{#slot0?}}selected="selected"{{/slot0?}}>Connect character on Slot 0</option>
+		<option value="1" {{#slot1?}}selected="selected"{{/slot1?}}>Connect character op Slot 1</option>
+		<option value="2" {{#slot2?}}selected="selected"{{/slot2?}}>Connect character on Slot 2</option>
+		<option value="3" {{#slot3?}}selected="selected"{{/slot3?}}>Connect character on Slot 3</option>
+		<option value="4" {{#slot4?}}selected="selected"{{/slot4?}}>Connect character on Slot 4</option>
+	</select>
+		<br /><br />
 
-<div><br /><a href="#" onclick="pywebview.api.run('ryzom_config_ini', 'ValidateEditShortcut', '{{__id__}}'); return false" class="imgbutton">Validate</a><br /><br /></div>
+	<div>
+		<br />
+		<a href="#" onclick="pywebview.api.run('ryzom_config_ini', 'ValidateEditShortcut', '{{__id__}}'); return false" class="imgbutton">Validate</a>
+		&nbsp;&nbsp;&nbsp;&nbsp;
+		<a href="#" class="bg-red padding10 rounded" onclick="pywebview.api.run('ryzom_config_ini', 'Close'); return false" class="imgbutton">Close</a>
+		<br /><br />
+	</div>
 </div>
