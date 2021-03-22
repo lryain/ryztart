@@ -312,7 +312,7 @@ class RyzomConfigIni(Module):
 			args = found_shortcut["args"]
 			arg_i = 0
 			for arg in args.split(" "):
-				if arg_i == 2:
+				if arg_i == 1:
 					profile_args.append("*****")
 				else:
 					profile_args.append(arg)
