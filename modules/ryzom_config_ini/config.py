@@ -310,11 +310,13 @@ class RyzomConfigIni(Module):
 			self.selected_shortcuts[found_shortcut["__id__"]] = found_shortcut
 			profile_args = []
 			args = found_shortcut["args"]
+			arg_i = 0
 			for arg in args.split(" "):
-				if len(arg) > 40:
+				if arg_i == 2:
 					profile_args.append("*****")
 				else:
 					profile_args.append(arg)
+				arg_i += 1
 			found_shortcut["args"] = " ".join(profile_args)
 			for shard, shard_profiles in profiles.items():
 				if found_shortcut["profile"] in shard_profiles:
@@ -439,7 +441,7 @@ class RyzomConfigIni(Module):
 							slot = args[3]
 		
 			shortcut["argname"] = name
-			shortcut["argpassword"] = self.app.decrypt(password)
+			shortcut["argpassword"] = password
 			shortcut["__id__"] = shortcut_id
 			shortcut["new?"] = True
 		else:
@@ -473,9 +475,9 @@ class RyzomConfigIni(Module):
 			profile = self.getE("#-edit-profile", "value")
 			slot = self.getE("#-edit-argslot", "value")
 			if slot:
-				args = [self.getE("#-edit-argname", "value"), self.app.encrypt(self.getE("#-edit-argpassword", "value")), "slot", slot]
+				args = [self.getE("#-edit-argname", "value"), self.getE("#-edit-argpassword", "value"), "slot", slot]
 			else:
-				args = [self.getE("#-edit-argname", "value"), self.app.encrypt(self.getE("#-edit-argpassword", "value"))]
+				args = [self.getE("#-edit-argname", "value"), self.getE("#-edit-argpassword", "value")]
 			args = " ".join(args).replace("  ", " ")
 			if not shortcut_id:
 				i = len(self.selected_shortcuts)-1
