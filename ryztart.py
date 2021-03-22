@@ -16,11 +16,13 @@ open("stdout.log", "w")
 open("stderr.log", "w")
 
 def redirect_stdout(log):
+	global stdout_write
 	with open("stdout.log","w+") as stdout:
 		stdout.write(log)
 	stdout_write(log)
 
 def redirect_stderr(log):
+	global stderr_write
 	with open("stderr.log","w+") as stderr:
 		stderr.write(log)
 	stderr_write(log)

@@ -41,7 +41,7 @@ f9742693ff427cad7f519e4acfebd2b8f6c18614  modules/ryzom_installer/shortcuts.html
 051eaa63a6a0676e079ec7a46457249b53b4c7a9  modules/ryzom_news/__init__.py
 ca9267bc6e8fd2c9310787199824275394e78c0f  modules/ryzom_news/main.css
 25c92e71ff5380f2df91c27558ca4aaffb0458b5  modules/ryzom_news/news.py
-59f57cc80ccd9956e6ee907344ac99f5b966eeb0  data/app.ini
+ca5139a9c22c57332eab8bd5f34ee8f90cc1e4c5  data/app.ini
 b92ddf5149fdaa7f849536de5dfdf92406b9c782  data/bgA.jpg
 0d00c85e19bea1140ede118ae3498d12597a6d5d  data/config.png
 990942dd0d48e16aa3477a2fbfdc90303e7b845f  data/edit.png
@@ -70,7 +70,7 @@ ab0d89db7227417a1c15135708c5954ed9f1bc1b  data/tick_off.png
 3587b6541ac6f2c3c20f33e751d5d1840861b9ff  data/Uninstall.ico
 049bbe1272493ab22b4d1fa1fc8426ef4a3b5c16  data/update/kyss.py
 b540fdb9436804ec65174096ee105c0fb4e5265d  data/update/kyss.pyv
-a5e316e98f8baeac5d01612654b1174670ef6d66  data/update/ryztart.py
-f194e93344af7872d2ebf659a84f5ac0ace6d2f5  data/update/ryztart.pyv
+a15ef8a9de16303f1075359d95cac1605db5364b  data/update/ryztart.py
+445e458de630885a301d679016db2e565d5ba486  data/update/ryztart.pyv
 e8fd106cfb0207244608625ce4c21a6738e1b5bd  data/update/self_updater.py
 1ee9eaa3991f6b7e3f52ce2852d5399d7610aa3f  data/update/self_updater.pyv
