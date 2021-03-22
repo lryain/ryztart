@@ -721,7 +721,11 @@ class RyzomInstaller(Module):
 			return
 
 		## Load saved servers and profiles from ryzom.ini
-		servers = self.getModule("ryzom_config_ini").getServersFromIni()
+		try:
+			servers = self.getModule("ryzom_config_ini").getServersFromIni()
+		except:
+			time.sleep(1)
+			servers = self.getModule("ryzom_config_ini").getServersFromIni()
 
 		tmpl = self.getTemplateV2("main", {"button_label": "Checking..."})
 		self.setZone("main", tmpl)
