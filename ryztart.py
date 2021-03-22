@@ -16,12 +16,12 @@ open("stdout.log", "w")
 open("stderr.log", "w")
 
 def redirect_stdout(log):
-	with open("stdout.log","a+") as stdout:
+	with open("stdout.log","w+") as stdout:
 		stdout.write(log)
 	stdout_write(log)
 
 def redirect_stderr(log):
-	with open("stderr.log","a+") as stderr:
+	with open("stderr.log","w+") as stderr:
 		stderr.write(log)
 	stderr_write(log)
 
