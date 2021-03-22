@@ -423,13 +423,13 @@ class RyzomConfigIni(Module):
 
 	def call_EditShortcut(self, shortcut_id=""):
 		self.setMessage("")
+		slot = ""
 		if shortcut_id:
 			shortcut = self.selected_shortcuts[shortcut_id]
 			shortcut["Profile"] = shortcut["profile"][0].upper()+shortcut["profile"][1:]
 			args = shortcut["args"].split(" ", 3)
 			name = ""
 			password = ""
-			slot = ""
 			if args[0] and args[0][0] != "/":
 				name = args[0]
 				if len(args) > 1 and args[1]:
@@ -455,12 +455,12 @@ class RyzomConfigIni(Module):
 
 		final_profiles = []
 		for pid, profile in profiles.items():
-			print("slot{}".format(slot))
 			final_profiles.append({"id": pid, "name": profile[0], "selected": "selected='selected'" if pid == shortcut["profile"] else ""})
 
 		shortcut["profiles"] = final_profiles
 		shortcut["new?"] = True
-		shortcut["slot{}?".format(slot)] =  True
+		if slot:
+			shortcut["slot{}?".format(slot)] =  True
 		
 		self.setE("popup", self.getTemplateV2("edit_shortcut", shortcut))
 		self.showE("popup")
