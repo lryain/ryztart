@@ -10,7 +10,7 @@ from pathlib import Path
 from module import Module
 from base64 import b64decode
 from importlib import import_module
-from cryptography.fernet import Fernet
+#from cryptography.fernet import Fernet
 
 class App(Module):
 	dom_ready = False
@@ -24,15 +24,15 @@ class App(Module):
 
 	def _init(self):
 		self.threadQueue = queue.Queue()
-		keyfilename = self._getConfigPath()+os.sep+"crypt.key"
-		if not os.path.isfile(keyfilename):
-			self.cryptkey = Fernet.generate_key()
-			with open(keyfilename, "wb") as key_file:
-				key_file.write(self.cryptkey)
-		else:
-			with open(keyfilename, "rb") as key_file:
-				self.cryptkey = key_file.read()
-		self.fernet = Fernet(self.cryptkey)
+		#keyfilename = self._getConfigPath()+os.sep+"crypt.key"
+		#if not os.path.isfile(keyfilename):
+		#	self.cryptkey = Fernet.generate_key()
+		#	with open(keyfilename, "wb") as key_file:
+		#		key_file.write(self.cryptkey)
+		#else:
+		#with open(keyfilename, "rb") as key_file:
+		#		self.cryptkey = key_file.read()
+		#self.fernet = Fernet(self.cryptkey)
 
 	def initWebview(self, webview, window):
 		self.links = {}
@@ -137,13 +137,15 @@ class App(Module):
 
 	def encrypt(self, text):
 		try:
-			return self.fernet.encrypt(text.encode()).decode()
+			#return self.fernet.encrypt(text.encode()).decode()
+			pass
 		except:
 			return text
 	
 	def decrypt(self, text):
 		try:
-			return self.fernet.decrypt(text.encode()).decode()
+			#return self.fernet.decrypt(text.encode()).decode()
+			pass
 		except:
 			return text
 
