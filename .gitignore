@@ -11,3 +11,9 @@ builds/win-python3.8/
 
 *.lst
 
+
+errors.log
+
+stderr.log
+
+stdout.log

@@ -98,3 +98,19 @@
 	text-align: left;
 	font-size: 0.8rem;
 }
+
+.ryzom_installer-username {
+	display: inline-block;
+	float: right;
+	padding: 15px;
+	color: black;
+	font-weight: bold;
+	font-family: Prosto One;
+	outline: none;
+	height: 40px;
+	line-height: 10px;
+	font-size: 16pt;
+	transition: 0.3s;
+	text-shadow: 1px 1px 2px white, 0 0 1em white, 0 0 0.2em white;
+
+}
