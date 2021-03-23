@@ -85,7 +85,7 @@ class ClientInstaller(Module):
 		
 		if platform.system() == "Darwin":
 			exedll_name = "exedll_osx.bnp"
-		elif platform.machine() == "x86_64":
+		elif sys.maxsize > 2**32:
 			exedll_name = "exedll_"+ryzom_platforms[platform.system()]+"64.bnp"
 		else:
 			exedll_name = "exedll_"+ryzom_platforms[platform.system()]+"32.bnp"
@@ -112,13 +112,17 @@ class ClientInstaller(Module):
 		while True:
 			eid, destination, filename, compressed, wanted_sha1, unpack_to, mtime = self.uncompress_queueA.get()
 			if eid != "#finished":
-				self.log("Uncompress {}".format(filename))
+				self.log("Uncompress {}...".format(filename))
+				self.setE("#-status", "Uncompress <span style='color: #ffffff'>{}</span>...".format(filename))
 				self.setupE("#-status_%d" % eid, "style.backgroundColor", "\"yellow\"")
 				uncompressed = lzma.decompress(compressed)
-				self.setE("#-status", "Uncompressed: <span style='color: #ffffff'>{}</span>".format(filename))
+				self.setE("#-status", "Writing to disk <span style='color: #ffffff'>{}</span>...".format(filename))
 				local_sha1 = hashlib.sha1(uncompressed).hexdigest()
 				if local_sha1 == wanted_sha1:
+					self.log("Same sha1 {}".format(filename))
 					self.writedisk_queue.put((eid, destination, filename, uncompressed, unpack_to, mtime))
+				else:
+					self.error("Bad sha1 {}".format(filename))
 			else:
 				self.writedisk_queue.put(("#finished", "", "", "", "", ""))
 			self.uncompress_queueA.task_done()
@@ -129,9 +133,9 @@ class ClientInstaller(Module):
 			eid, destination, filename, compressed, wanted_sha1, unpack_to, mtime = self.uncompress_queueB.get()
 			if eid != "#finished":
 				self.log("Uncompress {}".format(filename))
+				self.setE("#-status", "Uncompress <span style='color: #ffffff'>{}</span>...".format(filename))
 				self.setupE("#-status_%d" % eid, "style.backgroundColor", "\"yellow\"")
 				uncompressed = lzma.decompress(compressed)
-				self.setE("#-status", "Uncompressed: <span style='color: #ffffff'>{}</span>".format(filename))
 				local_sha1 = hashlib.sha1(uncompressed).hexdigest()
 				if local_sha1 == wanted_sha1:
 					self.writedisk_queue.put((eid, destination, filename, uncompressed, unpack_to, mtime))
@@ -147,6 +151,7 @@ class ClientInstaller(Module):
 			print(eid, destination, filename, unpack_to)
 			if eid != "#finished":
 				self.log("Writing {}".format(filename))
+				self.setE("#-status", "Writing to disk <span style='color: #ffffff'>{}</span>...".format(filename))
 				self.setupE("#-status_%d" % eid, "style.backgroundColor", "\"lightgreen\"")
 				if not unpack_to:
 					with open(destination+os.sep+"data"+os.sep+filename, "wb") as f:
@@ -154,11 +159,12 @@ class ClientInstaller(Module):
 					os.utime(destination+os.sep+"data"+os.sep+filename, (mtime, mtime))
 				else:
 					self.log("Unpack {}".format(filename))
+					self.setE("#-status", "Unpacking <span style='color: #ffffff'>{}</span>...".format(filename))
 					with open(destination+os.sep+"unpack"+os.sep+filename, "wb") as f:
 						f.write(uncompressed)
 					self._unpackFile(destination, filename, unpack_to)
 					os.utime(destination+os.sep+"unpack"+os.sep+filename, (mtime, mtime))
-				self.setE("#-status", "Writed: <span style='color: #ffffff'>{}</span>".format(filename))
+				#self.setE("#-status", "Patched <span style='color: #ffffff'>{}</span>!".format(filename))
 				self.setupE("#-status_%d" % eid, "style.backgroundColor", "\"green\"")
 			else:
 				self.need_finish -= 1
@@ -263,7 +269,13 @@ class ClientInstaller(Module):
 				
 				if p.isfile(destination+"/unpack/"+filename):
 					os.remove(destination+"/unpack/"+filename)
-				result = subprocess.run(["modules/ryzom_installer/"+getPatcherName(), "-p", destination+"/unpack/"+filename+".patch", "-s", destination+"/data/"+filename, "-d", destination+"/unpack/"+filename], capture_output=True)
+				
+				if platform.system() == "Windows":
+					dest = destination.encode("utf-8").decode("cp1252")
+				else:
+					dest = destination
+				
+				result = subprocess.run(["modules/ryzom_installer/"+getPatcherName(), "-p", dest+"/unpack/"+filename+".patch", "-s", dest+"/data/"+filename, "-d", dest+"/unpack/"+filename], capture_output=True)
 				if result.returncode == 0:
 					try:
 						os.remove(destination+"/unpack/"+filename+".patch")
@@ -301,9 +313,17 @@ class ClientInstaller(Module):
 			if unpack_to:
 				if not p.isdir(destination+os.sep+"unpack"+os.sep+"tmp/"):
 					os.makedirs(destination+os.sep+"unpack"+os.sep+"tmp/")
-				result = subprocess.call(["modules"+os.sep+"ryzom_installer"+os.sep+getPatcherName(), "-u", destination+os.sep+"unpack"+os.sep+filename, "-d", destination+os.sep+"unpack"+os.sep+"tmp"])
+				if platform.system() == "Windows":
+					dest = destination.encode("utf-8").decode("cp1252")
+				else:
+					dest = destination
+				result = subprocess.call(["modules"+os.sep+"ryzom_installer"+os.sep+getPatcherName(), "-u", dest+os.sep+"unpack"+os.sep+filename, "-d", dest+os.sep+"unpack"+os.sep+"tmp"])
 			else:
-				result = subprocess.call(["modules"+os.sep+"ryzom_installer"+os.sep+getPatcherName(), "-u", destination+os.sep+"unpack"+os.sep+filename, "-d", destination+unpack_to[1:]])
+				if platform.system() == "Windows":
+					dest = destination.encode("utf-8").decode("cp1252")
+				else:
+					dest = destination
+				result = subprocess.call(["modules"+os.sep+"ryzom_installer"+os.sep+getPatcherName(), "-u", dest+os.sep+"unpack"+os.sep+filename, "-d", dest+unpack_to[1:]])
 		except:
 			self.error("Can't unpack {}".format(filename))
 			result = 1
@@ -316,7 +336,7 @@ class ClientInstaller(Module):
 						continue
 					unpacked_filename, unpacked_file_ext = p.splitext(unpacked_file)
 					if not p.isdir(destination+unpack_to[1:]):
-						os.makedirs(destination+unpa_writediskFilesFromQueueck_to[1:])
+						os.makedirs(destination+unpack_to[1:])
 					self.log("Move {} to {}".format(destination+os.sep+"unpack"+os.sep+"tmp"+os.sep+unpacked_file, destination+unpack_to[1:]+unpacked_file))
 					try:
 						os.replace(destination+os.sep+"unpack"+os.sep+"tmp"+os.sep+unpacked_file, destination+unpack_to[1:]+unpacked_file)
@@ -507,15 +527,16 @@ class RyzomInstaller(Module):
 	def getUsedZones(self):
 		return {"main": 500, "menu": 100}
 
-	def checkRyzomClientRuning(self):
+	def getRunningClients(self):
+		clients = []
 		processName = getClientName()
 		for proc in psutil.process_iter():
 			try:
 				if processName.lower() in proc.name().lower():
-					return True
+					clients.append((proc.pid, proc.name(), proc.cmdline(),))
 			except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess):
 				pass
-		return False
+		return clients
 
 	def selectServer(self, shard):
 		cfg_ini = self.getModule("ryzom_config_ini")
@@ -564,7 +585,7 @@ class RyzomInstaller(Module):
 		if domain == "ryzom_live" and self.config.get("beta", "enabled") == "1":
 			domain = "ryzom_beta"
 
-		if self.checkRyzomClientRuning():
+		if len(self.getRunningClients()) > 0:
 			self.setE("#-infos", "Ryzom is running. Take care, update can fail if you patch an running client.")
 			#self.setE("#-tooltip", "Refresh this state")
 			#self.setE("#-button", "REFRESH")
@@ -576,6 +597,7 @@ class RyzomInstaller(Module):
 			self.clientIntaller.checkNeedUpdate(server_location+"/Ryzom.app/Contents/Resources", domain)
 		else:
 			self.clientIntaller.checkNeedUpdate(server_location, domain)
+		self.state = "waiting"
 		
 	def call_SelectServer(self, shard):
 		self.selectServer(shard)
@@ -606,7 +628,7 @@ class RyzomInstaller(Module):
 		self.setup()
 
 	def call_Update(self, domain):
-		if self.state != "checking":
+		if self.state == "updating" or self.state == "checking":
 			return
 			
 		self.setE("#-button", "Please Wait...")
@@ -614,18 +636,17 @@ class RyzomInstaller(Module):
 		self.clientIntaller.udpateFiles(domain)
 	
 	def call_Play(self, args):
-		if self.state == "running":
-			return
+		#if self.state == "running":
+		#	return
 
 		cfg_ini = self.getModule("ryzom_config_ini")
 		
 		self.log("Selected [{}] [{}] [{}]".format(self.selected_shard, self.selected_profile, self.selected_shortcut))
 
 		print("START PLAYING")
-		self.setE("#-infos", "Ryzom are running...<br />")
-		self.hideE("#-add-server")
-		self.hideE("#-bar")
-		self.hideE("#-button")
+		#self.hideE("#-add-server")
+		#self.hideE("#-bar")
+		#self.hideE("#-button")
 		
 		profiles = cfg_ini.getProfilesFromIni(self.selected_shard)
 		shortcuts = cfg_ini.getShortcutsFromIni(self.selected_profile)
@@ -650,7 +671,7 @@ class RyzomInstaller(Module):
 		
 		client_cfg = self.ryzom_roaming_path+os.sep+folder+os.sep+"client.cfg";
 
-		Module.window.minimize()
+		#Module.window.minimize()
 		client_name = getClientName()
 		
 		client_args = [client_name]
@@ -659,7 +680,16 @@ class RyzomInstaller(Module):
 			client_args.append("--profile")
 			client_args.append(folder)
 
-		client_args += args.split(" ")
+		user_args = args.split(" ")
+		client_args += user_args
+		
+		running_clients = self.getRunningClients()
+		for running_client in running_clients:
+			print(user_args, running_client[2])
+			if user_args[0] != "" and len(running_client[2]) > 3 and running_client[1] == folder and user_args[0] == running_client[2][3]:
+				self.setE("#-infos", "<span class='error'>Ryzom client with same account are already running!</span><br />".format(len(running_clients)+1))
+				return
+		
 		shell = True
 		if platform.system() == "Linux":
 			# made client exectuable
@@ -672,21 +702,30 @@ class RyzomInstaller(Module):
 
 		self.log("Run in {}: {}".format(ryzom_path, " ".join(client_args)))
 		self.state = "running"
+		self.setE("#-infos", "{} Ryzom client(s) are running...<br />".format(len(running_clients)+1))
 		subprocess.run(client_args, cwd=ryzom_path, shell=shell)
 
-		self.state = "waiting"
-		Module.window.restore()
+		#Module.window.restore()
 		print("STOP PLAYING")
-		self.setE("#-infos", "Ready to play!<br />")
-		self.showE("#-bar")
-		self.showE("#-button")
+		running_clients = len(self.getRunningClients())
+		if running_clients == 0:
+			self.state = "waiting"
+			self.setE("#-infos", "Ready to play!<br />")
+		else:
+			self.setE("#-infos", "{} Ryzom client(s) are running...<br />".format(running_clients))
+		#self.showE("#-bar")
+		#self.showE("#-button")
 
 	def setup(self):
-		if self.state != "waiting":
+		if self.state == "updating" or self.state == "checking":
 			return
 
 		## Load saved servers and profiles from ryzom.ini
-		servers = self.getModule("ryzom_config_ini").getServersFromIni()
+		try:
+			servers = self.getModule("ryzom_config_ini").getServersFromIni()
+		except:
+			time.sleep(1)
+			servers = self.getModule("ryzom_config_ini").getServersFromIni()
 
 		tmpl = self.getTemplateV2("main", {"button_label": "Checking..."})
 		self.setZone("main", tmpl)

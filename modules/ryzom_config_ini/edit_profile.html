@@ -1,22 +1,26 @@
 <div id="ryzom_config_ini-edit">
-{{#new?}}
-<span class="title-orange">Folder</span> of the profile<br />
-<input id="ryzom_config_ini-edit-folder" value="{{folder}}"/><br /><br />
-<br /><br />
-{{/new?}}
-{{#edit?}}
-<h2 class="title-orange bold">Folder of profile: {{folder}}</h2><br />
-{{/edit?}}
-<span class="title-orange">Name</span> of the profile<br />
-<input id="ryzom_config_ini-edit-name" value="{{name}}"/><br /><br />
-<span class="title-orange">Shard</span> of the profile<br /><br />
-<select id="ryzom_config_ini-edit-shard">
-{{#shards}}
-	<option value="{{_id_}}" {{selected}}>{{_value_}}</option>
-{{/shards}}
-</select>
-<br />
-<div><br /><a href="#" onclick="pywebview.api.run('ryzom_config_ini', 'ValidateEditProfile', '{{__id__}}'); return false" class="imgbutton">Validate</a>
-&nbsp;&nbsp;&nbsp;&nbsp;<a href="#" class="bg-red padding5 rounded" onclick="pywebview.api.run('ryzom_config_ini', 'Close'); return false" class="imgbutton">Close</a>
-<br /><br /></div>
+	{{#new?}}
+	<span class="title-orange">Folder</span> of the profile<br />
+	<input id="ryzom_config_ini-edit-folder" value="{{folder}}"/><br /><br />
+	<br /><br />
+	{{/new?}}
+	{{#edit?}}
+	<h2 class="title-orange bold">Folder of profile: {{folder}}</h2><br />
+	{{/edit?}}
+	<span class="title-orange">Name</span> of the profile<br />
+	<input id="ryzom_config_ini-edit-name" value="{{name}}"/><br /><br />
+	<span class="title-orange">Shard</span> of the profile<br /><br />
+	<select id="ryzom_config_ini-edit-shard">
+	{{#shards}}
+		<option value="{{_id_}}" {{selected}}>{{_value_}}</option>
+	{{/shards}}
+	</select>
+	<br />
+	<div>
+		<br />
+		<a href="#" onclick="pywebview.api.run('ryzom_config_ini', 'ValidateEditProfile', '{{__id__}}'); return false" class="imgbutton">Validate</a>
+		&nbsp;&nbsp;&nbsp;&nbsp;
+		<a href="#" class="bg-red padding10 rounded" onclick="pywebview.api.run('ryzom_config_ini', 'Close'); return false" class="imgbutton">Close</a>
+		<br /><br />
+	</div>
 </div>

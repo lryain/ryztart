@@ -1,5 +1,6 @@
-import os
+import io
 import sys
+import os
 import logging
 import datetime
 import platform
@@ -9,6 +10,27 @@ import configparser
 
 from subprocess import Popen, PIPE
 from urllib import parse, request
+from contextlib import redirect_stdout
+
+open("stdout.log", "w")
+open("stderr.log", "w")
+
+def redirect_stdout(log):
+	global stdout_write
+	with open("stdout.log","w+") as stdout:
+		stdout.write(log)
+	stdout_write(log)
+
+def redirect_stderr(log):
+	global stderr_write
+	with open("stderr.log","w+") as stderr:
+		stderr.write(log)
+	stderr_write(log)
+
+stdout_write = sys.stdout.write
+stderr_write = sys.stderr.write
+sys.stdout.write = lambda x: redirect_stdout(x)
+sys.stderr.write = lambda x: redirect_stderr(x)
 
 ### Exception Handler. Pretty print and send report
 class KyssExceptionHanlder:
@@ -29,10 +51,10 @@ class KyssExceptionHanlder:
 			return
 		
 		infos = traceback.format_exception(exc_type, exc_value, exc_traceback)
-		print("\033[35m=== ERROR: Kyss exception log ===\n\033[37m{}\n\033[33m{}\033[32m".format(datetime.datetime.now(), infos[-1]), end="")
+		print("\033[31m=== ERROR: Kyss exception log ===\n\033[34m{}\n\033[31m{}\033[32m".format(datetime.datetime.now(), infos[-1]), end="")
 		for info in infos[1:-1]:
-			print(info, end="")
-		print("\033[35m=================================\033[39m")
+			print("\033[31m"+info, end="")
+		print("\033[31m=================================\033[39m")
 
 		with open("errors.log", "a+") as f:
 			f.write(("="*72)+"\n{}\n{}\n".format(datetime.datetime.now(), infos[-1]))
