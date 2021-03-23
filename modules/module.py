@@ -1,15 +1,16 @@
 import os
 import sys
 import re
-import traceback
-import configparser
+import html
 import string
+import locale
+import codecs
 import appdirs
 import urllib3
 import certifi
-import codecs
 import chevron
-import html
+import traceback
+import configparser
 
 
 def _c(name):
@@ -148,6 +149,9 @@ class Module:
 		Module.app = app
 		Module.webview = webview
 
+	def getLang(self):
+		return locale.getdefaultlocale()[0].split("_")[0]
+
 	def setup(self):
 		pass
 
@@ -169,7 +173,7 @@ class Module:
 		else:
 			print("ERROR: no method call_{} in module {} found".format(method, self.id))
 
-	def getTemplateV2(self, name, values=[]):
+	def getTemplateV2(self, name, values={}, partials={}):
 		if ":" in name:
 			module, name = name.split(":")
 		else:
@@ -183,7 +187,15 @@ class Module:
 				if Module.base_url:
 					template = template.replace("file:", Module.base_url)
 
-				template = chevron.render(template, values)
+				tr_file = "data/i18n/{}/{}.txt".format(self.getLang(), module)
+				if partials == {} and os.path.isfile(tr_file):
+					with open(tr_file) as f:
+						lines = f.read().split("\n")
+						for line in lines:
+							sline = line.split(":")
+							partials[sline[0].strip()] = sline[1].strip()
+
+				template = chevron.render(template, values, partials_dict=partials)
 				return template
 
 		return "{} not found".format(filename)
