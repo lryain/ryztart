@@ -147,11 +147,16 @@ LD_LIBRARY_PATH=./python/usr/lib:./python/opt/python3.8/lib/python3.8/site-packa
 			install_packages = []
 			progress.setValue(pos, "Checking packages...")
 			for package, package_try in packages.items():
+				if not package in local_packages:
+					local_packages[package] == (package, "")
 				pos += 1
 				if package_try != local_packages[package]:
 					print(package,  package_try, local_packages[package])
 					progress.setValue(pos, "Installing/Updating {}. Please wait...".format(package[0].upper()+package[1:]))
-					install_packages.append(package+"=="+package_try)
+					if package_try:
+						install_packages.append(package+"=="+package_try)
+					else:
+						install_packages.append(package)
 				pos += 1
 			if install_packages:
 				self._installWithPip(install_packages, install_dir)
