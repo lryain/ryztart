@@ -71,14 +71,24 @@ class KyssInstaller(Module):
 		out, err = process.communicate()
 		return out.decode("utf-8").replace("\r", "")
 
-	def _installWithPip(self, packages, install_dir):
+	def _installWithPip(self, uninstall_packages, install_packages, custom_url_packages, install_dir):
 		if platform.system() == "Windows":
-			#subprocess.call(["python\\python.exe", "-m", "pip", "uninstall", "-y"]+packages)
-			subprocess.call(["python\\python.exe", "-m", "pip", "install", "--upgrade", "--target", install_dir+self._pythonPath()]+packages)
+			if uninstall_packages:
+				subprocess.call(["python\\python.exe", "-m", "pip", "uninstall", "-y"]+uninstall_packages)
+			if install_packages:
+				subprocess.call(["python\\python.exe", "-m", "pip", "install", "--upgrade", "--target", install_dir+self._pythonPath()]+install_packages)
+			if custom_url_packages:
+				for package, url in custom_url_packages:
+					subprocess.call(["python\\python.exe", "-m", "pip", "install", "-i", url, "--upgrade", "--target", install_dir+self._pythonPath(), package])
 		elif platform.system() == "Linux":
 			# Manage better the version of Python. Maybe getting it from listdir() or app.ini
-			#subprocess.call([install_dir+"/python/opt/python3.8/bin/pip3.8", "uninstall", "-y"]+packages)
-			subprocess.call([install_dir+"/python/opt/python3.8/bin/pip3.8", "install", "--upgrade", "--target", install_dir+self._pythonPath()]+packages)
+			if uninstall_packages:
+				subprocess.call([install_dir+"/python/opt/python3.8/bin/pip3.8", "uninstall", "-y"]+uninstall_packages)
+			if install_packages:
+				subprocess.call([install_dir+"/python/opt/python3.8/bin/pip3.8", "install", "--upgrade", "--target", install_dir+self._pythonPath()]+install_packages)
+			if custom_url_packages:
+				for package, url in custom_url_packages:
+					subprocess.call([install_dir+"/python/opt/python3.8/bin/pip3.8", "install", "-i", url, "--upgrade", "--target", install_dir+self._pythonPath(), package])
 	
 	def _fullCopyOrCurDir(self, progress, install_dir):
 		self.files_to_copy = []
@@ -145,21 +155,40 @@ LD_LIBRARY_PATH=./python/usr/lib:./python/opt/python3.8/lib/python3.8/site-packa
 			print(packages)
 			print(local_packages)
 			install_packages = []
+			uninstall_packages = []
+			custom_url_packages = []
 			progress.setValue(pos, "Checking packages...")
-			for package, package_try in packages.items():
+			for package, package_vesion in packages.items():
+				uninstall_before = False
+				package_url = ""
+				
+				if package_vesion[0] == "!":
+					package_vesion = package_vesion[1:]
+					uninstall_before = True
+				
+				if "@" in package_vesion:
+					package_vesion, package_url = package_vesion.split("@")
+					
 				if not package in local_packages:
 					local_packages[package] = (package, "")
+				 
 				pos += 1
-				if package_try != local_packages[package]:
-					print(package,  package_try, local_packages[package])
+				if package_vesion != local_packages[package]:
+					print(package,  package_vesion, local_packages[package], uninstall_before, package_url)
 					progress.setValue(pos, "Installing/Updating {}. Please wait...".format(package[0].upper()+package[1:]))
-					if package_try:
-						install_packages.append(package+"=="+package_try)
+					
+					install_package = package+"=="+package_vesion
+			
+					if uninstall_before:
+						uninstall_packages.append(package)
+				
+					if package_url:
+						install_packages.append(package_url)
 					else:
-						install_packages.append(package)
+						install_packages.append(install_package)
 				pos += 1
-			if install_packages:
-				self._installWithPip(install_packages, install_dir)
+			if install_packages or custom_url_packages:
+				self._installWithPip(uninstall_packages, install_packages, custom_url_packages, install_dir)
 		else:
 			progress.setLabel("No Python Path")
 			progress.setValue(100, "-- no check --")
