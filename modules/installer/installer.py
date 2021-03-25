@@ -73,11 +73,11 @@ class KyssInstaller(Module):
 
 	def _installWithPip(self, packages, install_dir):
 		if platform.system() == "Windows":
-			subprocess.call(["python\\python.exe", "-m", "pip", "uninstall", "-y"]+packages)
+			#subprocess.call(["python\\python.exe", "-m", "pip", "uninstall", "-y"]+packages)
 			subprocess.call(["python\\python.exe", "-m", "pip", "install", "--upgrade", "--target", install_dir+self._pythonPath()]+packages)
 		elif platform.system() == "Linux":
 			# Manage better the version of Python. Maybe getting it from listdir() or app.ini
-			subprocess.call([install_dir+"/python/opt/python3.8/bin/pip3.8", "uninstall", "-y"]+packages)
+			#subprocess.call([install_dir+"/python/opt/python3.8/bin/pip3.8", "uninstall", "-y"]+packages)
 			subprocess.call([install_dir+"/python/opt/python3.8/bin/pip3.8", "install", "--upgrade", "--target", install_dir+self._pythonPath()]+packages)
 	
 	def _fullCopyOrCurDir(self, progress, install_dir):
