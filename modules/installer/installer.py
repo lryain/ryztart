@@ -69,7 +69,7 @@ class KyssInstaller(Module):
 			call = [install_dir+"/python/opt/python3.8/bin/pip3.8", "list"]
 		process = subprocess.Popen(call, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
 		out, err = process.communicate()
-		return out.decode("utf-8")
+		return out.decode("utf-8").replace("\r", "")
 
 	def _installWithPip(self, packages, install_dir):
 		if platform.system() == "Windows":
