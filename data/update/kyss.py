@@ -123,16 +123,17 @@ class Kyss():
 			print(c("yellow"), "Can't init module: ", e)
 			self.progress.setValue(99, "Please restart {}".format(self.params["name"]))
 			return
-
+		
 		from modules.installer.installer import KyssInstaller
 		installer = KyssInstaller()
 		
 		if self.window and self.args.install == 1:
 			print(c("cyan"), "-=== START INSTALLATION", c("reset"))
 			self.window.startInstallation(lambda progress, install_dir : installer.install(self.packages, self.progress, install_dir))
-		elif self.window:
-			self.window.quit()
+		#elif self.window:
+		#	self.window.quit()
 		else:
+			print(c("cyan"), "-=== CHECK INSTALLATION", c("reset"))
 			installer.check(self.packages, self.progress, os.getcwd()) 
 			
 			
@@ -148,7 +149,6 @@ class Kyss():
 		from app import App
 
 		if self.window:
-			self.window.destroy()
 			self.window.quit()
 		
 		app = App()
