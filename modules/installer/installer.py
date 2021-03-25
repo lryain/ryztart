@@ -61,12 +61,24 @@ class KyssInstaller(Module):
 			else:
 				self.files_to_copy.append((s, d))
 
-	def _installWithPip(self, package, install_dir):
+	def _getPipList(self, install_dir):
 		if platform.system() == "Windows":
-			subprocess.call(["python\\python.exe", "-m", "pip", "install", "--upgrade", "--target", install_dir+self._pythonPath(), package])
+			call = ["python\\python.exe", "-m", "pip", "list"]
 		elif platform.system() == "Linux":
 			# Manage better the version of Python. Maybe getting it from listdir() or app.ini
-			subprocess.call([install_dir+"/python/opt/python3.8/bin/pip3.8", "install", "--upgrade", "--target", install_dir+self._pythonPath(), package])
+			call = [install_dir+"/python/opt/python3.8/bin/pip3.8", "list"]
+		process = subprocess.Popen(call, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+		out, err = process.communicate()
+		return out.decode("utf-8")
+
+	def _installWithPip(self, packages, install_dir):
+		if platform.system() == "Windows":
+			subprocess.call(["python\\python.exe", "-m", "pip", "uninstall", "-y"]+packages)
+			subprocess.call(["python\\python.exe", "-m", "pip", "install", "--upgrade", "--target", install_dir+self._pythonPath()]+packages)
+		elif platform.system() == "Linux":
+			# Manage better the version of Python. Maybe getting it from listdir() or app.ini
+			subprocess.call([install_dir+"/python/opt/python3.8/bin/pip3.8", "uninstall", "-y"]+packages)
+			subprocess.call([install_dir+"/python/opt/python3.8/bin/pip3.8", "install", "--upgrade", "--target", install_dir+self._pythonPath()]+packages)
 	
 	def _fullCopyOrCurDir(self, progress, install_dir):
 		self.files_to_copy = []
@@ -126,22 +138,28 @@ LD_LIBRARY_PATH=./python/usr/lib:./python/opt/python3.8/lib/python3.8/site-packa
 		if os.path.isdir("python"):
 			sys.path.append(install_dir+self._pythonPath())
 			pos = 98-(2*len(packages.keys()))
+			local_packages = {}
+			for line in self._getPipList(install_dir).split("\n"):
+				sline = line.split(" ")
+				local_packages[sline[0].lower()] = sline[-1]
 			print(packages)
-			print(install_dir+self._pythonPath())
+			print(local_packages)
+			install_packages = []
+			progress.setValue(pos, "Checking packages...")
 			for package, package_try in packages.items():
 				pos += 1
-				progress.setValue(pos, "Checking {}...".format(package_try))
-				try:
-					importlib.import_module(package_try)
-				except Exception as e:
-					progress.setValue(pos, "Installing {}. Please wait...".format(package[0].upper()+package[1:]))
-					self._installWithPip(package, install_dir)
+				if package_try != local_packages[package]:
+					print(package,  package_try, local_packages[package])
+					progress.setValue(pos, "Installing/Updating {}. Please wait...".format(package[0].upper()+package[1:]))
+					install_packages.append(package+"=="+package_try)
 				pos += 1
+			if install_packages:
+				self._installWithPip(install_packages, install_dir)
 		else:
-			progress.setLabel("DEVELOPER GIT PROJECT")
+			progress.setLabel("No Python Path")
 			progress.setValue(100, "-- no check --")
 
-		progress.stopIn(1000)
+		progress.stopIn(100)
 
 
 
