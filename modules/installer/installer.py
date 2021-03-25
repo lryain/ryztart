@@ -148,7 +148,7 @@ LD_LIBRARY_PATH=./python/usr/lib:./python/opt/python3.8/lib/python3.8/site-packa
 			progress.setValue(pos, "Checking packages...")
 			for package, package_try in packages.items():
 				if not package in local_packages:
-					local_packages[package] == (package, "")
+					local_packages[package] = (package, "")
 				pos += 1
 				if package_try != local_packages[package]:
 					print(package,  package_try, local_packages[package])

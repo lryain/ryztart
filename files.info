@@ -4,7 +4,7 @@ modules/args_parser/args_parser.py 196 1605892361
 modules/args_parser/__init__.py 41 1605892355
 modules/__init__.py 2 1593792960
 modules/installer/__init__.py 1502 1614246166
-modules/installer/installer.py 6294 1616682434
+modules/installer/installer.py 6293 1616682568
 modules/installer/window.py 7929 1614246166
 modules/module.py 12433 1616461239
 modules/ryzom_cfg/__init__.py 53 1612234495
@@ -42,7 +42,7 @@ modules/ryzom_installer/shortcuts.html 212 1606083004
 modules/ryzom_news/__init__.py 47 1605704376
 modules/ryzom_news/main.css 130 1605704376
 modules/ryzom_news/news.py 333 1616435471
-data/app.ini 669 1616682535
+data/app.ini 669 1616682592
 data/bgA.jpg 216292 1605703763
 data/config.png 17545 1606148052
 data/edit.png 1155 1600083460
