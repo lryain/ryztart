@@ -7,15 +7,20 @@ import lzma
 import time
 import psutil
 import shutil
+import locale
 import appdirs
 import hashlib
 import platform
+import humanize
 import subprocess
+import datetime as dt
 import xml.etree.ElementTree as ET
 
 from os import path as p
 from queue import Queue
 from threading import Thread
+from pyquery import PyQuery as pq
+from dateutil import parser
 
 from module import _c, Module, ConfigIni
 
@@ -353,7 +358,7 @@ class ClientInstaller(Module):
 			pass
 
 	def checkNeedUpdate(self, destination, domain):
-		self.log("Cheking update in folder {}".format(destination))
+		self.log("Cheking update in folder {} for {}".format(destination, domain))
 		if not p.isdir(destination):
 			self.error("No destination !")
 			return
@@ -511,6 +516,8 @@ class RyzomInstaller(Module):
 
 	def _init(self):
 		self.state = "waiting"
+		self.first_login = True
+		self.logged = False
 		self.servers = None
 		self.profiles = None
 		self.need_setup_main = False
@@ -525,7 +532,7 @@ class RyzomInstaller(Module):
 		self.clientIntaller.config = self.config
 	
 	def getUsedZones(self):
-		return {"main": 500, "menu": 100}
+		return {"header": 1, "main": 500, "menu": 100}
 
 	def getRunningClients(self):
 		clients = []
@@ -635,18 +642,29 @@ class RyzomInstaller(Module):
 		self.state = "updating"
 		self.clientIntaller.udpateFiles(domain)
 	
-	def call_Play(self, args):
-		#if self.state == "running":
-		#	return
+	def call_LogOut(self, token=""):
+		self.logoutWindow = Module.webview.create_window("Ryzom Logout", url="https://me.ryzom.com/api/oauth/logout?access_token="+token)
+		self.logoutWindow.loaded += self.onLoadedLogoutWindow
 
+	def call_LogIn(self, arg=""):
+		try:
+			self.authWindow = Module.webview.create_window("Ryzom Connexion", icon="data/icon", url="https://me.ryzom.com/api/oauth/authorize?response_type=code&client_id=ryztart&redirect_uri=https%3A%2F%2Fme.ryzom.com%2Fapi%2Foauth%2Fcallback&scope=ryztart&state=ryztart")
+		except:
+			self.authWindow = Module.webview.create_window("Ryzom Connexion", url="https://me.ryzom.com/api/oauth/authorize?response_type=code&client_id=ryztart&redirect_uri=https%3A%2F%2Fme.ryzom.com%2Fapi%2Foauth%2Fcallback&scope=ryztart&state=ryztart")
+		try:
+			self.authWindow.on_top = True
+		except:
+			pass
+		self.authWindow.closed += self.onCloseAuthWindow
+		self.authWindow.loaded += self.onLoadedAuthWindow
+
+	
+	def call_Play(self, args):
 		cfg_ini = self.getModule("ryzom_config_ini")
 		
 		self.log("Selected [{}] [{}] [{}]".format(self.selected_shard, self.selected_profile, self.selected_shortcut))
 
 		print("START PLAYING")
-		#self.hideE("#-add-server")
-		#self.hideE("#-bar")
-		#self.hideE("#-button")
 		
 		profiles = cfg_ini.getProfilesFromIni(self.selected_shard)
 		shortcuts = cfg_ini.getShortcutsFromIni(self.selected_profile)
@@ -685,7 +703,6 @@ class RyzomInstaller(Module):
 		
 		running_clients = self.getRunningClients()
 		for running_client in running_clients:
-			print(user_args, running_client[2])
 			if user_args[0] != "" and len(running_client[2]) > 3 and running_client[1] == folder and user_args[0] == running_client[2][3]:
 				self.setE("#-infos", "<span class='error'>Ryzom client with same account are already running!</span><br />".format(len(running_clients)+1))
 				return
@@ -716,7 +733,59 @@ class RyzomInstaller(Module):
 		#self.showE("#-bar")
 		#self.showE("#-button")
 
+	def onCloseAuthWindow(self):
+		self.setup()
+	
+	def onLoadedLogoutWindow(self):
+		self.logoutWindow.destroy()
+		#tmpl = self.getTemplateV2("header", {"username" : "", "logged?": False})
+		#self.setZone("header", tmpl)
+		self.setup()
+
+
+	def onLoadedAuthWindow(self):
+		print("DOOM is ready")
+		while self.authWindow:
+			try:
+				url = self.authWindow.get_current_url()
+			except:
+				return
+			
+			if url[:38] == "https://me.ryzom.com/api/oauth/success":
+				token = self.authWindow.get_current_url().split("=")[1]
+				userInfos = self.downloadFile("https://me.ryzom.com/api/oauth/user?access_token="+token)
+				try:
+					userInfos = json.loads(userInfos)
+				except:
+					pass
+				self.setConfig("me", "uid", userInfos["id"])
+				self.setConfig("me", "token", token)
+				try:
+					self.authWindow.destroy()
+				except:
+					pass
+				self.setup()
+			else:
+				time.sleep(1)
+
 	def setup(self):
+		humanize.i18n.activate(locale.getdefaultlocale()[0])
+		uid = self.getConfig("me", "uid")
+		token = self.getConfig("me", "token")
+		userInfos = {"name": "<GUEST>", "result": "ko", "message": "bad json"}
+		if uid and token:
+			userInfos = self.downloadFile("https://me.ryzom.com/api/oauth/user?access_token="+token)
+			try:
+				userInfos = json.loads(userInfos)
+			except:
+				pass
+		
+		if userInfos["result"] == "ko":
+			if self.first_login:
+				self.first_login = False
+				self.call_LogIn()
+				return
+
 		if self.state == "updating" or self.state == "checking":
 			return
 
@@ -727,8 +796,31 @@ class RyzomInstaller(Module):
 			time.sleep(1)
 			servers = self.getModule("ryzom_config_ini").getServersFromIni()
 
+		if userInfos["result"] == "ok":
+			if userInfos["subscription"]:
+				subtime = humanize.naturaldelta(parser.parse(userInfos["subscription"]["end"]) - dt.datetime.now())
+			else:
+				subtime = ""
+			tmpl = self.getTemplateV2("header", {
+				"username": userInfos["name"],
+				"f2p?": userInfos["premium"] == "f2p",
+				"premium?": userInfos["premium"] == "premium",
+				"subtime": subtime, 
+				"sub?": userInfos["subscription"] and userInfos["subscription"]["type"] == "sub",
+				"nosub?": userInfos["subscription"] and userInfos["subscription"]["type"] == "nosub",
+				"logged?": True,
+				"token" : token})
+		else:
+			tmpl = self.getTemplateV2("header", {
+				"notlogged?": True,
+			})
+		
+		self.setZone("header", tmpl)
+		self.showZone("header")
+
 		tmpl = self.getTemplateV2("main", {"button_label": "Checking..."})
 		self.setZone("main", tmpl)
+		
 		servers_tmpl = self.getTemplateV2("servers", {"servers": self.templatize(servers)})
 		self.setE("#-select-servers", servers_tmpl)
 		return self.selectServer("Atys")

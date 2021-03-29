@@ -58,7 +58,7 @@ class App(Module):
 	def stopModules(self):
 		self.saveConfig()
 		for name, module in Module.modules.items():
-			print(name)
+			print("Stoping...", name)
 			module.stop()
 
 	def getModule(self, name):
@@ -82,6 +82,13 @@ class App(Module):
 		else:
 			self.error("No module found: {}".format(module))
 		return False
+
+	def quit(self):
+		Module.StopAsked = True
+		self.stopModules()
+		Module.window.destroy()
+		sys.exit()
+
 
 	def getHtmlZonesAndCss(self):
 		modules_zones = {}
@@ -231,11 +238,8 @@ class App(Module):
 	
 	def onClosing(self):
 		print("Closing-----------------------------------------------------------------------------")
-		Module.StopAsked = True
-		self.stopModules()
-		#self.exit()
+		#self.quit()
 	
 	def onClosed(self):
 		print("Closed")
-		Module.StopAsked = True
-		self.stopModules()
+		#self.quit()

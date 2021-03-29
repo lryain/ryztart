@@ -26,8 +26,9 @@ body {
 
 #header {
 	display: flex;
-	background-color: orange;
 	flex-direction: row;
+	justify-content: space-between;
+	background-color: orange;
 	width: 100%;
 	overflow: hidden;
 	margin: 0;
@@ -41,20 +42,21 @@ body {
 }
 
 #title {
+	display: flex;
+	align-items: center;
 	border-right: 0 !important;
-	padding-left: 5px;
-	flex: 1;
+	padding: 5px 10px 0 0;
+	line-height: 10px;
 }
 
 #title h1 {
 	font-family: Prosto One;
 	outline: none;
-	height: 40px;
-	line-height: 10px;
 	color: black;
+	padding-top: 12px;
 	font-size: 16pt;
 	transition: 0.3s;
-	text-shadow: 1px 1px 2px white, 0 0 1em white, 0 0 0.2em white;
+	text-shadow: 1px 1px 2px orange, 0 0 1em orange, 0 0 0.2em orange;
 
 }
 
@@ -90,6 +92,7 @@ body {
 #menu-content {
 	display: flex;
 	flex-direction: column;
+	justify-content: space-between;
 	height: 100%;
 }
 

@@ -99,18 +99,89 @@
 	font-size: 0.8rem;
 }
 
-.ryzom_installer-username {
-	display: inline-block;
-	float: right;
-	padding: 15px;
+#ryzom_installer-header {
+	display: flex;
+	align-items: center;
+	flex-wrap: nowrap;
+	flex-direction: row;
 	color: black;
 	font-weight: bold;
 	font-family: Prosto One;
 	outline: none;
-	height: 40px;
-	line-height: 10px;
-	font-size: 16pt;
-	transition: 0.3s;
-	text-shadow: 1px 1px 2px white, 0 0 1em white, 0 0 0.2em white;
+	height: 37px;
+	vertical-align: middle;
+	line-height: 24px;
+}
 
+#ryzom_installer-username {
+	margin: 0 10px;
+	font-size: 14pt;
+	transition: 0.3s;
+	color: black;
+	text-shadow: 1px 1px 2px white, 0 0 1em white, 0 0 0.2em white;
+	text-align: right;
+
+}
+
+#ryzom_installer-premium {
+	margin-right: 10px;
+	font-size: 9pt;
+	color: black;
+	font-weight: bold;
+	border: 1px solid #222222;
+	padding: 3px 5px;
+	border-radius: 4px;
+	background-color: #91C9FF;
+	font-family: fantasy;
+	line-height: normal;
+}
+
+#ryzom-installer-f2p {
+	margin: 0 10px;
+	font-size: 11pt;
+	font-family: Arial;
+	border: 1px solid #222222;
+	padding: 5px;
+	border-radius: 4px;
+	background-color: #91C9FF;
+	font-family: fantasy;
+	color: black;
+}
+
+
+#ryzom_installer-f2p:hover {
+	background-color: #A6D3FF;
+}
+
+#ryzom_installer-header img {
+	width: 24px;
+	vertical-align: bottom;
+}
+
+#ryzom_installer-logout {
+	font-size: 10pt;
+	color: black;
+	padding: 5px;
+	margin: 2px;
+	border-radius: 4px;
+}
+
+#ryzom_installer-logout:hover {
+	background-color: #FFA6AC;
+}
+
+#ryzom_installer-login {
+	font-size: 10pt;
+	color: black;
+	padding: 5px;
+	margin: 2px;
+	border-radius: 4px;
+}
+
+#ryzom_installer-login img {
+	margin-right: 5px;
+}
+
+#ryzom_installer-login:hover {
+	background-color: #A6DBFF;
 }
