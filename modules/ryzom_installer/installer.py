@@ -769,7 +769,10 @@ class RyzomInstaller(Module):
 				time.sleep(1)
 
 	def setup(self):
-		humanize.i18n.activate(locale.getdefaultlocale()[0])
+		try:
+			humanize.i18n.activate(locale.getdefaultlocale()[0])
+		except:
+			pass
 		uid = self.getConfig("me", "uid")
 		token = self.getConfig("me", "token")
 		userInfos = {"name": "<GUEST>", "result": "ko", "message": "bad json"}
