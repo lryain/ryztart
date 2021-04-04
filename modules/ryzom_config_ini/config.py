@@ -133,7 +133,7 @@ class RyzomConfigIni(Module):
 				else:
 					shard = self.getShardName(domain)
 				
-				if profile["shard"] and shard != profile["shard"]:
+				if "shard" in profile and shard != profile["shard"]:
 					self.updateShardInProfile(profile["shard"], profile["folder"]);
 				
 				if not shard in self.profiles:
