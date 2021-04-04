@@ -735,8 +735,9 @@ class RyzomInstaller(Module):
 		elif platform.system() == "Darwin":
 			shell = False
 
-		client_args.append("--nopatch")
-		client_args.append("1")
+		if self.selected_shard == "Yubo":
+			client_args.append("--nopatch")
+			client_args.append("1")
 
 		self.log("Run in {}: {}".format(ryzom_path, " ".join(client_args)))
 		self.state = "running"
