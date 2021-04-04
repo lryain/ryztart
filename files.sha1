@@ -1,4 +1,5 @@
 7a4bbcbcf9d7847e2dd2aa55e5fb3ba0f0c194ed  modules/app/app.py
+e58a5dc1e3c61539f8fb2b127fab9212a22d1409  modules/app/ask.html
 5df7eeda1a42197b79c2d35725e88de76985adab  modules/app/__init__.py
 2093da380bd6ed0f630fd21a380cfe1506002dfa  modules/args_parser/args_parser.py
 58fae9c3e75c8453885ed7aca3ac3b5f6ff69ffe  modules/args_parser/__init__.py
@@ -42,7 +43,7 @@ bc738b851fb539dea0966ed2d65c3571c6fd0773  modules/ryzom_installer/ryzom_client_p
 051eaa63a6a0676e079ec7a46457249b53b4c7a9  modules/ryzom_news/__init__.py
 ca9267bc6e8fd2c9310787199824275394e78c0f  modules/ryzom_news/main.css
 25c92e71ff5380f2df91c27558ca4aaffb0458b5  modules/ryzom_news/news.py
-56b625740f6ec97d328aaa63e625a0723450d34e  data/app.ini
+e2e1f3b8e1220689f84cf3e78480e4543fc47819  data/app.ini
 9fc920392d9036b0638b918ba1211e9214c16258  data/arrow_left.png
 01e97cf772add939285750f2e9671d1e35cc132d  data/arrow_right.png
 b92ddf5149fdaa7f849536de5dfdf92406b9c782  data/bgA.jpg
@@ -60,6 +61,7 @@ e843db7e95985514e13ed2cce66e0dc54e234b27  data/icon_install.png
 8894bb36fc96e0810afc8a500a9788e07206f9c2  data/installer.jpg
 c7897439f7d8f0539e8a85a0d4603055a9397da3  data/login.png
 4a96d78eb63e698b4e3cbf193126cf1cb85d3ee6  data/main.css
+9add068d83d146f75ea46d63bc388fdc59e4f84d  data/menu.jpg
 4a241b6187342df646e35c2d09b3a702b9906ca9  data/menu.png
 21d67803897ec67389ce7a2ab8d06c23435ae084  data/me.png
 a36c1caa79bb37959f103c831fdd87d38054df69  data/modern-header.bmp

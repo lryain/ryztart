@@ -1,4 +1,5 @@
 modules/app/app.py 7457 1617012346
+modules/app/ask.html 439 1617445827
 modules/app/__init__.py 38 1594302720
 modules/args_parser/args_parser.py 196 1605892361
 modules/args_parser/__init__.py 41 1605892355
@@ -42,7 +43,7 @@ modules/ryzom_installer/shortcuts.html 226 1617445340
 modules/ryzom_news/__init__.py 47 1605704376
 modules/ryzom_news/main.css 130 1605704376
 modules/ryzom_news/news.py 333 1616435471
-data/app.ini 758 1617551678
+data/app.ini 758 1617553087
 data/arrow_left.png 8336 1616804591
 data/arrow_right.png 8375 1616804572
 data/bgA.jpg 216292 1605703763
@@ -60,6 +61,7 @@ data/index.html 544 1616787081
 data/installer.jpg 79781 1605703763
 data/login.png 11485 1617011768
 data/main.css 5480 1617531158
+data/menu.jpg 20100 1617531842
 data/menu.png 6086 1617456186
 data/me.png 20252 1617475752
 data/modern-header.bmp 17162 1616366150
