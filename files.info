@@ -16,11 +16,11 @@ modules/ryzom_config_ini/edit_profile.html 1015 1616240334
 modules/ryzom_config_ini/edit_shortcut.html 1969 1617444432
 modules/ryzom_config_ini/found_profiles.html 1466 1616240204
 modules/ryzom_config_ini/found_servers.html 1688 1617229720
-modules/ryzom_config_ini/found_shortcuts.html 1052 1617548454
+modules/ryzom_config_ini/found_shortcuts.html 1101 1617557976
 modules/ryzom_config_ini/__init__.py 56 1606152846
-modules/ryzom_config_ini/main.css 2331 1617445464
+modules/ryzom_config_ini/main.css 2336 1617557932
 modules/ryzom_config_ini/profile.html 955 1606596184
-modules/ryzom_config_ini/shortcut.html 1369 1617445754
+modules/ryzom_config_ini/shortcut.html 1547 1617557955
 modules/ryzom_content_manager/content_manager.py 1885 1606185087
 modules/ryzom_content_manager/__init__.py 79 1605704376
 modules/ryzom_content_manager/main.css 144 1606148962
@@ -43,7 +43,7 @@ modules/ryzom_installer/shortcuts.html 226 1617445340
 modules/ryzom_news/__init__.py 47 1605704376
 modules/ryzom_news/main.css 130 1605704376
 modules/ryzom_news/news.py 333 1616435471
-data/app.ini 758 1617557386
+data/app.ini 758 1617558112
 data/arrow_left.png 8336 1616804591
 data/arrow_right.png 8375 1616804572
 data/bgA.jpg 216292 1605703763
