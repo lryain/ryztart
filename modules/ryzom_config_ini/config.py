@@ -168,7 +168,6 @@ class RyzomConfigIni(Module):
 						continue
 				self.shortcuts[profile][section] = (shortcut["name"], shortcut["args"], shortcut["disabled"] == "1")
 
-		print(self.shortcuts)
 		if filter_profile:
 			if filter_profile in self.shortcuts:
 				shortcuts = self.shortcuts[filter_profile]
@@ -186,8 +185,7 @@ class RyzomConfigIni(Module):
 				for i, char in enumerate(self.userInfos[shard]):
 					if not skip_disabled or self.config.get("_"+filter_profile+"_"+char, "disabled") != "1":
 						shortcuts["_"+filter_profile+"_"+char] = (char, args+"slot {}".format(i), self.config.get("_"+filter_profile+"_"+char, "disabled") == "1")
-				return shortcuts
-			return ()
+			return shortcuts
 		else:
 			profiles = self.getProfilesFromIni()
 			print(self.userInfos)
