@@ -26,10 +26,22 @@
 	{{/f2p?}}
 	
 	<div class="flex1"></div>
-	<a href="#" onclick="pywebview.api.run('ryzom_installer', 'LogOut', '{{token}}'); return false"><div id="ryzom_installer-logout"><img src="file:data/quit.png"/></div></a>
-	<div id="ryzom_installer-username">
-		{{username}}
+	<a id="ryzom_installer-username-box" href="#" onclick="pywebview.api.run('ryzom_installer', 'OpenLoginPopup', '{{token}}'); return false">
+	<div style="height:100%">
+		<div id="ryzom_installer-username">
+			{{username}}
+		</div>
+		<div id="ryzom_installer-menu">
+			<img src="file:data/menu.png"/>
+		</div>
+		<div id="ryzom_installer-menu-content" style="display: none">
+			<a id="ryzom_installer-logout" href="#" onclick="pywebview.api.run('ryzom_installer', 'LogOut', '{{token}}'); return false">
+				<img src="file:data/sign-out-alt-solid.svg"> Logout
+			</a>
+		</div>
 	</div>
+	</a>
+
 {{/logged?}}
 {{#notlogged?}}
 	<div class="flex1"></div>

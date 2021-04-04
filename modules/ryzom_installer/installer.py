@@ -617,11 +617,22 @@ class RyzomInstaller(Module):
 		cfg_ini = self.getModule("ryzom_config_ini")
 		self.selected_profile = profile
 		shortcuts = cfg_ini.getShortcutsFromIni(profile, skip_disabled=True)
+		
 		if profile and shortcuts:
 			shortcuts = self.templatize(shortcuts, ("name", "args"))
-			if shortcuts:
+			if self.config.get(profile, "last_shortcut"):
+				self.selected_shortcut = self.config.get(profile, "last_shortcut")
+			elif shortcuts:
 				self.selected_shortcut = shortcuts[0]["_id_"]
 			
+			for i in range(len(shortcuts)):
+				if shortcuts[i]["_id_"] == self.selected_shortcut:
+					shortcuts[i]["selected"] = "selected=\"selected\""
+				else:
+					shortcuts[i]["selected"] = ""
+				
+			
+			print(self.selected_shortcut)
 			if len(shortcuts) > 1:
 				self.setE("#-select-shortcuts", self.getTemplateV2("shortcuts", {"shortcuts": shortcuts}))
 				self.showE("#-select-shortcuts")
@@ -641,7 +652,10 @@ class RyzomInstaller(Module):
 		self.setE("#-button", "Please Wait...")
 		self.state = "updating"
 		self.clientIntaller.udpateFiles(domain)
-	
+
+	def call_OpenLoginPopup(self, args):
+		self.switchE("#-menu-content")
+
 	def call_LogOut(self, token=""):
 		self.logoutWindow = Module.webview.create_window("Ryzom Logout", url="https://me.ryzom.com/api/oauth/logout?access_token="+token)
 		self.logoutWindow.loaded += self.onLoadedLogoutWindow
@@ -678,9 +692,13 @@ class RyzomInstaller(Module):
 			return
 
 		if self.selected_profile in profiles:
+			self.config.set(self.selected_profile, "last_shortcut", self.selected_shortcut)
+			self.config.save()
 			folder = profiles[self.selected_profile][1]
 		else:
 			folder = ""
+		
+		
 		
 		if self.selected_shortcut in shortcuts:
 			args = shortcuts[self.selected_shortcut][1]
@@ -717,9 +735,14 @@ class RyzomInstaller(Module):
 		elif platform.system() == "Darwin":
 			shell = False
 
+		client_args.append("--nopatch")
+		client_args.append("1")
+
 		self.log("Run in {}: {}".format(ryzom_path, " ".join(client_args)))
 		self.state = "running"
 		self.setE("#-infos", "{} Ryzom client(s) are running...<br />".format(len(running_clients)+1))
+	
+			
 		subprocess.run(client_args, cwd=ryzom_path, shell=shell)
 
 		#Module.window.restore()
@@ -730,18 +753,13 @@ class RyzomInstaller(Module):
 			self.setE("#-infos", "Ready to play!<br />")
 		else:
 			self.setE("#-infos", "{} Ryzom client(s) are running...<br />".format(running_clients))
-		#self.showE("#-bar")
-		#self.showE("#-button")
 
 	def onCloseAuthWindow(self):
 		self.setup()
 	
 	def onLoadedLogoutWindow(self):
 		self.logoutWindow.destroy()
-		#tmpl = self.getTemplateV2("header", {"username" : "", "logged?": False})
-		#self.setZone("header", tmpl)
 		self.setup()
-
 
 	def onLoadedAuthWindow(self):
 		print("DOOM is ready")
@@ -751,7 +769,15 @@ class RyzomInstaller(Module):
 			except:
 				return
 			
-			if url[:38] == "https://me.ryzom.com/api/oauth/success":
+			if url[:37] == "https://me.ryzom.com/api/oauth/bypass":
+				try:
+					self.authWindow.destroy()
+					self.setConfig("me", "uid", "skip")
+					self.setConfig("me", "token", "skip")
+				except:
+					pass
+				self.setup()
+			elif url[:38] == "https://me.ryzom.com/api/oauth/success":
 				token = self.authWindow.get_current_url().split("=")[1]
 				userInfos = self.downloadFile("https://me.ryzom.com/api/oauth/user?access_token="+token)
 				try:
@@ -773,17 +799,18 @@ class RyzomInstaller(Module):
 			humanize.i18n.activate(locale.getdefaultlocale()[0])
 		except:
 			pass
-		uid = self.getConfig("me", "uid")
+
 		token = self.getConfig("me", "token")
-		userInfos = {"name": "<GUEST>", "result": "ko", "message": "bad json"}
-		if uid and token:
+		self.userInfos = {"name": "", "result": "ko", "message": "bad json"}
+		if token and token != "skip":
 			userInfos = self.downloadFile("https://me.ryzom.com/api/oauth/user?access_token="+token)
 			try:
-				userInfos = json.loads(userInfos)
-			except:
+				self.userInfos = json.loads(userInfos)
+			except Exception as e:
 				pass
-		
-		if userInfos["result"] == "ko":
+			
+		print(self.userInfos)
+		if self.userInfos["result"] == "ko" and  token != "skip":
 			if self.first_login:
 				self.first_login = False
 				self.call_LogIn()
@@ -799,18 +826,18 @@ class RyzomInstaller(Module):
 			time.sleep(1)
 			servers = self.getModule("ryzom_config_ini").getServersFromIni()
 
-		if userInfos["result"] == "ok":
-			if userInfos["subscription"]:
-				subtime = humanize.naturaldelta(parser.parse(userInfos["subscription"]["end"]) - dt.datetime.now())
+		if self.userInfos["result"] == "ok":
+			if self.userInfos["subscription"]:
+				subtime = humanize.naturaldelta(parser.parse(self.userInfos["subscription"]["end"]) - dt.datetime.now())
 			else:
 				subtime = ""
 			tmpl = self.getTemplateV2("header", {
-				"username": userInfos["name"],
-				"f2p?": userInfos["premium"] == "f2p",
-				"premium?": userInfos["premium"] == "premium",
+				"username": self.userInfos["name"],
+				"f2p?": self.userInfos["premium"] == "f2p",
+				"premium?": self.userInfos["premium"] == "premium",
 				"subtime": subtime, 
-				"sub?": userInfos["subscription"] and userInfos["subscription"]["type"] == "sub",
-				"nosub?": userInfos["subscription"] and userInfos["subscription"]["type"] == "nosub",
+				"sub?": self.userInfos["subscription"] and self.userInfos["subscription"]["type"] == "sub",
+				"nosub?": self.userInfos["subscription"] and self.userInfos["subscription"]["type"] == "nosub",
 				"logged?": True,
 				"token" : token})
 		else:

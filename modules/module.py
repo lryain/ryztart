@@ -77,8 +77,11 @@ class ConfigIni:
 		self.config[section][name] = value
 		return self
 	
-	def remove(self, section, name):
-		self.config.remove_option(section, name)
+	def remove(self, section, name=None):
+		if name == None:
+			self.config.remove_section(section)
+		else:
+			self.config.remove_option(section, name)
 
 	
 	def save(self):
@@ -112,12 +115,11 @@ class Module:
 		self.html_id = self.id
 		self.links = {}
 		self.tf = TemplateFormatter()
-		self._init()
-
 		self.http = urllib3.PoolManager(cert_reqs="CERT_REQUIRED",  ca_certs=certifi.where())
 		if Module.config == None:
 			print("Reading {}...".format((self._getConfigPath()+"/prefs.cfg")))
 			Module.config = ConfigIni(self._getConfigPath()+"/prefs.cfg")
+		self._init()
 
 
 	def t_cycle(self, text, render):

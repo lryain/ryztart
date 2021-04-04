@@ -51,7 +51,7 @@ class KyssExceptionHanlder:
 			return
 		
 		infos = traceback.format_exception(exc_type, exc_value, exc_traceback)
-		print("\033[31m=== ERROR: Kyss exception log ===\n\033[34m{}\n\033[31m{}\033[32m".format(datetime.datetime.now(), infos[-1]), end="")
+		print("\033[31m=== ERROR: Kyss exception log ===\n\033[34m{}\n\033[35m{}\033[32m".format(datetime.datetime.now(), infos[-1]), end="")
 		for info in infos[1:-1]:
 			print("\033[31m"+info, end="")
 		print("\033[31m=================================\033[39m")
