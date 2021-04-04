@@ -620,6 +620,7 @@ class RyzomInstaller(Module):
 		self.selected_profile = profile
 		shortcuts = cfg_ini.getShortcutsFromIni(profile, skip_disabled=True)
 		
+		print(shortcuts)
 		if profile and shortcuts:
 			shortcuts = self.templatize(shortcuts, ("name", "args"))
 			if self.config.get(profile, "last_shortcut"):
