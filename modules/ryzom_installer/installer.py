@@ -607,9 +607,11 @@ class RyzomInstaller(Module):
 		self.state = "waiting"
 		
 	def call_SelectServer(self, shard):
+		self.log("Select shard {}".format(shard))
 		self.selectServer(shard)
 
 	def call_SelectProfile(self, profile):
+		self.log("Select profile {}".format(profile))
 		self.selected_shortcut = ""
 		self.setE("#-select-shortcuts", "")
 		self.hideE("#-select-shortcuts")
@@ -622,17 +624,17 @@ class RyzomInstaller(Module):
 			shortcuts = self.templatize(shortcuts, ("name", "args"))
 			if self.config.get(profile, "last_shortcut"):
 				self.selected_shortcut = self.config.get(profile, "last_shortcut")
+				self.log("Select last shortcut {}".format(self.selected_shortcut))
 			elif shortcuts:
 				self.selected_shortcut = shortcuts[0]["_id_"]
+				self.log("Select shortcut {}".format(self.selected_shortcut))
 			
 			for i in range(len(shortcuts)):
 				if shortcuts[i]["_id_"] == self.selected_shortcut:
 					shortcuts[i]["selected"] = "selected=\"selected\""
 				else:
 					shortcuts[i]["selected"] = ""
-				
-			
-			print(self.selected_shortcut)
+
 			if len(shortcuts) > 1:
 				self.setE("#-select-shortcuts", self.getTemplateV2("shortcuts", {"shortcuts": shortcuts}))
 				self.showE("#-select-shortcuts")
