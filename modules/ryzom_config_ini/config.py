@@ -188,8 +188,6 @@ class RyzomConfigIni(Module):
 			return shortcuts
 		else:
 			profiles = self.getProfilesFromIni()
-			print(self.userInfos)
-			print(profiles)
 			for shard in ("Atys", "Yubo", "Gingo"):
 				if shard in profiles and shard.lower() in self.userInfos and "name" in self.userInfos:
 					login = self.userInfos["game_access"]["tokenA"]

@@ -10,7 +10,7 @@ dd122581c8cd44d0227f9c305581ffcb4b6f1b46  modules/__init__.py
 66a8aa15be36df454b68587f149cc031c2b469aa  modules/module.py
 272b8535638598fd46163be1121999eb88ec0d1e  modules/ryzom_cfg/__init__.py
 11e66c118e6da05edbe52d6f8eda775603d57591  modules/ryzom_cfg/ryzomcfg.py
-985c6bf8555bf165377cee17c4ae9aac9fccc8d2  modules/ryzom_config_ini/config.py
+72f48869764921d13de184362426cfaba9491677  modules/ryzom_config_ini/config.py
 51f781cac8f77742fc2b007b6f922de26e2d6703  modules/ryzom_config_ini/configuration.html
 3061c75b08b28bc20947c9a398b406791eb15744  modules/ryzom_config_ini/edit_profile.html
 fe08d2521f5152236cf0841441997374116e8275  modules/ryzom_config_ini/edit_shortcut.html
@@ -27,7 +27,7 @@ dcc271cc6bab58b733e5cb6b930680d6cc730040  modules/ryzom_content_manager/main.css
 240f90180f3edf41aefb817f47de533c082d87e3  modules/ryzom_content_manager/menu.html
 7135efe640ec0e54f5a63ba4865ee876368b15a4  modules/ryzom_installer/header.html
 91258013da872719fb4a69f7bdfb7cde61d4afc9  modules/ryzom_installer/__init__.py
-5992758bbb69be3f72b00de369331ccff0e38fb6  modules/ryzom_installer/installer.py
+19327e9bf7f7da1b0cce9712053da47565822ae8  modules/ryzom_installer/installer.py
 51e60dd132620ad64138983df8d8c22994ae107f  modules/ryzom_installer/libopenal.so.1.i386
 ef1761c8a56829777b74d201e82dc83b5f608461  modules/ryzom_installer/libopenal.so.1.x86_64
 5b27190822be5664b350cbef39efece18b7fc96e  modules/ryzom_installer/main.css
@@ -43,7 +43,7 @@ bc738b851fb539dea0966ed2d65c3571c6fd0773  modules/ryzom_installer/ryzom_client_p
 051eaa63a6a0676e079ec7a46457249b53b4c7a9  modules/ryzom_news/__init__.py
 ca9267bc6e8fd2c9310787199824275394e78c0f  modules/ryzom_news/main.css
 25c92e71ff5380f2df91c27558ca4aaffb0458b5  modules/ryzom_news/news.py
-df4f099c80c9e13047d82c28fcfcbac6f20823a3  data/app.ini
+fb3d34c18c25f56c2567d12cb7da43b0f45551f8  data/app.ini
 9fc920392d9036b0638b918ba1211e9214c16258  data/arrow_left.png
 01e97cf772add939285750f2e9671d1e35cc132d  data/arrow_right.png
 b92ddf5149fdaa7f849536de5dfdf92406b9c782  data/bgA.jpg
