@@ -126,8 +126,16 @@ class RyzomConfigIni(Module):
 		for section in sections:
 			if section[:8] == "profile_":
 				profile = self.config.get(section)
-				domain = self.getDomainFromClientCfg(self.ryzom_roaming_path+os.sep+profile["folder"]+os.sep+"client.cfg")
-				shard = self.getShardName(domain)
+				domain = self.getDomainFromClientCfg(self.ryzom_roaming_path+os.sep+profile["folder"]+os.sep+"client.cfg", "None")
+				if domain == "None":
+					self.createProfileFolder(profile["folder"])
+					shard = ""
+				else:
+					shard = self.getShardName(domain)
+				
+				if shard != profile["shard"]:
+					self.updateShardInProfile(profile["shard"], profile["folder"]);
+				
 				if not shard in self.profiles:
 					self.profiles[shard] = {}
 				self.profiles[shard][section] = (profile["name"], profile["folder"])
@@ -196,8 +204,7 @@ class RyzomConfigIni(Module):
 						self.shortcuts[profile_name]["_"+profile_name+"_"+char] = (char, args+"slot {}".format(i) , self.config.get("_"+profile_name+"_"+char, "disabled") == "1")
 		return self.shortcuts
 
-	def addDefaultProfile(self, shard):
-		
+	def addDefaultProfile(self, shard, folder=""):
 		i = 0
 		profile_shard = ""
 		folder = "{}".format(i)
@@ -220,20 +227,26 @@ class RyzomConfigIni(Module):
 		self.config.save()
 
 		if not profile_shard:
-			os.makedirs(self.ryzom_roaming_path+os.sep+folder)
-
-			servers = self.getServersFromIni()
-			if shard in servers:
-				root_location = servers[shard]
-			else:
-				root_location = ""
-
-			RyzomCfg = self.getModule("ryzom_cfg")
-			cfg = RyzomCfg.getCfg(self.ryzom_roaming_path+os.sep+folder+os.sep+"client.cfg", root_location)
-			cfg.update("Application", ["\""+self.getDomainName(shard)+"\"", "\"./client_ryzom_r.exe\"", "\"./\""])
-			cfg.save()
+			self.createProfileFolder(folder)
+			self.updateShardInProfile(shard, folder);
 
 		return pi, ("Default", shard, folder)
+
+	def createProfileFolder(self, folder):
+		if not p.isdir(self.ryzom_roaming_path+os.sep+folder):
+			os.makedirs(self.ryzom_roaming_path+os.sep+folder)
+
+	def updateShardInProfile(self, shard, folder):
+		servers = self.getServersFromIni()
+		if shard in servers:
+			root_location = servers[shard]
+		else:
+			root_location = ""
+		RyzomCfg = self.getModule("ryzom_cfg")
+		cfg = RyzomCfg.getCfg(self.ryzom_roaming_path+os.sep+folder+os.sep+"client.cfg", root_location)
+		cfg.update("Application", ["\""+self.getDomainName(shard)+"\"", "\"./client_ryzom_r.exe\"", "\"./\""])
+		cfg.save()
+	
 
 	def call_Close(self, none):
 		self.hideE("popup")
