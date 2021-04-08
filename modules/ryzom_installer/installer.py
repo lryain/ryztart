@@ -810,6 +810,7 @@ class RyzomInstaller(Module):
 			try:
 				self.userInfos = json.loads(userInfos)
 			except Exception as e:
+				self.error(e)
 				pass
 			
 		print(self.userInfos)

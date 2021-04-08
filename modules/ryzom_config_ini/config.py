@@ -154,6 +154,8 @@ class RyzomConfigIni(Module):
 		return self.profiles
 
 	def getShortcutsFromIni(self, filter_profile="", skip_disabled=False):
+		self.userInfos = self._getUserInfos()
+
 		self.shortcuts = {}
 		self.config.refresh()
 		sections = self.config.getSections()
