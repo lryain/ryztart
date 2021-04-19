@@ -126,6 +126,8 @@ class RyzomConfigIni(Module):
 		for section in sections:
 			if section[:8] == "profile_":
 				profile = self.config.get(section)
+				if not "folder" in profile:
+					continue
 				domain = self.getDomainFromClientCfg(self.ryzom_roaming_path+os.sep+profile["folder"]+os.sep+"client.cfg", "None")
 				if domain == "None":
 					self.createProfileFolder(profile["folder"])
@@ -165,6 +167,16 @@ class RyzomConfigIni(Module):
 				if not profile in self.shortcuts:
 					self.shortcuts[profile] = {}
 				shortcut = self.config.get(section)
+				
+				if not "name" in shortcut:
+					continue
+				
+				if not "args" in shortcut:
+					shortcut["args"] = ""
+					
+				if not "disabled" in shortcut:
+					shortcut["disabled"] = "0"
+				
 				if skip_disabled:
 					if shortcut["disabled"] == "1":
 						continue
@@ -191,7 +203,7 @@ class RyzomConfigIni(Module):
 		else:
 			profiles = self.getProfilesFromIni()
 			for shard in ("Atys", "Yubo", "Gingo"):
-				if shard in profiles and shard.lower() in self.userInfos and "name" in self.userInfos:
+				if shard in profiles and shard.lower() in self.userInfos and "name" in self.userInfos and "game_access" in self.userInfos:
 					login = self.userInfos["game_access"]["tokenA"]
 					password = self.userInfos["game_access"]["tokenB"]
 					args = "{} {} ".format(login, password)
