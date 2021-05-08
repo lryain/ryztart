@@ -31,16 +31,18 @@ class KyssUpdater():
 			return False
 
 		# The Gitlab way to update Kyss App
+		files_infos = []
+		files_hashes = []
 		if self.params["update_url"] == "https://gitlab.com":
 			import gitlab
-			gl = gitlab.Gitlab("https://gitlab.com")
-			project = gl.projects.get(self.params["update_project"])
+			try:
+				gl = gitlab.Gitlab("https://gitlab.com")
+				project = gl.projects.get(self.params["update_project"])
 			
-			files_infos = project.files.raw("files.info", ref=self.params["update_branch"]).decode("utf-8").split("\n")
-			files_hashes = project.files.raw("files.sha1", ref=self.params["update_branch"]).decode("utf-8").split("\n")
-		else:
-			files_infos = []
-			files_hashes = []
+				files_infos = project.files.raw("files.info", ref=self.params["update_branch"]).decode("utf-8").split("\n")
+				files_hashes = project.files.raw("files.sha1", ref=self.params["update_branch"]).decode("utf-8").split("\n")
+			except:
+				self.error("Gitlab not available")
 
 		files_sha1 = {}
 		for files_hash in files_hashes:

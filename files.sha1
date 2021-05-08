@@ -36,6 +36,7 @@ ef1761c8a56829777b74d201e82dc83b5f608461  modules/ryzom_installer/libopenal.so.1
 e3ae90995efd2c5ea5a030613a59acd3bcb38523  modules/ryzom_installer/profiles.html
 3d1a6ed114ab2d81eb4dbcf3a2145dc0a5ab4ae7  modules/ryzom_installer/progression.html
 fa594db10ce72cc7f27987d66180c37fb780baf9  modules/ryzom_installer/ryzom_client_patcher
+bc738b851fb539dea0966ed2d65c3571c6fd0773  modules/ryzom_installer/ryzom_client_patcher.exe
 331b0b5f650a39c2291b702c57433881c1e82d69  modules/ryzom_installer/RyzomClientPatcher
 bc738b851fb539dea0966ed2d65c3571c6fd0773  modules/ryzom_installer/ryzom_client_patcher.exe
 6e953ebcd0133e1225fd2e541b465c6525b80f04  modules/ryzom_installer/servers.html
@@ -43,7 +44,7 @@ bc738b851fb539dea0966ed2d65c3571c6fd0773  modules/ryzom_installer/ryzom_client_p
 051eaa63a6a0676e079ec7a46457249b53b4c7a9  modules/ryzom_news/__init__.py
 ca9267bc6e8fd2c9310787199824275394e78c0f  modules/ryzom_news/main.css
 25c92e71ff5380f2df91c27558ca4aaffb0458b5  modules/ryzom_news/news.py
-6c6b5bb0a2fd5da11f984a761b9287aceefdede0  data/app.ini
+1db80f45ea6c08a93e86c125cbbc1dd6cc261109  data/app.ini
 9fc920392d9036b0638b918ba1211e9214c16258  data/arrow_left.png
 01e97cf772add939285750f2e9671d1e35cc132d  data/arrow_right.png
 b92ddf5149fdaa7f849536de5dfdf92406b9c782  data/bgA.jpg
@@ -82,5 +83,5 @@ c74c16de268cc882e7e66a992475627cec75619e  data/update/kyss.py
 c6a7657f450cf577428d5267f87ca63b9de9cf46  data/update/kyss.pyv
 6c0fb610e8082c5b8df85ab5d4ce2463c63f97a9  data/update/ryztart.py
 fa63d99533786e953a8f3014ef17d603fb2087fc  data/update/ryztart.pyv
-e8fd106cfb0207244608625ce4c21a6738e1b5bd  data/update/self_updater.py
-1ee9eaa3991f6b7e3f52ce2852d5399d7610aa3f  data/update/self_updater.pyv
+50a5bcf794ba3a5a5d16ad991fdc3bbee41eb7dd  data/update/self_updater.py
+0550e0f7886e6cfd6299ffd1aea9bb7e0b8d40fb  data/update/self_updater.pyv

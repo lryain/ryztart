@@ -36,6 +36,7 @@ modules/ryzom_installer/not_valid_path.html 209 1606231692
 modules/ryzom_installer/profiles.html 208 1605977138
 modules/ryzom_installer/progression.html 137 1606267316
 modules/ryzom_installer/ryzom_client_patcher 4336000 1605704376
+modules/ryzom_installer/ryzom_client_patcher.exe 3702784 1605704376
 modules/ryzom_installer/RyzomClientPatcher 3954208 1610225159
 modules/ryzom_installer/ryzom_client_patcher.exe 3702784 1605704376
 modules/ryzom_installer/servers.html 205 1605977138
@@ -43,7 +44,7 @@ modules/ryzom_installer/shortcuts.html 226 1617445340
 modules/ryzom_news/__init__.py 47 1605704376
 modules/ryzom_news/main.css 130 1605704376
 modules/ryzom_news/news.py 333 1616435471
-data/app.ini 758 1618850287
+data/app.ini 758 1620471813
 data/arrow_left.png 8336 1616804591
 data/arrow_right.png 8375 1616804572
 data/bgA.jpg 216292 1605703763
@@ -82,5 +83,5 @@ data/update/kyss.py 5575 1616682323
 data/update/kyss.pyv 4 1616682323
 data/update/ryztart.py 2587 1617551678
 data/update/ryztart.pyv 4 1617551678
-data/update/self_updater.py 3287 1614946028
-data/update/self_updater.pyv 4 1614946028
+data/update/self_updater.py 3339 1620471813
+data/update/self_updater.pyv 4 1620471813
