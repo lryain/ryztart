@@ -7,7 +7,7 @@ modules/__init__.py 2 1593792960
 modules/installer/__init__.py 1502 1614246166
 modules/installer/installer.py 7531 1616689339
 modules/installer/window.py 7929 1614246166
-modules/module.py 13481 1620496601
+modules/module.py 13497 1620552077
 modules/ryzom_cfg/__init__.py 53 1612234495
 modules/ryzom_cfg/ryzomcfg.py 3259 1612234431
 modules/ryzom_config_ini/config.py 24929 1618850226
@@ -43,7 +43,7 @@ modules/ryzom_installer/shortcuts.html 226 1617445340
 modules/ryzom_news/__init__.py 47 1605704376
 modules/ryzom_news/main.css 130 1605704376
 modules/ryzom_news/news.py 354 1620487643
-data/app.ini 1102 1620551974
+data/app.ini 1102 1620552094
 data/arrow_left.png 8336 1616804591
 data/arrow_right.png 8375 1616804572
 data/bgA.jpg 216292 1605703763
