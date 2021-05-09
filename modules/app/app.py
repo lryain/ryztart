@@ -5,6 +5,7 @@ import queue
 import appdirs
 import pkgutil
 import threading
+import platform
 import subprocess
 from pathlib import Path
 from module import Module
@@ -34,7 +35,8 @@ class App(Module):
 		#		self.cryptkey = key_file.read()
 		#self.fernet = Fernet(self.cryptkey)
 
-	def initWebview(self, webview, window):
+	def initWebview(self, kyss, webview, window):
+		Module.kyss = kyss
 		self.links = {}
 		self.webview = webview
 		Module.window = window
@@ -46,6 +48,8 @@ class App(Module):
 
 	def loadModules(self):
 		Module.modules["app"] = self
+		self.getTranslations("app")
+
 		for (_, name, _) in pkgutil.iter_modules([os.path.join(Path(__file__).parent.parent.parent, "modules/")]):
 			self.log(name)
 			if name != "module" and name != "app":
@@ -225,11 +229,11 @@ class App(Module):
 
 	def call_OpenFolder(self, path):
 		print(sys.platform)
-		if sys.platform == "darwin":
+		if latform.system() ==  "Darwin":
 			subprocess.run(["open", "--", path])
-		elif sys.platform.startswith("linux"):
+		elif platform.system() == "Linux":
 			subprocess.run(["xdg-open", path])
-		elif sys.platform == "win32":
+		else:
 			subprocess.run(["explorer", path])
 
 	def onLoaded(self):

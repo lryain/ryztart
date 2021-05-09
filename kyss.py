@@ -53,6 +53,9 @@ class Kyss():
 		if self.config.has_section("kyss"):
 			self.params = dict(self.config.items("kyss"))
 
+		if self.config.has_section("langs"):
+			self.langs = dict(self.config.items("langs"))
+
 		if self.config.has_section("packages"):
 			self.packages = dict(self.config.items("packages"))
 
@@ -110,7 +113,7 @@ class Kyss():
 
 	def doSelfUpdate(self):
 		updater = KyssUpdater(self.params, self.progress)
-		updater.run()
+		updater.run(self)
 		print(c("cyan"), "-=== INIT MAIN MODULE", c("reset"))
 		try:
 			from args_parser import KyssArgsParser
@@ -158,7 +161,8 @@ class Kyss():
 		except:
 			window = webview.create_window(self.params["name"], js_api=app, width=int(width), height=int(height))
 
-		app.initWebview(webview, window)
+		app.initWebview(self, webview, window)
+		app.getTranslations("app")
 		app.loadModules()
 
 		window.loaded += app.onLoaded

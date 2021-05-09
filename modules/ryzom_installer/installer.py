@@ -102,50 +102,40 @@ class ClientInstaller(Module):
 		self.log("Starting Thread DownloadWorker")
 		while True:
 			eid, patch_live_url, filename, patches, last_version, destination, unpack_to = self.download_queue.get()
-			if eid != "#finished":
-				self.log("Downloading {}...".format(filename))
-				self.setE("#-status", "Downloading: <span style='color: #ffffff'>{}</span>".format(filename))
-				self.setupE("#-status_%d" % eid, "style.backgroundColor", "\"white\"")
-				self._downloadAndInstallFile(eid, patch_live_url, filename, patches, last_version, destination, unpack_to)
-			else:
-				self.uncompress_queueB.put(("#finished", "", "", "", "", "", ""))
-				self.uncompress_queueA.put(("#finished", "", "", "", "", "", ""))
+			self.log("Downloading {}...".format(filename))
+			self.setE("#-status", "Downloading: <span style='color: #ffffff'>{}</span>".format(filename))
+			self.setupE("#-status_%d" % eid, "style.backgroundColor", "\"white\"")
+			self._downloadAndInstallFile(eid, patch_live_url, filename, patches, last_version, destination, unpack_to)
 			self.download_queue.task_done()
 	
 	def _uncompressFilesFromQueueA(self):
 		self.log("Starting Thread UncompressWorker A")
 		while True:
 			eid, destination, filename, compressed, wanted_sha1, unpack_to, mtime = self.uncompress_queueA.get()
-			if eid != "#finished":
-				self.log("Uncompress {}...".format(filename))
-				self.setE("#-status", "Uncompress <span style='color: #ffffff'>{}</span>...".format(filename))
-				self.setupE("#-status_%d" % eid, "style.backgroundColor", "\"yellow\"")
-				uncompressed = lzma.decompress(compressed)
-				self.setE("#-status", "Writing to disk <span style='color: #ffffff'>{}</span>...".format(filename))
-				local_sha1 = hashlib.sha1(uncompressed).hexdigest()
-				if local_sha1 == wanted_sha1:
-					self.log("Same sha1 {}".format(filename))
-					self.writedisk_queue.put((eid, destination, filename, uncompressed, unpack_to, mtime))
-				else:
-					self.error("Bad sha1 {}".format(filename))
+			self.log("Uncompress {}...".format(filename))
+			self.setE("#-status", "Uncompress <span style='color: #ffffff'>{}</span>...".format(filename))
+			self.setupE("#-status_%d" % eid, "style.backgroundColor", "\"yellow\"")
+			uncompressed = lzma.decompress(compressed)
+			self.setE("#-status", "Writing to disk <span style='color: #ffffff'>{}</span>...".format(filename))
+			local_sha1 = hashlib.sha1(uncompressed).hexdigest()
+			if local_sha1 == wanted_sha1:
+				self.log("Same sha1 {}".format(filename))
+				self.writedisk_queue.put((eid, destination, filename, uncompressed, unpack_to, mtime))
 			else:
-				self.writedisk_queue.put(("#finished", "", "", "", "", ""))
+				self.error("Bad sha1 {}".format(filename))
 			self.uncompress_queueA.task_done()
 
 	def _uncompressFilesFromQueueB(self):
 		self.log("Starting Thread UncompressWorker B")
 		while True:
 			eid, destination, filename, compressed, wanted_sha1, unpack_to, mtime = self.uncompress_queueB.get()
-			if eid != "#finished":
-				self.log("Uncompress {}".format(filename))
-				self.setE("#-status", "Uncompress <span style='color: #ffffff'>{}</span>...".format(filename))
-				self.setupE("#-status_%d" % eid, "style.backgroundColor", "\"yellow\"")
-				uncompressed = lzma.decompress(compressed)
-				local_sha1 = hashlib.sha1(uncompressed).hexdigest()
-				if local_sha1 == wanted_sha1:
-					self.writedisk_queue.put((eid, destination, filename, uncompressed, unpack_to, mtime))
-			else:
-				self.writedisk_queue.put(("#finished", "", "", "", "", ""))
+			self.log("Uncompress {}".format(filename))
+			self.setE("#-status", "Uncompress <span style='color: #ffffff'>{}</span>...".format(filename))
+			self.setupE("#-status_%d" % eid, "style.backgroundColor", "\"yellow\"")
+			uncompressed = lzma.decompress(compressed)
+			local_sha1 = hashlib.sha1(uncompressed).hexdigest()
+			if local_sha1 == wanted_sha1:
+				self.writedisk_queue.put((eid, destination, filename, uncompressed, unpack_to, mtime))
 			self.uncompress_queueB.task_done()
 
 	def _writediskFilesFromQueue(self):
@@ -154,28 +144,21 @@ class ClientInstaller(Module):
 		while True:
 			eid, destination, filename, uncompressed, unpack_to, mtime = self.writedisk_queue.get()
 			print(eid, destination, filename, unpack_to)
-			if eid != "#finished":
-				self.log("Writing {}".format(filename))
-				self.setE("#-status", "Writing to disk <span style='color: #ffffff'>{}</span>...".format(filename))
-				self.setupE("#-status_%d" % eid, "style.backgroundColor", "\"lightgreen\"")
-				if not unpack_to:
-					with open(destination+os.sep+"data"+os.sep+filename, "wb") as f:
-						f.write(uncompressed)
-					os.utime(destination+os.sep+"data"+os.sep+filename, (mtime, mtime))
-				else:
-					self.log("Unpack {}".format(filename))
-					self.setE("#-status", "Unpacking <span style='color: #ffffff'>{}</span>...".format(filename))
-					with open(destination+os.sep+"unpack"+os.sep+filename, "wb") as f:
-						f.write(uncompressed)
-					self._unpackFile(destination, filename, unpack_to)
-					os.utime(destination+os.sep+"unpack"+os.sep+filename, (mtime, mtime))
-				#self.setE("#-status", "Patched <span style='color: #ffffff'>{}</span>!".format(filename))
-				self.setupE("#-status_%d" % eid, "style.backgroundColor", "\"green\"")
+			self.log("Writing {}".format(filename))
+			self.setE("#-status", "Writing to disk <span style='color: #ffffff'>{}</span>...".format(filename))
+			self.setupE("#-status_%d" % eid, "style.backgroundColor", "\"lightgreen\"")
+			if not unpack_to:
+				with open(destination+os.sep+"data"+os.sep+filename, "wb") as f:
+					f.write(uncompressed)
+				os.utime(destination+os.sep+"data"+os.sep+filename, (mtime, mtime))
 			else:
-				self.need_finish -= 1
-				if self.need_finish == 0:
-					self.log("Update finished !");
-					self._setReadyToPlay()
+				self.log("Unpack {}".format(filename))
+				self.setE("#-status", "Unpacking <span style='color: #ffffff'>{}</span>...".format(filename))
+				with open(destination+os.sep+"unpack"+os.sep+filename, "wb") as f:
+					f.write(uncompressed)
+				self._unpackFile(destination, filename, unpack_to)
+				os.utime(destination+os.sep+"unpack"+os.sep+filename, (mtime, mtime))
+			self.setupE("#-status_%d" % eid, "style.backgroundColor", "\"green\"")
 			self.writedisk_queue.task_done()
 
 	def _getClientVersion(self):
@@ -189,7 +172,7 @@ class ClientInstaller(Module):
 		self.setE("#-button", "PLAY")
 		self.setE("#-tooltip", "Start playing Ryzom")
 		self.setupE("#-button", "onclick", "function() { pywebview.api.run('"+self.html_id+"', 'Play'); return false }")
-		self.setE("#-infos", "Ryzom is up to date to version {}".format(self.patch_version))
+		self.setE("#-infos", self._("ryzom_uptodate")+" {}".format(self.patch_version))
 		self.state = "waiting"
 
 	def _getPatchLiveUrl(self, domain):
@@ -358,6 +341,9 @@ class ClientInstaller(Module):
 			pass
 
 	def checkNeedUpdate(self, destination, domain):
+		if not self.download_queue.empty():
+			return
+
 		self.log("Cheking update in folder {} for {}".format(destination, domain))
 		if not p.isdir(destination):
 			self.error("No destination !")
@@ -509,7 +495,12 @@ class ClientInstaller(Module):
 				self.download_queue.put((eid, self._getPatchLiveUrl(domain), filename, patches_needed, version, self.patch_destination, unpack_to))
 				eid += 1
 		self.addToE("#-slots", "<div style='clear: both'></div>")
-		self.download_queue.put(("#finished", "", "", "", "", "", "")) # Element to say : its the latest
+		self.download_queue.join()
+		self.uncompress_queueA.join()
+		self.uncompress_queueB.join()
+		self.writedisk_queue.join()
+		self.log("Update finished !");
+		self._setReadyToPlay()
 
 
 class RyzomInstaller(Module):
@@ -664,9 +655,9 @@ class RyzomInstaller(Module):
 
 	def call_LogIn(self, arg=""):
 		try:
-			self.authWindow = Module.webview.create_window("Ryzom Connexion", icon="data/icon", url="https://me.ryzom.com/api/oauth/authorize?response_type=code&client_id=ryztart&redirect_uri=https%3A%2F%2Fme.ryzom.com%2Fapi%2Foauth%2Fcallback&scope=ryztart&state=ryztart")
+			self.authWindow = Module.webview.create_window("Ryzom Connexion", icon="data/icon", url="https://me.ryzom.com/api/oauth/authorize?response_type=code&client_id=ryztart&redirect_uri=https%3A%2F%2Fme.ryzom.com%2Fapi%2Foauth%2Fcallback&scope=ryztart&state=ryztart&lang="+self.getLang())
 		except:
-			self.authWindow = Module.webview.create_window("Ryzom Connexion", url="https://me.ryzom.com/api/oauth/authorize?response_type=code&client_id=ryztart&redirect_uri=https%3A%2F%2Fme.ryzom.com%2Fapi%2Foauth%2Fcallback&scope=ryztart&state=ryztart")
+			self.authWindow = Module.webview.create_window("Ryzom Connexion", url="https://me.ryzom.com/api/oauth/authorize?response_type=code&client_id=ryztart&redirect_uri=https%3A%2F%2Fme.ryzom.com%2Fapi%2Foauth%2Fcallback&scope=ryztart&state=ryztart&lang="+self.getLang())
 		try:
 			self.authWindow.on_top = True
 		except:

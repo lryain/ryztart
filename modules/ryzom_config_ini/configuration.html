@@ -1,18 +1,18 @@
 <div id="ryzom_config_ini-config">
 	<div id="ryzom_config_ini-config-header">
 		<a class="tooltip-hover menubutton {{selected_servers}}" href="#" onclick="pywebview.api.run('ryzom_config_ini', 'DisplayConfigServers'); return false">
-			SERVERS
-		<span class="tooltip">Manage Ryzom installations</span>
+			{{>servers}}
+		<span class="tooltip">{{>manage_servers}}</span>
 		</a>
 
 		<a class="tooltip-hover menubutton  {{selected_profiles}}" href="#" onclick="pywebview.api.run('ryzom_config_ini', 'DisplayConfigProfiles'); return false">
-			PROFILES
-		<span class="tooltip">Manage Ryzom profiles</span>
+			{{>profiles}}
+		<span class="tooltip">{{>manage_profiles}}</span>
 		</a>
 
 		<a class="tooltip-hover menubutton {{selected_shortcuts}}" href="#" onclick="pywebview.api.run('ryzom_config_ini', 'DisplayConfigShortcuts'); return false">
-			SHORTCUTS
-		<span class="tooltip">Manage Shortcuts for fast connexions</span>
+			{{>shortcuts}}
+		<span class="tooltip">{{>manage_shortcuts}}</span>
 		</a>
 
 	</div>

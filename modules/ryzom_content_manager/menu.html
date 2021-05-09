@@ -2,21 +2,21 @@
 	<a href="#" onclick="pywebview.api.run('ryzom_content_manager', 'ShowRyzomPlay'); return false">
 		<img class="menu-icon" src="file:data/play.png" />
 	</a>
-	<span class="tooltip">Play RYZOM</span>
+	<span class="tooltip">{{>play_ryzom}}</span>
 </div>
 
 <div id="menu-ryzomchat" class="tooltip-hover">
 	<a href="#" onclick="pywebview.api.run('ryzom_content_manager', 'ShowRyzomChat'); return false">
 		<img class="menu-icon" src="file:data/ryzomchat.png" />
 	</a>
-	<span class="tooltip">Talk in the Ryzom Chat</span>
+	<span class="tooltip">{{>ryzom_chat}}</span>
 </div>
 
 <div id="menu-me" class="tooltip-hover">
 	<a href="https://me.ryzom.com" target="_blank">
 		<img class="menu-icon" src="file:data/me.png" />
 	</a>
-	<span class="tooltip">Open Payment Account website</span>
+	<span class="tooltip">{{>me}}</span>
 </div>
 
 <div style="flex: auto"></div>
@@ -25,5 +25,5 @@
 	<a href="#" onclick="pywebview.api.run('ryzom_content_manager', 'ShowConfig'); return false">
 		<img class="menu-icon" src="file:data/config.png" />
 	</a>
-	<span class="tooltip">Manage Server locations, Profiles and Shortcuts</span>
+	<span class="tooltip">{{>config}}</span>
 </div>
