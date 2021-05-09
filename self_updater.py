@@ -50,7 +50,7 @@ class KyssUpdater():
 		if os.path.isdir(os.path.abspath(os.path.dirname(sys.argv[0]))+"/.git"):
 			if kyss:
 				# In dev mode, download the translations
-				and "wk" in kyss.langs:
+				if "wk" in kyss.langs:
 					wk_sentences = self.getTranslations("wk", kyss.langs["wk"])
 			
 				for lang, src in kyss.langs.items():

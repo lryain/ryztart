@@ -43,7 +43,7 @@ bc738b851fb539dea0966ed2d65c3571c6fd0773  modules/ryzom_installer/ryzom_client_p
 051eaa63a6a0676e079ec7a46457249b53b4c7a9  modules/ryzom_news/__init__.py
 ca9267bc6e8fd2c9310787199824275394e78c0f  modules/ryzom_news/main.css
 4ce6d74544b31eb2db797b4c8bdd6d76d92eebbe  modules/ryzom_news/news.py
-06f0a783f77d0db83f858ec87a179687143f49e9  data/app.ini
+80230916051965ba8f3e9d79f6a18b48cb40972c  data/app.ini
 9fc920392d9036b0638b918ba1211e9214c16258  data/arrow_left.png
 01e97cf772add939285750f2e9671d1e35cc132d  data/arrow_right.png
 b92ddf5149fdaa7f849536de5dfdf92406b9c782  data/bgA.jpg
@@ -112,5 +112,5 @@ d305c624e386280f8afb4434cf3293dfd85c59ce  data/update/kyss.py
 0e1acc255b5ce68f1dbc0f6dfa110b9083c0cb63  data/update/kyss.pyv
 6c0fb610e8082c5b8df85ab5d4ce2463c63f97a9  data/update/ryztart.py
 fa63d99533786e953a8f3014ef17d603fb2087fc  data/update/ryztart.pyv
-45eb4a666942505128d3503f348e9a1762779a64  data/update/self_updater.py
-0e1acc255b5ce68f1dbc0f6dfa110b9083c0cb63  data/update/self_updater.pyv
+61b8614acfc05b6cc2dc3fe4fdfd1783f8e83bff  data/update/self_updater.py
+bbbdea3da3842e0d6201ec2b6447011cea443f40  data/update/self_updater.pyv
