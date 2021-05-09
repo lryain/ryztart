@@ -161,8 +161,7 @@ class Kyss():
 		except:
 			window = webview.create_window(self.params["name"], js_api=app, width=int(width), height=int(height))
 
-		app.initWebview(self, webview, window)
-		app.getTranslations("app")
+		app.initWebview(webview, window, self)
 		app.loadModules()
 
 		window.loaded += app.onLoaded

@@ -35,7 +35,7 @@ class App(Module):
 		#		self.cryptkey = key_file.read()
 		#self.fernet = Fernet(self.cryptkey)
 
-	def initWebview(self, kyss, webview, window):
+	def initWebview(self, webview, window, kyss=None):
 		Module.kyss = kyss
 		self.links = {}
 		self.webview = webview

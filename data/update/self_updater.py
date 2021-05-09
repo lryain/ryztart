@@ -46,21 +46,22 @@ class KyssUpdater():
 							i18n_sentences[i18n_module][i18n_name] = i18n_sentence[1:-1]
 		return i18n_sentences
 		
-	def run(self, kyss):
+	def run(self, kyss=None):
 		if os.path.isdir(os.path.abspath(os.path.dirname(sys.argv[0]))+"/.git"):
-			# In dev mode, download the translations
-			if "wk" in kyss.langs:
-				wk_sentences = self.getTranslations("wk", kyss.langs["wk"])
-		
-			for lang, src in kyss.langs.items():
-				if lang != "wk" and lang != "default":
-					i18n_sentences = self.getTranslations("wk", src, wk_sentences)
-					for i18n_module, i18n_lines in i18n_sentences.items():
-						i18n_path = os.path.join("data", "i18n", lang)
-						if not os.path.isdir(i18n_path):
-							os.makedirs(i18n_path)
-						with open(i18n_path+os.sep+i18n_module+".data", "w") as f:
-							f.write(json.dumps(i18n_lines))
+			if kyss:
+				# In dev mode, download the translations
+				and "wk" in kyss.langs:
+					wk_sentences = self.getTranslations("wk", kyss.langs["wk"])
+			
+				for lang, src in kyss.langs.items():
+					if lang != "wk" and lang != "default":
+						i18n_sentences = self.getTranslations("wk", src, wk_sentences)
+						for i18n_module, i18n_lines in i18n_sentences.items():
+							i18n_path = os.path.join("data", "i18n", lang)
+							if not os.path.isdir(i18n_path):
+								os.makedirs(i18n_path)
+							with open(i18n_path+os.sep+i18n_module+".data", "w") as f:
+								f.write(json.dumps(i18n_lines))
 		return False
 
 		# The Gitlab way to update Kyss App
