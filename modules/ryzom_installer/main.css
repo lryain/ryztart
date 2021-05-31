@@ -50,7 +50,7 @@
 }
 
 
-#ryzom_installer-infos {
+#ryzom_installer-infos-box {
 	color: orange;
 	background-color: #000;
 	width: 492px;
@@ -201,3 +201,9 @@
 	background-color: #A6DBFF;
 }
 
+#ryzom_installer-check-button {
+	color: pink;
+	font-size: smaller;
+	text-decoration: underline;
+	text-align: right;
+}

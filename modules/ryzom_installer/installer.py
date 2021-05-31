@@ -180,26 +180,38 @@ class ClientInstaller(Module):
 			return "https://yubo.ryzom.com/patch_live/"
 		return "https://gingo.ryzom.com/patch_live/"
 
-	def _getPatchList(self, domain, destination):
-		# Get the patch version
+	def _getPatchVersion(self, domain, destination):
 		patch_live_url = self._getPatchLiveUrl(domain)
 		url = patch_live_url + "%s.version" % domain
-		
 		if not p.isdir(destination+os.sep+"unpack"):
 			os.makedirs(destination+os.sep+"unpack")
 
+		dist_version = self.downloadFile(url)
+		if dist_version:
+			try:
+				return int(dist_version.decode("utf-8").split(" ")[0])
+			except:
+				self.error("bad remote version")
+		return 0
+	
+	def _getLocalPatchVersion(self, domain, destination):
+		if p.isfile(destination+"/unpack/%s.version" % domain):
+			with open(destination+"/unpack/%s.version" % domain, "rb") as f:
+				try:
+					return int(f.read().decode("utf-8").split(" ")[0])
+				except:
+					self.error("bad local version")
+		return -1
+
+	def _getPatchList(self, domain, destination):
+		# Get the patch version
+		patch_live_url = self._getPatchLiveUrl(domain)
 		
-		with open(destination+"/unpack/%s.version" % domain, "wb") as f:
-			patch_version = self.downloadFile(url)
-			f.write(patch_version)
-			patch_version = int(patch_version.decode("utf-8").split(" ")[0])
-			
+		self.log("Patch Version : {}".format(self.patch_version))
+		xml = self.downloadFile(patch_live_url+"%05d/ryzom_%05d_debug.xml" % (self.patch_version, self.patch_version))
 		
-		self.log("Patch Version : {}".format(patch_version))
-		xml = self.downloadFile(patch_live_url+"%05d/ryzom_%05d_debug.xml" % (patch_version, patch_version))
-		
-		with open(destination+"/unpack/ryzom_%05d.idx" % patch_version, "wb") as f:
-			f.write(self.downloadFile(patch_live_url+"%05d/ryzom_%05d.idx" % (patch_version, patch_version)))
+		with open(destination+"/unpack/ryzom_%05d.idx" % self.patch_version, "wb") as f:
+			f.write(self.downloadFile(patch_live_url+"%05d/ryzom_%05d.idx" % (self.patch_version, self.patch_version)))
 		
 		root = ET.fromstring(xml)
 		total_files = 0
@@ -223,8 +235,7 @@ class ClientInstaller(Module):
 			for v in x.findall("_UnpackTo"):
 				unpack_files[bnp_name] = v.get("value") #Unpack .ref files, not the bnps
 		
-		self.patch_version = patch_version
-		return (patch_version, files, total_files, unpack_files)
+		return (files, total_files, unpack_files)
 
 	def _checkDownloadedFileContent(self, filename, downloaded):
 		self.total_downloaded += downloaded
@@ -340,15 +351,25 @@ class ClientInstaller(Module):
 			#TODO: self.setE("#_status_%d" % eid, "<span style='color: red'>&#9632;</span><span class='tooltip'>%s</span>" % filename)
 			pass
 
-	def checkNeedUpdate(self, destination, domain):
-		if not self.download_queue.empty():
+	def checkNeedUpdate(self, destination, domain, force=False):
+		if not (self.download_queue.empty() and self.uncompress_queueA.empty() and self.uncompress_queueB.empty() and self.writedisk_queue.empty()):
 			return
 
 		self.log("Cheking update in folder {} for {}".format(destination, domain))
 		if not p.isdir(destination):
 			self.error("No destination !")
 			return
-		patch_version, files, total_files, unpack_files = self._getPatchList(domain, destination)
+		
+		# Check if need patch or not
+		self.patch_version = self._getPatchVersion(domain, destination)
+		self.local_version = self._getLocalPatchVersion(domain, destination)
+		
+		self.log("Remote patch version: {}, Local patch version: {}".format(self.patch_version, self.local_version))
+		if self.patch_version == self.local_version and not force:
+			self._setReadyToPlay()
+			return
+				
+		files, total_files, unpack_files = self._getPatchList(domain, destination)
 		patch_live_url = self._getPatchLiveUrl(domain)
 
 		self.workers = []
@@ -368,7 +389,7 @@ class ClientInstaller(Module):
 		
 		# Clean unpack
 		for filename in os.listdir(destination+os.sep+"unpack"):
-			if p.isfile(destination+os.sep+"unpack"+os.sep+filename) and not filename in self.unpackables and filename != "%s.version" % domain and filename != "ryzom_%05d.idx" % patch_version:
+			if p.isfile(destination+os.sep+"unpack"+os.sep+filename) and not filename in self.unpackables and filename != "%s.version" % domain and filename != "ryzom_%05d.idx" % self.patch_version:
 				try:
 					os.remove(destination+os.sep+"unpack"+os.sep+filename)
 				except:
@@ -386,7 +407,7 @@ class ClientInstaller(Module):
 				destination_file = destination+os.sep+"data"+os.sep+filename_no_ext
 				if filename in self.unpackables:
 					# Download lastest sha1
-					sha1 = self.downloadFile(patch_live_url+"%05d/%s.sha1" % (patch_version, filename_no_ext))
+					sha1 = self.downloadFile(patch_live_url+"%05d/%s.sha1" % (self.patch_version, filename_no_ext))
 					if p.isfile(destination+os.sep+"unpack"+os.sep+filename):
 						os.utime(destination+os.sep+"unpack"+os.sep+filename, (version[XML_FILETIME], version[XML_FILETIME]))
 						uncorrect_file = False
@@ -472,12 +493,15 @@ class ClientInstaller(Module):
 			self.patches_to_do = patches_to_do
 			self.setE("#-button", "UPDATE")
 			self.setE("#-tooltip", "Ryzom need an update. Click and wait")
-			patch_change = "to v{}".format(patch_version)
-			if current_version < patch_version:
+			patch_change = "to v{}".format(self.patch_version)
+			if current_version < self.patch_version:
 				patch_change = "from v{} ".format(current_version)+patch_change
 			self.setE("#-infos", "<span class='message'>Patching {}</span><br />{} file(s) need update. {} patche(s) to do".format(patch_change, len(patches_to_do), total_patches))
 			self.setupE("#-button", "onclick", "function() {{ pywebview.api.run('{}', 'Update', '{}'); return false }}".format(self.html_id, domain))
 		else:
+			if self.patch_version != self.local_version:
+				with open(destination+"/unpack/%s.version" % domain, "wb") as f:
+					f.write("{} {}".format(self.patch_version, self.patch_version).encode("utf-8"))
 			self._setReadyToPlay()
 	
 	def udpateFiles(self, domain):
@@ -500,6 +524,8 @@ class ClientInstaller(Module):
 		self.uncompress_queueB.join()
 		self.writedisk_queue.join()
 		self.log("Update finished !");
+		with open(destination+"/unpack/%s.version" % domain, "wb") as f:
+			f.write("{} {}".format(self.patch_version, self.patch_version))
 		self._setReadyToPlay()
 
 
@@ -519,8 +545,8 @@ class RyzomInstaller(Module):
 		if self.version < 2:
 			self.config.reset()
 			self.config.set("latest", "version", str(INI_LAST_VERSION))
-		self.clientIntaller = ClientInstaller()
-		self.clientIntaller.config = self.config
+		self.clientInstaller = ClientInstaller()
+		self.clientInstaller.config = self.config
 	
 	def getUsedZones(self):
 		return {"header": 1, "main": 500, "menu": 100}
@@ -592,9 +618,13 @@ class RyzomInstaller(Module):
 		#else:
 		self.state = "checking"
 		if platform.system() == "Darwin":
-			self.clientIntaller.checkNeedUpdate(server_location+"/Ryzom.app/Contents/Resources", domain)
+			self.server_location = server_location+"/Ryzom.app/Contents/Resources"
 		else:
-			self.clientIntaller.checkNeedUpdate(server_location, domain)
+			self.server_location = server_location
+		
+		self.domain = domain
+		self.log(self.server_location)
+		self.clientInstaller.checkNeedUpdate(self.server_location, self.domain)
 		self.state = "waiting"
 		
 	def call_SelectServer(self, shard):
@@ -644,7 +674,10 @@ class RyzomInstaller(Module):
 			
 		self.setE("#-button", "Please Wait...")
 		self.state = "updating"
-		self.clientIntaller.udpateFiles(domain)
+		self.clientInstaller.udpateFiles(domain)
+
+	def call_CheckNeedUpdate(self, arg=""):
+		self.clientInstaller.checkNeedUpdate(self.server_location, self.domain, True)
 
 	def call_OpenLoginPopup(self, args):
 		self.switchE("#-menu-content")
