@@ -524,7 +524,7 @@ class ClientInstaller(Module):
 		self.uncompress_queueB.join()
 		self.writedisk_queue.join()
 		self.log("Update finished !");
-		with open(destination+"/unpack/%s.version" % domain, "wb") as f:
+		with open(self.patch_destination+"/unpack/%s.version" % domain, "wb") as f:
 			f.write("{} {}".format(self.patch_version, self.patch_version))
 		self._setReadyToPlay()
 
