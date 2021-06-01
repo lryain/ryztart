@@ -7,15 +7,20 @@ import lzma
 import time
 import psutil
 import shutil
+import locale
 import appdirs
 import hashlib
 import platform
+import humanize
 import subprocess
+import datetime as dt
 import xml.etree.ElementTree as ET
 
 from os import path as p
 from queue import Queue
 from threading import Thread
+from pyquery import PyQuery as pq
+from dateutil import parser
 
 from module import _c, Module, ConfigIni
 
@@ -97,50 +102,40 @@ class ClientInstaller(Module):
 		self.log("Starting Thread DownloadWorker")
 		while True:
 			eid, patch_live_url, filename, patches, last_version, destination, unpack_to = self.download_queue.get()
-			if eid != "#finished":
-				self.log("Downloading {}...".format(filename))
-				self.setE("#-status", "Downloading: <span style='color: #ffffff'>{}</span>".format(filename))
-				self.setupE("#-status_%d" % eid, "style.backgroundColor", "\"white\"")
-				self._downloadAndInstallFile(eid, patch_live_url, filename, patches, last_version, destination, unpack_to)
-			else:
-				self.uncompress_queueB.put(("#finished", "", "", "", "", "", ""))
-				self.uncompress_queueA.put(("#finished", "", "", "", "", "", ""))
+			self.log("Downloading {}...".format(filename))
+			self.setE("#-status", "Downloading: <span style='color: #ffffff'>{}</span>".format(filename))
+			self.setupE("#-status_%d" % eid, "style.backgroundColor", "\"white\"")
+			self._downloadAndInstallFile(eid, patch_live_url, filename, patches, last_version, destination, unpack_to)
 			self.download_queue.task_done()
 	
 	def _uncompressFilesFromQueueA(self):
 		self.log("Starting Thread UncompressWorker A")
 		while True:
 			eid, destination, filename, compressed, wanted_sha1, unpack_to, mtime = self.uncompress_queueA.get()
-			if eid != "#finished":
-				self.log("Uncompress {}...".format(filename))
-				self.setE("#-status", "Uncompress <span style='color: #ffffff'>{}</span>...".format(filename))
-				self.setupE("#-status_%d" % eid, "style.backgroundColor", "\"yellow\"")
-				uncompressed = lzma.decompress(compressed)
-				self.setE("#-status", "Writing to disk <span style='color: #ffffff'>{}</span>...".format(filename))
-				local_sha1 = hashlib.sha1(uncompressed).hexdigest()
-				if local_sha1 == wanted_sha1:
-					self.log("Same sha1 {}".format(filename))
-					self.writedisk_queue.put((eid, destination, filename, uncompressed, unpack_to, mtime))
-				else:
-					self.error("Bad sha1 {}".format(filename))
+			self.log("Uncompress {}...".format(filename))
+			self.setE("#-status", "Uncompress <span style='color: #ffffff'>{}</span>...".format(filename))
+			self.setupE("#-status_%d" % eid, "style.backgroundColor", "\"yellow\"")
+			uncompressed = lzma.decompress(compressed)
+			self.setE("#-status", "Writing to disk <span style='color: #ffffff'>{}</span>...".format(filename))
+			local_sha1 = hashlib.sha1(uncompressed).hexdigest()
+			if local_sha1 == wanted_sha1:
+				self.log("Same sha1 {}".format(filename))
+				self.writedisk_queue.put((eid, destination, filename, uncompressed, unpack_to, mtime))
 			else:
-				self.writedisk_queue.put(("#finished", "", "", "", "", ""))
+				self.error("Bad sha1 {}".format(filename))
 			self.uncompress_queueA.task_done()
 
 	def _uncompressFilesFromQueueB(self):
 		self.log("Starting Thread UncompressWorker B")
 		while True:
 			eid, destination, filename, compressed, wanted_sha1, unpack_to, mtime = self.uncompress_queueB.get()
-			if eid != "#finished":
-				self.log("Uncompress {}".format(filename))
-				self.setE("#-status", "Uncompress <span style='color: #ffffff'>{}</span>...".format(filename))
-				self.setupE("#-status_%d" % eid, "style.backgroundColor", "\"yellow\"")
-				uncompressed = lzma.decompress(compressed)
-				local_sha1 = hashlib.sha1(uncompressed).hexdigest()
-				if local_sha1 == wanted_sha1:
-					self.writedisk_queue.put((eid, destination, filename, uncompressed, unpack_to, mtime))
-			else:
-				self.writedisk_queue.put(("#finished", "", "", "", "", ""))
+			self.log("Uncompress {}".format(filename))
+			self.setE("#-status", "Uncompress <span style='color: #ffffff'>{}</span>...".format(filename))
+			self.setupE("#-status_%d" % eid, "style.backgroundColor", "\"yellow\"")
+			uncompressed = lzma.decompress(compressed)
+			local_sha1 = hashlib.sha1(uncompressed).hexdigest()
+			if local_sha1 == wanted_sha1:
+				self.writedisk_queue.put((eid, destination, filename, uncompressed, unpack_to, mtime))
 			self.uncompress_queueB.task_done()
 
 	def _writediskFilesFromQueue(self):
@@ -149,28 +144,21 @@ class ClientInstaller(Module):
 		while True:
 			eid, destination, filename, uncompressed, unpack_to, mtime = self.writedisk_queue.get()
 			print(eid, destination, filename, unpack_to)
-			if eid != "#finished":
-				self.log("Writing {}".format(filename))
-				self.setE("#-status", "Writing to disk <span style='color: #ffffff'>{}</span>...".format(filename))
-				self.setupE("#-status_%d" % eid, "style.backgroundColor", "\"lightgreen\"")
-				if not unpack_to:
-					with open(destination+os.sep+"data"+os.sep+filename, "wb") as f:
-						f.write(uncompressed)
-					os.utime(destination+os.sep+"data"+os.sep+filename, (mtime, mtime))
-				else:
-					self.log("Unpack {}".format(filename))
-					self.setE("#-status", "Unpacking <span style='color: #ffffff'>{}</span>...".format(filename))
-					with open(destination+os.sep+"unpack"+os.sep+filename, "wb") as f:
-						f.write(uncompressed)
-					self._unpackFile(destination, filename, unpack_to)
-					os.utime(destination+os.sep+"unpack"+os.sep+filename, (mtime, mtime))
-				#self.setE("#-status", "Patched <span style='color: #ffffff'>{}</span>!".format(filename))
-				self.setupE("#-status_%d" % eid, "style.backgroundColor", "\"green\"")
+			self.log("Writing {}".format(filename))
+			self.setE("#-status", "Writing to disk <span style='color: #ffffff'>{}</span>...".format(filename))
+			self.setupE("#-status_%d" % eid, "style.backgroundColor", "\"lightgreen\"")
+			if not unpack_to:
+				with open(destination+os.sep+"data"+os.sep+filename, "wb") as f:
+					f.write(uncompressed)
+				os.utime(destination+os.sep+"data"+os.sep+filename, (mtime, mtime))
 			else:
-				self.need_finish -= 1
-				if self.need_finish == 0:
-					self.log("Update finished !");
-					self._setReadyToPlay()
+				self.log("Unpack {}".format(filename))
+				self.setE("#-status", "Unpacking <span style='color: #ffffff'>{}</span>...".format(filename))
+				with open(destination+os.sep+"unpack"+os.sep+filename, "wb") as f:
+					f.write(uncompressed)
+				self._unpackFile(destination, filename, unpack_to)
+				os.utime(destination+os.sep+"unpack"+os.sep+filename, (mtime, mtime))
+			self.setupE("#-status_%d" % eid, "style.backgroundColor", "\"green\"")
 			self.writedisk_queue.task_done()
 
 	def _getClientVersion(self):
@@ -184,7 +172,7 @@ class ClientInstaller(Module):
 		self.setE("#-button", "PLAY")
 		self.setE("#-tooltip", "Start playing Ryzom")
 		self.setupE("#-button", "onclick", "function() { pywebview.api.run('"+self.html_id+"', 'Play'); return false }")
-		self.setE("#-infos", "Ryzom is up to date to version {}".format(self.patch_version))
+		self.setE("#-infos", self._("ryzom_uptodate")+" {}".format(self.patch_version))
 		self.state = "waiting"
 
 	def _getPatchLiveUrl(self, domain):
@@ -192,26 +180,38 @@ class ClientInstaller(Module):
 			return "https://yubo.ryzom.com/patch_live/"
 		return "https://gingo.ryzom.com/patch_live/"
 
-	def _getPatchList(self, domain, destination):
-		# Get the patch version
+	def _getPatchVersion(self, domain, destination):
 		patch_live_url = self._getPatchLiveUrl(domain)
 		url = patch_live_url + "%s.version" % domain
-		
 		if not p.isdir(destination+os.sep+"unpack"):
 			os.makedirs(destination+os.sep+"unpack")
 
+		dist_version = self.downloadFile(url)
+		if dist_version:
+			try:
+				return int(dist_version.decode("utf-8").split(" ")[0])
+			except:
+				self.error("bad remote version")
+		return 0
+	
+	def _getLocalPatchVersion(self, domain, destination):
+		if p.isfile(destination+"/unpack/%s.version" % domain):
+			with open(destination+"/unpack/%s.version" % domain, "rb") as f:
+				try:
+					return int(f.read().decode("utf-8").split(" ")[0])
+				except:
+					self.error("bad local version")
+		return -1
+
+	def _getPatchList(self, domain, destination):
+		# Get the patch version
+		patch_live_url = self._getPatchLiveUrl(domain)
 		
-		with open(destination+"/unpack/%s.version" % domain, "wb") as f:
-			patch_version = self.downloadFile(url)
-			f.write(patch_version)
-			patch_version = int(patch_version.decode("utf-8").split(" ")[0])
-			
+		self.log("Patch Version : {}".format(self.patch_version))
+		xml = self.downloadFile(patch_live_url+"%05d/ryzom_%05d_debug.xml" % (self.patch_version, self.patch_version))
 		
-		self.log("Patch Version : {}".format(patch_version))
-		xml = self.downloadFile(patch_live_url+"%05d/ryzom_%05d_debug.xml" % (patch_version, patch_version))
-		
-		with open(destination+"/unpack/ryzom_%05d.idx" % patch_version, "wb") as f:
-			f.write(self.downloadFile(patch_live_url+"%05d/ryzom_%05d.idx" % (patch_version, patch_version)))
+		with open(destination+"/unpack/ryzom_%05d.idx" % self.patch_version, "wb") as f:
+			f.write(self.downloadFile(patch_live_url+"%05d/ryzom_%05d.idx" % (self.patch_version, self.patch_version)))
 		
 		root = ET.fromstring(xml)
 		total_files = 0
@@ -235,8 +235,7 @@ class ClientInstaller(Module):
 			for v in x.findall("_UnpackTo"):
 				unpack_files[bnp_name] = v.get("value") #Unpack .ref files, not the bnps
 		
-		self.patch_version = patch_version
-		return (patch_version, files, total_files, unpack_files)
+		return (files, total_files, unpack_files)
 
 	def _checkDownloadedFileContent(self, filename, downloaded):
 		self.total_downloaded += downloaded
@@ -352,12 +351,25 @@ class ClientInstaller(Module):
 			#TODO: self.setE("#_status_%d" % eid, "<span style='color: red'>&#9632;</span><span class='tooltip'>%s</span>" % filename)
 			pass
 
-	def checkNeedUpdate(self, destination, domain):
-		self.log("Cheking update in folder {}".format(destination))
+	def checkNeedUpdate(self, destination, domain, force=False):
+		if not (self.download_queue.empty() and self.uncompress_queueA.empty() and self.uncompress_queueB.empty() and self.writedisk_queue.empty()):
+			return
+
+		self.log("Cheking update in folder {} for {}".format(destination, domain))
 		if not p.isdir(destination):
 			self.error("No destination !")
 			return
-		patch_version, files, total_files, unpack_files = self._getPatchList(domain, destination)
+		
+		# Check if need patch or not
+		self.patch_version = self._getPatchVersion(domain, destination)
+		self.local_version = self._getLocalPatchVersion(domain, destination)
+		
+		self.log("Remote patch version: {}, Local patch version: {}".format(self.patch_version, self.local_version))
+		if self.patch_version == self.local_version and not force:
+			self._setReadyToPlay()
+			return
+				
+		files, total_files, unpack_files = self._getPatchList(domain, destination)
 		patch_live_url = self._getPatchLiveUrl(domain)
 
 		self.workers = []
@@ -377,7 +389,7 @@ class ClientInstaller(Module):
 		
 		# Clean unpack
 		for filename in os.listdir(destination+os.sep+"unpack"):
-			if p.isfile(destination+os.sep+"unpack"+os.sep+filename) and not filename in self.unpackables and filename != "%s.version" % domain and filename != "ryzom_%05d.idx" % patch_version:
+			if p.isfile(destination+os.sep+"unpack"+os.sep+filename) and not filename in self.unpackables and filename != "%s.version" % domain and filename != "ryzom_%05d.idx" % self.patch_version:
 				try:
 					os.remove(destination+os.sep+"unpack"+os.sep+filename)
 				except:
@@ -395,7 +407,7 @@ class ClientInstaller(Module):
 				destination_file = destination+os.sep+"data"+os.sep+filename_no_ext
 				if filename in self.unpackables:
 					# Download lastest sha1
-					sha1 = self.downloadFile(patch_live_url+"%05d/%s.sha1" % (patch_version, filename_no_ext))
+					sha1 = self.downloadFile(patch_live_url+"%05d/%s.sha1" % (self.patch_version, filename_no_ext))
 					if p.isfile(destination+os.sep+"unpack"+os.sep+filename):
 						os.utime(destination+os.sep+"unpack"+os.sep+filename, (version[XML_FILETIME], version[XML_FILETIME]))
 						uncorrect_file = False
@@ -481,12 +493,15 @@ class ClientInstaller(Module):
 			self.patches_to_do = patches_to_do
 			self.setE("#-button", "UPDATE")
 			self.setE("#-tooltip", "Ryzom need an update. Click and wait")
-			patch_change = "to v{}".format(patch_version)
-			if current_version < patch_version:
+			patch_change = "to v{}".format(self.patch_version)
+			if current_version < self.patch_version:
 				patch_change = "from v{} ".format(current_version)+patch_change
 			self.setE("#-infos", "<span class='message'>Patching {}</span><br />{} file(s) need update. {} patche(s) to do".format(patch_change, len(patches_to_do), total_patches))
 			self.setupE("#-button", "onclick", "function() {{ pywebview.api.run('{}', 'Update', '{}'); return false }}".format(self.html_id, domain))
 		else:
+			if self.patch_version != self.local_version:
+				with open(destination+"/unpack/%s.version" % domain, "wb") as f:
+					f.write("{} {}".format(self.patch_version, self.patch_version).encode("utf-8"))
 			self._setReadyToPlay()
 	
 	def udpateFiles(self, domain):
@@ -504,13 +519,22 @@ class ClientInstaller(Module):
 				self.download_queue.put((eid, self._getPatchLiveUrl(domain), filename, patches_needed, version, self.patch_destination, unpack_to))
 				eid += 1
 		self.addToE("#-slots", "<div style='clear: both'></div>")
-		self.download_queue.put(("#finished", "", "", "", "", "", "")) # Element to say : its the latest
+		self.download_queue.join()
+		self.uncompress_queueA.join()
+		self.uncompress_queueB.join()
+		self.writedisk_queue.join()
+		self.log("Update finished !");
+		with open(self.patch_destination+"/unpack/%s.version" % domain, "wb") as f:
+			f.write("{} {}".format(self.patch_version, self.patch_version))
+		self._setReadyToPlay()
 
 
 class RyzomInstaller(Module):
 
 	def _init(self):
 		self.state = "waiting"
+		self.first_login = True
+		self.logged = False
 		self.servers = None
 		self.profiles = None
 		self.need_setup_main = False
@@ -521,11 +545,11 @@ class RyzomInstaller(Module):
 		if self.version < 2:
 			self.config.reset()
 			self.config.set("latest", "version", str(INI_LAST_VERSION))
-		self.clientIntaller = ClientInstaller()
-		self.clientIntaller.config = self.config
+		self.clientInstaller = ClientInstaller()
+		self.clientInstaller.config = self.config
 	
 	def getUsedZones(self):
-		return {"main": 500, "menu": 100}
+		return {"header": 1, "main": 500, "menu": 100}
 
 	def getRunningClients(self):
 		clients = []
@@ -594,15 +618,21 @@ class RyzomInstaller(Module):
 		#else:
 		self.state = "checking"
 		if platform.system() == "Darwin":
-			self.clientIntaller.checkNeedUpdate(server_location+"/Ryzom.app/Contents/Resources", domain)
+			self.server_location = server_location+"/Ryzom.app/Contents/Resources"
 		else:
-			self.clientIntaller.checkNeedUpdate(server_location, domain)
+			self.server_location = server_location
+		
+		self.domain = domain
+		self.log(self.server_location)
+		self.clientInstaller.checkNeedUpdate(self.server_location, self.domain)
 		self.state = "waiting"
 		
 	def call_SelectServer(self, shard):
+		self.log("Select shard {}".format(shard))
 		self.selectServer(shard)
 
 	def call_SelectProfile(self, profile):
+		self.log("Select profile {}".format(profile))
 		self.selected_shortcut = ""
 		self.setE("#-select-shortcuts", "")
 		self.hideE("#-select-shortcuts")
@@ -610,11 +640,22 @@ class RyzomInstaller(Module):
 		cfg_ini = self.getModule("ryzom_config_ini")
 		self.selected_profile = profile
 		shortcuts = cfg_ini.getShortcutsFromIni(profile, skip_disabled=True)
+		
 		if profile and shortcuts:
 			shortcuts = self.templatize(shortcuts, ("name", "args"))
-			if shortcuts:
+			if self.config.get(profile, "last_shortcut"):
+				self.selected_shortcut = self.config.get(profile, "last_shortcut")
+				self.log("Select last shortcut {}".format(self.selected_shortcut))
+			elif shortcuts:
 				self.selected_shortcut = shortcuts[0]["_id_"]
+				self.log("Select shortcut {}".format(self.selected_shortcut))
 			
+			for i in range(len(shortcuts)):
+				if shortcuts[i]["_id_"] == self.selected_shortcut:
+					shortcuts[i]["selected"] = "selected=\"selected\""
+				else:
+					shortcuts[i]["selected"] = ""
+
 			if len(shortcuts) > 1:
 				self.setE("#-select-shortcuts", self.getTemplateV2("shortcuts", {"shortcuts": shortcuts}))
 				self.showE("#-select-shortcuts")
@@ -633,20 +674,37 @@ class RyzomInstaller(Module):
 			
 		self.setE("#-button", "Please Wait...")
 		self.state = "updating"
-		self.clientIntaller.udpateFiles(domain)
+		self.clientInstaller.udpateFiles(domain)
+
+	def call_CheckNeedUpdate(self, arg=""):
+		self.clientInstaller.checkNeedUpdate(self.server_location, self.domain, True)
+
+	def call_OpenLoginPopup(self, args):
+		self.switchE("#-menu-content")
+
+	def call_LogOut(self, token=""):
+		self.logoutWindow = Module.webview.create_window("Ryzom Logout", url="https://me.ryzom.com/api/oauth/logout?access_token="+token)
+		self.logoutWindow.loaded += self.onLoadedLogoutWindow
+
+	def call_LogIn(self, arg=""):
+		try:
+			self.authWindow = Module.webview.create_window("Ryzom Connexion", icon="data/icon", url="https://me.ryzom.com/api/oauth/authorize?response_type=code&client_id=ryztart&redirect_uri=https%3A%2F%2Fme.ryzom.com%2Fapi%2Foauth%2Fcallback&scope=ryztart&state=ryztart&lang="+self.getLang())
+		except:
+			self.authWindow = Module.webview.create_window("Ryzom Connexion", url="https://me.ryzom.com/api/oauth/authorize?response_type=code&client_id=ryztart&redirect_uri=https%3A%2F%2Fme.ryzom.com%2Fapi%2Foauth%2Fcallback&scope=ryztart&state=ryztart&lang="+self.getLang())
+		try:
+			self.authWindow.on_top = True
+		except:
+			pass
+		self.authWindow.closed += self.onCloseAuthWindow
+		self.authWindow.loaded += self.onLoadedAuthWindow
+
 	
 	def call_Play(self, args):
-		#if self.state == "running":
-		#	return
-
 		cfg_ini = self.getModule("ryzom_config_ini")
 		
 		self.log("Selected [{}] [{}] [{}]".format(self.selected_shard, self.selected_profile, self.selected_shortcut))
 
 		print("START PLAYING")
-		#self.hideE("#-add-server")
-		#self.hideE("#-bar")
-		#self.hideE("#-button")
 		
 		profiles = cfg_ini.getProfilesFromIni(self.selected_shard)
 		shortcuts = cfg_ini.getShortcutsFromIni(self.selected_profile)
@@ -660,9 +718,13 @@ class RyzomInstaller(Module):
 			return
 
 		if self.selected_profile in profiles:
+			self.config.set(self.selected_profile, "last_shortcut", self.selected_shortcut)
+			self.config.save()
 			folder = profiles[self.selected_profile][1]
 		else:
 			folder = ""
+		
+		
 		
 		if self.selected_shortcut in shortcuts:
 			args = shortcuts[self.selected_shortcut][1]
@@ -685,7 +747,6 @@ class RyzomInstaller(Module):
 		
 		running_clients = self.getRunningClients()
 		for running_client in running_clients:
-			print(user_args, running_client[2])
 			if user_args[0] != "" and len(running_client[2]) > 3 and running_client[1] == folder and user_args[0] == running_client[2][3]:
 				self.setE("#-infos", "<span class='error'>Ryzom client with same account are already running!</span><br />".format(len(running_clients)+1))
 				return
@@ -700,9 +761,15 @@ class RyzomInstaller(Module):
 		elif platform.system() == "Darwin":
 			shell = False
 
+		if self.selected_shard == "Yubo":
+			client_args.append("--nopatch")
+			client_args.append("1")
+
 		self.log("Run in {}: {}".format(ryzom_path, " ".join(client_args)))
 		self.state = "running"
 		self.setE("#-infos", "{} Ryzom client(s) are running...<br />".format(len(running_clients)+1))
+	
+			
 		subprocess.run(client_args, cwd=ryzom_path, shell=shell)
 
 		#Module.window.restore()
@@ -713,10 +780,70 @@ class RyzomInstaller(Module):
 			self.setE("#-infos", "Ready to play!<br />")
 		else:
 			self.setE("#-infos", "{} Ryzom client(s) are running...<br />".format(running_clients))
-		#self.showE("#-bar")
-		#self.showE("#-button")
+
+	def onCloseAuthWindow(self):
+		self.setup()
+	
+	def onLoadedLogoutWindow(self):
+		self.logoutWindow.destroy()
+		self.setup()
+
+	def onLoadedAuthWindow(self):
+		print("DOOM is ready")
+		while self.authWindow:
+			try:
+				url = self.authWindow.get_current_url()
+			except:
+				return
+			
+			if url[:37] == "https://me.ryzom.com/api/oauth/bypass":
+				try:
+					self.authWindow.destroy()
+					self.setConfig("me", "uid", "skip")
+					self.setConfig("me", "token", "skip")
+				except:
+					pass
+				self.setup()
+			elif url[:38] == "https://me.ryzom.com/api/oauth/success":
+				token = self.authWindow.get_current_url().split("=")[1]
+				userInfos = self.downloadFile("https://me.ryzom.com/api/oauth/user?access_token="+token)
+				try:
+					userInfos = json.loads(userInfos)
+				except:
+					pass
+				self.setConfig("me", "uid", userInfos["id"])
+				self.setConfig("me", "token", token)
+				try:
+					self.authWindow.destroy()
+				except:
+					pass
+				self.setup()
+			else:
+				time.sleep(1)
 
 	def setup(self):
+		try:
+			humanize.i18n.activate(locale.getdefaultlocale()[0])
+		except:
+			pass
+
+		token = self.getConfig("me", "token")
+		self.userInfos = {"name": "", "result": "ko", "message": "bad json"}
+		if token and token != "skip":
+			userInfos = self.downloadFile("https://me.ryzom.com/api/oauth/user?access_token="+token)
+			try:
+				self.userInfos = json.loads(userInfos)
+			except Exception as e:
+				self.error(e)
+				pass
+			
+		print(self.userInfos)
+		if self.userInfos["result"] == "ko" and  token != "skip":
+			if self.first_login:
+				self.first_login = False
+				self.call_LogIn()
+				return
+
 		if self.state == "updating" or self.state == "checking":
 			return
 
@@ -727,8 +854,31 @@ class RyzomInstaller(Module):
 			time.sleep(1)
 			servers = self.getModule("ryzom_config_ini").getServersFromIni()
 
+		if self.userInfos["result"] == "ok":
+			if self.userInfos["subscription"]:
+				subtime = humanize.naturaldelta(parser.parse(self.userInfos["subscription"]["end"]) - dt.datetime.now())
+			else:
+				subtime = ""
+			tmpl = self.getTemplateV2("header", {
+				"username": self.userInfos["name"],
+				"f2p?": self.userInfos["premium"] == "f2p",
+				"premium?": self.userInfos["premium"] == "premium",
+				"subtime": subtime, 
+				"sub?": self.userInfos["subscription"] and self.userInfos["subscription"]["type"] == "sub",
+				"nosub?": self.userInfos["subscription"] and self.userInfos["subscription"]["type"] == "nosub",
+				"logged?": True,
+				"token" : token})
+		else:
+			tmpl = self.getTemplateV2("header", {
+				"notlogged?": True,
+			})
+		
+		self.setZone("header", tmpl)
+		self.showZone("header")
+
 		tmpl = self.getTemplateV2("main", {"button_label": "Checking..."})
 		self.setZone("main", tmpl)
+		
 		servers_tmpl = self.getTemplateV2("servers", {"servers": self.templatize(servers)})
 		self.setE("#-select-servers", servers_tmpl)
 		return self.selectServer("Atys")

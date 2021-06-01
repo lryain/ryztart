@@ -34,31 +34,41 @@ fi
 git add data/update/*
 
 
-FILES=$(git ls-tree -r $BRANCH --name-only  modules/ | sort)
+FILES=$(find modules/ | sort)
 for file in $FILES
 do
-	CHECK=$(git status -s $file)
-	if [[ ${CHECK:0:2} == " M" ]]
+	if [[ -f  $file ]]
 	then
-		grep $file files.info.last >> files.info
-		grep $file files.sha1.last >> files.sha1
-	else
-		stat --format="%n %s %Y" $file >> files.info
-		sha1sum $file >> files.sha1
+		CHECK=$(git status -s $file)
+		if [[ ${CHECK:0:2} == " M" ]] || [[ ${CHECK:0:2} == "A " ]]
+		then
+			grep $file files.info.last >> files.info
+			grep $file files.sha1.last >> files.sha1
+		elif [[ ${CHECK:0:2} != "??" ]]
+		then
+			echo "$file - ${CHECK:0:2}" 
+			stat --format="%n %s %Y" $file >> files.info
+			sha1sum $file >> files.sha1
+		fi
 	fi
 done
 
-FILES=$(git ls-tree -r $BRANCH --name-only  data/ | sort)
+FILES=$(find data/ | sort)
 for file in $FILES
-do	
-	CHECK=$(git status -s $file)
-	if [[ ${CHECK:0:2} == " M" ]]
+do
+	if [[ -f  $file ]]
 	then
-		grep $file files.info.last >> files.info
-		grep $file files.sha1.last >> files.sha1
-	else
-		stat --format="%n %s %Y" $file >> files.info
-		sha1sum $file >> files.sha1
+		CHECK=$(git status -s $file)
+		if [[ ${CHECK:0:2} == " M" ]] || [[ ${CHECK:0:2} == "A " ]]
+		then
+			grep $file files.info.last >> files.info
+			grep $file files.sha1.last >> files.sha1
+		elif [[ ${CHECK:0:2} != "??" ]]
+		then
+			echo "$file - ${CHECK:0:2}" 
+			stat --format="%n %s %Y" $file >> files.info
+			sha1sum $file >> files.sha1
+		fi
 	fi
 done
 

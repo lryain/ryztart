@@ -11,12 +11,18 @@
 <span id="ryzom_config_ini-shortcut-args-{{__id__}}" class="args {{disabled}} cycle-{{cycle}}">{{args}}</span>
 <span class="action cycle-{{cycle}}">
 	<a href="#" onclick="pywebview.api.run('ryzom_config_ini', 'EditShortcut', '{{__id__}}'); return false"><img src="file:data/edit.png" /></a>
-	&nbsp;
-	{{#remove?}}
+</span>
+<span class="action cycle-{{cycle}}">
+	{{#disable?}}
 		<a href="#" onclick="pywebview.api.run('ryzom_config_ini', 'EnableDisableShortcut', '{{__id__}}'); return false"><img id="ryzom_config_ini-shortcut-{{__id__}}" src="file:data/tick_on.png" /></a>
-	{{/remove?}}
-	{{#add?}}
+	{{/disable?}}
+	{{#enable?}}
 		<a href="#" onclick="pywebview.api.run('ryzom_config_ini', 'EnableDisableShortcut', '{{__id__}}'); return false"><img id="ryzom_config_ini-shortcut-{{__id__}}" src="file:data/tick_off.png" /></a>
-	{{/add?}}
+	{{/enable?}}
+</span>
+<span class="action cycle-{{cycle}}">
+	{{#remove?}}
+		<a href="#" onclick="pywebview.api.run('ryzom_config_ini', 'AskRemoveShortcut', ['{{__id__}}', '{{name}}']); return false"><img src="file:data/remove.png" /></a>
+	{{/remove?}}
 
 </span>

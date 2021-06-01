@@ -5,12 +5,12 @@ import queue
 import appdirs
 import pkgutil
 import threading
+import platform
 import subprocess
 from pathlib import Path
 from module import Module
 from base64 import b64decode
 from importlib import import_module
-#from cryptography.fernet import Fernet
 
 class App(Module):
 	dom_ready = False
@@ -20,32 +20,24 @@ class App(Module):
 
 	def exit(self):
 		print("EXIT")
+		
 		self.threadQueue.put(("STOP","","", False))
 
 	def _init(self):
 		self.threadQueue = queue.Queue()
-		#keyfilename = self._getConfigPath()+os.sep+"crypt.key"
-		#if not os.path.isfile(keyfilename):
-		#	self.cryptkey = Fernet.generate_key()
-		#	with open(keyfilename, "wb") as key_file:
-		#		key_file.write(self.cryptkey)
-		#else:
-		#with open(keyfilename, "rb") as key_file:
-		#		self.cryptkey = key_file.read()
-		#self.fernet = Fernet(self.cryptkey)
 
-	def initWebview(self, webview, window):
+	def initWebview(self, webview, window, kyss=None):
+		Module.kyss = kyss
 		self.links = {}
 		self.webview = webview
 		Module.window = window
-		#with open("data/pub.pem", "rb") as f:
-		#	self.key = RSA.importKey(f.read())
-		#self.key_verifier = PKCS1_v1_5.new(self.key)
 		self.log("Init")
 
 
 	def loadModules(self):
 		Module.modules["app"] = self
+		self.getTranslations("app")
+
 		for (_, name, _) in pkgutil.iter_modules([os.path.join(Path(__file__).parent.parent.parent, "modules/")]):
 			self.log(name)
 			if name != "module" and name != "app":
@@ -56,9 +48,8 @@ class App(Module):
 					module.instance.setApp(self, self.webview)
 
 	def stopModules(self):
-		self.saveConfig()
 		for name, module in Module.modules.items():
-			print(name)
+			print("Stoping...", name)
 			module.stop()
 
 	def getModule(self, name):
@@ -68,14 +59,6 @@ class App(Module):
 
 	def run(self, module, method, args="", signature=""):
 		url = Module.window.get_current_url()
-		if url and url[:8] != "file:///" :
-			#sign = b64decode(signature)
-			#digest = SHA256.new()
-			#digest.update((module+":"+method+":"+args).encode())
-			#verified = self.key_verifier.verify(digest, sign)
-			#assert verified, "Signature verification failed"
-			#print("Successfully verified message")
-			return
 		self.log("{}:{} {}".format(module, method, args)) 
 		if module in Module.modules:
 			Module.modules[module].call(method, args)
@@ -133,21 +116,6 @@ class App(Module):
 			self.prependToE(zone, "<div class=\"zone\" data-display=\"block\" style=\"display: none\" id=\"{}-{}\"></div>".format(zone, module))
 		else:
 			self.addToE(zone, "<div class=\"zone\" data-display=\"block\" style=\"display: none\" id=\"{}-{}\"></div>".format(zone, module))
-
-
-	def encrypt(self, text):
-		try:
-			#return self.fernet.encrypt(text.encode()).decode()
-			pass
-		except:
-			return text
-	
-	def decrypt(self, text):
-		try:
-			#return self.fernet.decrypt(text.encode()).decode()
-			pass
-		except:
-			return text
 
 	def call_Refresh(self, args=""):
 		if Module.window._is_http_server:
@@ -218,11 +186,11 @@ class App(Module):
 
 	def call_OpenFolder(self, path):
 		print(sys.platform)
-		if sys.platform == "darwin":
+		if latform.system() ==  "Darwin":
 			subprocess.run(["open", "--", path])
-		elif sys.platform.startswith("linux"):
+		elif platform.system() == "Linux":
 			subprocess.run(["xdg-open", path])
-		elif sys.platform == "win32":
+		else:
 			subprocess.run(["explorer", path])
 
 	def onLoaded(self):
@@ -230,12 +198,8 @@ class App(Module):
 		Module.window.loaded -= self.onLoaded
 	
 	def onClosing(self):
-		print("Closing-----------------------------------------------------------------------------")
-		Module.StopAsked = True
-		self.stopModules()
-		#self.exit()
+		self.setConfig("app", "size", "{}x{}".format(Module.window.width, Module.window.height))
+		self.saveConfig()
 	
 	def onClosed(self):
-		print("Closed")
-		Module.StopAsked = True
-		self.stopModules()
+		pass

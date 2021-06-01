@@ -1,8 +1,11 @@
 import os
 import sys
 import time
+import json
 import shutil
 import hashlib
+import urllib3
+import certifi
 import platform
 
 def c(name):
@@ -24,23 +27,56 @@ class KyssUpdater():
 	def error(self, log):
 		print(c("red"), "[SelfUpdater]", log, c("reset"))
 
-	
-	def run(self):
+	def getTranslations(self, lang, src, default=None):
+		if default:
+			i18n_sentences = default.copy()
+		else:
+			i18n_sentences = {}
+		if src[:8] == "https://": # downloadable file
+			http = urllib3.PoolManager(cert_reqs="CERT_REQUIRED", ca_certs=certifi.where())
+			response = http.request("GET", src, preload_content=False)
+			if response.status == 200:
+				for line in response.read().decode("utf-8").split("\n"):
+					if line:
+						i18n_fullname, i18n_sentence = line.split("\t", 2)
+						i18n_module, i18n_name = i18n_fullname.split(".")
+						if not i18n_module in i18n_sentences:
+							i18n_sentences[i18n_module] = {}
+						if i18n_sentence != "[]":
+							i18n_sentences[i18n_module][i18n_name] = i18n_sentence[1:-1]
+		return i18n_sentences
+		
+	def run(self, kyss=None):
 		if os.path.isdir(os.path.abspath(os.path.dirname(sys.argv[0]))+"/.git"):
-			#self.progress.setValue(90, "DEVELOPER GIT PROJECT: no update")
-			return False
+			if kyss:
+				# In dev mode, download the translations
+				if "wk" in kyss.langs:
+					wk_sentences = self.getTranslations("wk", kyss.langs["wk"])
+			
+				for lang, src in kyss.langs.items():
+					if lang != "wk" and lang != "default":
+						i18n_sentences = self.getTranslations("wk", src, wk_sentences)
+						for i18n_module, i18n_lines in i18n_sentences.items():
+							i18n_path = os.path.join("data", "i18n", lang)
+							if not os.path.isdir(i18n_path):
+								os.makedirs(i18n_path)
+							with open(i18n_path+os.sep+i18n_module+".data", "w") as f:
+								f.write(json.dumps(i18n_lines))
+		return False
 
 		# The Gitlab way to update Kyss App
+		files_infos = []
+		files_hashes = []
 		if self.params["update_url"] == "https://gitlab.com":
 			import gitlab
-			gl = gitlab.Gitlab("https://gitlab.com")
-			project = gl.projects.get(self.params["update_project"])
+			try:
+				gl = gitlab.Gitlab("https://gitlab.com")
+				project = gl.projects.get(self.params["update_project"])
 			
-			files_infos = project.files.raw("files.info", ref=self.params["update_branch"]).decode("utf-8").split("\n")
-			files_hashes = project.files.raw("files.sha1", ref=self.params["update_branch"]).decode("utf-8").split("\n")
-		else:
-			files_infos = []
-			files_hashes = []
+				files_infos = project.files.raw("files.info", ref=self.params["update_branch"]).decode("utf-8").split("\n")
+				files_hashes = project.files.raw("files.sha1", ref=self.params["update_branch"]).decode("utf-8").split("\n")
+			except:
+				self.error("Gitlab not available")
 
 		files_sha1 = {}
 		for files_hash in files_hashes:

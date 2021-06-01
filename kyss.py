@@ -53,6 +53,9 @@ class Kyss():
 		if self.config.has_section("kyss"):
 			self.params = dict(self.config.items("kyss"))
 
+		if self.config.has_section("langs"):
+			self.langs = dict(self.config.items("langs"))
+
 		if self.config.has_section("packages"):
 			self.packages = dict(self.config.items("packages"))
 
@@ -64,7 +67,7 @@ class Kyss():
 
 
 		default_params = {"name": "My Kyss App", "author": "Me", "version_major": "0", "version_minor": "1",
-			"windows_gui": "", "linux_gui": "qt", "webview_geometry": "1024x780", "branch": "master"}
+			"windows_gui": "", "linux_gui": "qt", "webview_geometry": "1000x600", "branch": "master"}
 		for n,v in default_params.items():
 			if not n in self.params:
 				self.params[n] = v
@@ -110,7 +113,7 @@ class Kyss():
 
 	def doSelfUpdate(self):
 		updater = KyssUpdater(self.params, self.progress)
-		updater.run()
+		updater.run(self)
 		print(c("cyan"), "-=== INIT MAIN MODULE", c("reset"))
 		try:
 			from args_parser import KyssArgsParser
@@ -152,13 +155,20 @@ class Kyss():
 			self.window.quit()
 		
 		app = App()
-		width, height = self.params["webview_geometry"].split("x")
+		min_width, min_height = self.params["webview_geometry"].split("x")
+		size = app.getConfig("app", "size")
+		if size:
+			width, height = size.split("x")
+		else:
+			width, height = min_width, min_height
+		
+		
 		try:
-			window = webview.create_window(self.params["name"], icon="data/icon", js_api=app, width=int(width), height=int(height))
+			window = webview.create_window(self.params["name"], icon="data/icon", js_api=app, width=int(width), height=int(height), min_size=(int(min_width), int(min_height)))
 		except:
-			window = webview.create_window(self.params["name"], js_api=app, width=int(width), height=int(height))
+			window = webview.create_window(self.params["name"], js_api=app, width=int(width), height=int(height), min_size=(int(min_width), int(min_height)))
 
-		app.initWebview(webview, window)
+		app.initWebview(webview, window, self)
 		app.loadModules()
 
 		window.loaded += app.onLoaded

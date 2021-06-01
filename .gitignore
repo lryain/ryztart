@@ -17,3 +17,11 @@ errors.log
 stderr.log
 
 stdout.log
+
+.kyss.pyv
+
+.ryztart.pyv
+
+.self_updater.pyv
+
+log.log

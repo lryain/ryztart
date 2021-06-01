@@ -1,6 +1,7 @@
 import os
 import sys
 import glob
+import json
 import shutil
 import random
 import appdirs
@@ -26,6 +27,20 @@ class RyzomConfigIni(Module):
 			self.config.reset()
 			self.config.set("latest", "version", str(INI_LAST_VERSION))
 			self.config.save()
+	
+		self.userInfos = self._getUserInfos()
+	
+	def _getUserInfos(self):
+		token = self.getConfig("me", "token")
+		userInfos = {}
+		if token:
+			infos = self.downloadFile("https://me.ryzom.com/api/oauth/user?access_token="+token)
+			try:
+				userInfos = json.loads(infos)
+			except Exception as e:
+				print("ERROR", e)
+				pass
+		return userInfos
 	
 	def getUsedZones(self):
 		return {"main": 500}
@@ -97,9 +112,11 @@ class RyzomConfigIni(Module):
 		self.servers = {}
 		self.config.refresh()
 		sections = self.config.getSections()
-		for server in ("Atys", "Yubo", "Gingo"):
-			if server in sections:
-				self.servers[server] = self.config.get(server, "location")
+		for shard in ("Atys", "Yubo", "Gingo"):
+			if shard in sections:
+				self.servers[shard] = self.config.get(shard, "location")
+			elif shard.lower() in self.userInfos and "name" in self.userInfos:
+				self.servers[shard] = ""
 		return self.servers
 
 	def getProfilesFromIni(self, filter_shard=""):
@@ -109,23 +126,38 @@ class RyzomConfigIni(Module):
 		for section in sections:
 			if section[:8] == "profile_":
 				profile = self.config.get(section)
-				domain = self.getDomainFromClientCfg(self.ryzom_roaming_path+os.sep+profile["folder"]+os.sep+"client.cfg")
-				shard = self.getShardName(domain)
+				if not "folder" in profile:
+					continue
+				domain = self.getDomainFromClientCfg(self.ryzom_roaming_path+os.sep+profile["folder"]+os.sep+"client.cfg", "None")
+				if domain == "None":
+					self.createProfileFolder(profile["folder"])
+					shard = ""
+				else:
+					shard = self.getShardName(domain)
+				
+				if "shard" in profile and shard != profile["shard"]:
+					self.updateShardInProfile(profile["shard"], profile["folder"]);
+				
 				if not shard in self.profiles:
 					self.profiles[shard] = {}
 				self.profiles[shard][section] = (profile["name"], profile["folder"])
-				
-				#shard = self.config.get(section, "shard")
-				#if not shard:
-				#	shard = self.getShardName(self.config.get(section, "domain"))
 
 		if filter_shard:
 			if filter_shard in self.profiles:
 				return self.profiles[filter_shard]
 			return ()
+		else:
+			for shard in ("Atys", "Yubo", "Gingo"):
+				if not shard in self.profiles and shard.lower() in self.userInfos and "name" in self.userInfos:
+					name, profile = self.addDefaultProfile(shard)
+					if not shard in self.profiles:
+						self.profiles[shard] = {}
+					self.profiles[shard][name] = (profile[0], profile[2])
 		return self.profiles
 
 	def getShortcutsFromIni(self, filter_profile="", skip_disabled=False):
+		self.userInfos = self._getUserInfos()
+
 		self.shortcuts = {}
 		self.config.refresh()
 		sections = self.config.getSections()
@@ -135,6 +167,16 @@ class RyzomConfigIni(Module):
 				if not profile in self.shortcuts:
 					self.shortcuts[profile] = {}
 				shortcut = self.config.get(section)
+				
+				if not "name" in shortcut:
+					continue
+				
+				if not "args" in shortcut:
+					shortcut["args"] = ""
+					
+				if not "disabled" in shortcut:
+					shortcut["disabled"] = "0"
+				
 				if skip_disabled:
 					if shortcut["disabled"] == "1":
 						continue
@@ -142,36 +184,81 @@ class RyzomConfigIni(Module):
 
 		if filter_profile:
 			if filter_profile in self.shortcuts:
-				return self.shortcuts[filter_profile]
-			return ()
+				shortcuts = self.shortcuts[filter_profile]
+			else:
+				shortcuts = {}
+			profile_infos = self.config.get(filter_profile)
+			if "shard" in profile_infos:
+				shard = profile_infos["shard"].lower()
+			if shard in self.userInfos and "name" in self.userInfos:
+				login = self.userInfos["game_access"]["tokenA"]
+				password = self.userInfos["game_access"]["tokenB"]
+				args = "{} {} ".format(login, password)
+				if not skip_disabled or self.config.get("_"+filter_profile+"_all_chars", "disabled") != "1":
+					shortcuts["_"+filter_profile+"_all_chars"] = ("Characters Selection", args, self.config.get("_"+filter_profile+"_all_chars", "disabled") == "1")
+				for i, char in enumerate(self.userInfos[shard]):
+					if char and (not skip_disabled or self.config.get("_"+filter_profile+"_"+char, "disabled") != "1"):
+						shortcuts["_"+filter_profile+"_"+char] = (char, args+"slot {}".format(i), self.config.get("_"+filter_profile+"_"+char, "disabled") == "1")
+			return shortcuts
+		else:
+			profiles = self.getProfilesFromIni()
+			for shard in ("Atys", "Yubo", "Gingo"):
+				if shard in profiles and shard.lower() in self.userInfos and "name" in self.userInfos and "game_access" in self.userInfos:
+					login = self.userInfos["game_access"]["tokenA"]
+					password = self.userInfos["game_access"]["tokenB"]
+					args = "{} {} ".format(login, password)
+					profile_name = list(profiles[shard].keys())[0]
+					if not profile_name in self.shortcuts:
+						self.shortcuts[profile_name] = {}
+					self.shortcuts[profile_name]["_"+profile_name+"_all_chars"] = ("Characters Selection", args , self.config.get("_"+profile_name+"_all_chars", "disabled") == "1")
+					for i, char in enumerate(self.userInfos[shard.lower()]):
+						if char:
+							self.shortcuts[profile_name]["_"+profile_name+"_"+char] = (char, args+"slot {}".format(i) , self.config.get("_"+profile_name+"_"+char, "disabled") == "1")
 		return self.shortcuts
 
-	def addDefaultProfile(self, shard):
-		self.log(shard)
+	def addDefaultProfile(self, shard, folder=""):
 		i = 0
+		profile_shard = ""
 		folder = "{}".format(i)
-		while p.isdir(self.ryzom_roaming_path+os.sep+folder):
+		while True:
+			if p.isdir(self.ryzom_roaming_path+os.sep+folder):
+				domain = self.getDomainFromClientCfg(self.ryzom_roaming_path+os.sep+folder+os.sep+"client.cfg")
+				if domain:
+					profile_shard = self.getShardName(domain)
+					if profile_shard == shard:
+						break
+			else:
+				break
 			i += 1
 			folder = "{}".format(i)
-		os.makedirs(self.ryzom_roaming_path+os.sep+folder)
+
 		pi = "profile_{}".format(folder)
 		self.config.set(pi, "name", shard[0].upper()+shard[1:].lower())
 		self.config.set(pi, "shard", shard)
 		self.config.set(pi, "folder", folder)
 		self.config.save()
 
+		if not profile_shard:
+			self.createProfileFolder(folder)
+			self.updateShardInProfile(shard, folder);
+
+		return pi, ("Default", shard, folder)
+
+	def createProfileFolder(self, folder):
+		if not p.isdir(self.ryzom_roaming_path+os.sep+folder):
+			os.makedirs(self.ryzom_roaming_path+os.sep+folder)
+
+	def updateShardInProfile(self, shard, folder):
 		servers = self.getServersFromIni()
 		if shard in servers:
 			root_location = servers[shard]
 		else:
 			root_location = ""
-
 		RyzomCfg = self.getModule("ryzom_cfg")
 		cfg = RyzomCfg.getCfg(self.ryzom_roaming_path+os.sep+folder+os.sep+"client.cfg", root_location)
 		cfg.update("Application", ["\""+self.getDomainName(shard)+"\"", "\"./client_ryzom_r.exe\"", "\"./\""])
 		cfg.save()
-
-		return pi, ["Default", shard, folder]
+	
 
 	def call_Close(self, none):
 		self.hideE("popup")
@@ -213,7 +300,14 @@ class RyzomConfigIni(Module):
 		self.setup()
 	
 	def call_DisplayConfigServers(self, arg=""):
-		content = self.getTemplateV2("found_servers")
+		userInfos = self._getUserInfos()
+		ryzom_team = False
+		if userInfos:
+			print(userInfos)
+			ryzom_team = "yubo" in userInfos and userInfos["yubo"] != None
+
+		content = self.getTemplateV2("found_servers", {"ryzom_team?": ryzom_team})
+		
 		self.setZone("main", self.getTemplateV2("configuration", {"selected_servers": "selected", "title": "Manage your Ryzom Installations", "content": content}))
 		self.need_setup_main = True
 
@@ -230,22 +324,29 @@ class RyzomConfigIni(Module):
 				self.setMessage("Installation directory <strong>{}</strong> found in ryzom_installer.ini<br />".format(ryzom_intallation_path.replace("\\", "\\\\")))
 			else:
 				self.setMessage("Please choose a folder where install Ryzom<br />")
-				ryzom_intallation_path = ryzom_default_path
 		else:
 			self.setMessage("Changing the Ryzom installation location will not move it but create a new one<br />")
 
+		if not ryzom_intallation_path:
+			ryzom_intallation_path = ryzom_default_path
+		
+		used_servers = ["Atys", "Yubo", "Gingo"]
 
-		for server in ("Atys", "Yubo", "Gingo"):
-			if servers and server in servers:
+		for server in used_servers:
+			if servers and server in servers and servers[server] != "":
 				path = servers[server]
 			else:
 				path = ryzom_intallation_path+os.sep+self.getDomainName(server)
+				print(path)
+				self.config.set(server, "location", path)
+				self.config.save()
 			if not p.isdir(path):
 				self.addToE("#-message", "<strong>{}</strong> installation not found or not valid. Using default one.<br />".format(path.replace("\\", "\\\\")))
 				path = ryzom_default_path+os.sep+self.getDomainName(server)
 			versions = self.getDomainVersionsFromPath(path)
 			self.setupE("#-"+server.lower()+"-path", "value", "\""+path.replace("\\", "\\\\")+"\"")
 			self.updatePathInformations(server.lower(), path, versions)
+		
 
 	def call_DisplayConfigProfiles(self, arg=""):
 		self.selected_profiles = {}
@@ -330,15 +431,16 @@ class RyzomConfigIni(Module):
 			else:
 				found_shortcut["folder_break?"] = {"name": profile_name}
 
+			found_shortcut["remove?"] = found_shortcut["__id__"][0] != "_"
 			if found_shortcut["disabled"]:
 				found_shortcut["cycle"] = "odd" if iB % 2 else "even"
-				found_shortcut["add?"] = {"id": found_shortcut["__id__"]}
+				found_shortcut["enable?"] = {"id": found_shortcut["__id__"]}
 				found_shortcut["disabled"] = "disabled"
 				iB += 1
 				shortcuts_htmlB += self.getTemplateV2("shortcut", found_shortcut)
 			else:
 				found_shortcut["cycle"] = "odd" if iA % 2 else "even"
-				found_shortcut["remove?"] = {"id": found_shortcut["__id__"]}
+				found_shortcut["disable?"] = {"id": found_shortcut["__id__"]}
 				iA += 1
 				shortcuts_htmlA += self.getTemplateV2("shortcut", found_shortcut)
 			found_shortcut["args"] = args
@@ -414,14 +516,35 @@ class RyzomConfigIni(Module):
 	def call_EnableDisableShortcut(self, shortcut_id):
 		img = self.getE("#-shortcut-{}".format(shortcut_id))
 		disable =  img["src"].split("/")[-1] == "tick_on.png"
-		if self.config.hasSection(shortcut_id):
-			self.config.set(shortcut_id, "disabled", "1" if disable else "0")
-			self.config.save()
-
-		if disable:
-			self.setupE("#-shortcut-{}".format(shortcut_id), "src", "\"file:data/tick_off.png\"")
+		if shortcut_id[0] == "_" and not disable:
+			self.config.remove(shortcut_id)
 		else:
-			self.setupE("#-shortcut-{}".format(shortcut_id), "src", "\"file:data/tick_on.png\"")
+			self.config.set(shortcut_id, "disabled", "1" if disable else "0")
+		self.config.save()
+		self.call_DisplayConfigShortcuts("")
+
+
+	def call_AskRemoveShortcut(self, args):
+		shortcut_id, shorcut_name = args
+		self.setE("popup", self.getTemplateV2("app:ask", {
+			"question": "Do you want really remove the shortcut {}?".format("<span class='bold orange'>"+shorcut_name+"</span>"),
+			"yes": "YES",
+			"no": "NO",
+			"module": "ryzom_config_ini",
+			"action": "RemoveShortcut",
+			"arg": shortcut_id,
+			}))
+		self.showE("popup")
+
+
+	def call_RemoveShortcut(self, args):
+		shortcut_id, confirm = args
+		if confirm == "1":
+			self.config.remove(shortcut_id)
+			self.config.save()
+		self.hideE("popup")
+		self.call_DisplayConfigShortcuts("")
+
 
 	def call_EditShortcut(self, shortcut_id=""):
 		self.setMessage("")

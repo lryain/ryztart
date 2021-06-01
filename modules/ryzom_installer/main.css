@@ -50,7 +50,7 @@
 }
 
 
-#ryzom_installer-infos {
+#ryzom_installer-infos-box {
 	color: orange;
 	background-color: #000;
 	width: 492px;
@@ -99,18 +99,111 @@
 	font-size: 0.8rem;
 }
 
-.ryzom_installer-username {
-	display: inline-block;
-	float: right;
-	padding: 15px;
+#ryzom_installer-header {
+	display: flex;
+	align-items: center;
+	flex-wrap: nowrap;
+	flex-direction: row;
 	color: black;
 	font-weight: bold;
 	font-family: Prosto One;
 	outline: none;
 	height: 40px;
-	line-height: 10px;
-	font-size: 16pt;
-	transition: 0.3s;
-	text-shadow: 1px 1px 2px white, 0 0 1em white, 0 0 0.2em white;
+	vertical-align: middle;
+	line-height: 24px;
+}
 
+#ryzom_installer-username {
+	flex: 1;
+	margin: 0 10px;
+	text-align: right;
+}
+
+#ryzom_installer-username-box {
+	display: flex;
+	align-items: center;
+	margin: 0;
+	font-size: 12pt;
+	color: orange;
+	text-align: right;
+	background-color: #222222;
+}
+
+#ryzom_installer-menu {
+	background-color: #222222;
+	padding: 10px 10px 10px 0;
+}
+
+#ryzom_installer-menu-content {
+	position: relative;
+	width: 150px;
+}
+
+#ryzom_installer-premium {
+	margin-right: 10px;
+	font-size: 9pt;
+	color: black;
+	font-weight: bold;
+	border: 1px solid #222222;
+	padding: 3px 5px;
+	border-radius: 4px;
+	background-color: #91C9FF;
+	font-family: fantasy;
+	line-height: normal;
+}
+
+#ryzom-installer-f2p {
+	font-size: 11pt;
+	font-family: Arial;
+	padding: 10px;
+	background-color: #00A9FF;
+	color: black;
+}
+
+
+#ryzom-installer-f2p:hover {
+	background-color: #7ED4FF;
+}
+
+#ryzom_installer-header img {
+	width: 24px;
+	vertical-align: bottom;
+}
+
+#ryzom_installer-logout {
+	display: block;
+	color: black;
+	text-align: center;
+	padding: 10px;
+	margin: -1px 0;
+	width: 130px;
+	border-radius: 0 0 7px 7px;
+	background-color: #7993AD;
+}
+
+#ryzom_installer-logout:hover {
+	background-color: #FFA6AC;
+}
+
+#ryzom_installer-login {
+	font-size: 10pt;
+	color: black;
+	padding: 5px;
+	margin: 2px;
+	border-radius: 4px;
+}
+
+#ryzom_installer-login img {
+	margin-right: 5px;
+}
+
+#ryzom_installer-login:hover {
+	background-color: #A6DBFF;
+}
+
+#ryzom_installer-check-button {
+	color: pink;
+	font-size: smaller;
+	text-decoration: underline;
+	text-align: right;
 }

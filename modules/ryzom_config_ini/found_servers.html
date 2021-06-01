@@ -4,6 +4,7 @@
 	<a href="#" onclick="pywebview.api.run('ryzom_config_ini', 'SelectRyzomPath', 'atys'); return false" class="imgbutton-blue">Select Another Folder</a>
 </div>
 <span id="ryzom_config_ini-atys-message" class="message"></span>
+{{#ryzom_team?}}
 <br />
 <h3 class="title-orange">This other servers are only for Ryzom Team</h3>
 <div>
@@ -17,16 +18,9 @@
 	<a href="#" onclick="pywebview.api.run('ryzom_config_ini', 'SelectRyzomPath', 'gingo'); return false" class="ryzom_config_ini-button">Select Another Folder</a>
 </div>
 <span id="ryzom_config_ini-gingo-message" class="message"></span>
+{{/ryzom_team?}}
 <br />
 <div style="justify-content: center">
 	<a href="#" onclick="pywebview.api.run('ryzom_config_ini', 'ValidateRyzomPaths', ''); return false" class="imgbutton">Validate</a>
 </div>
 
-<!--
-<div style="flex: 1"></div>
-<div>
-	<a id="ryzom_config_ini-advanced" onclick="document.getElementById('ryzom_config_ini-advanced-div').style.display='block'">Display Advanced Options (For members of the Ryzom Team)</a>
-</div>
-<div id="ryzom_config_ini-advanced-div">
-</div>
--->

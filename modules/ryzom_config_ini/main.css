@@ -23,7 +23,7 @@
 	display: grid;
 	align-content: start;
 	/*height: 100%;*/
-	grid-template-columns: 1fr auto 1fr 2fr auto;
+	grid-template-columns: 1fr auto 1fr 2fr auto auto auto;
 	grid-row-gap: 0;
 	overflow-y: auto;
 	margin: 10px 10px;

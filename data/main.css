@@ -26,35 +26,37 @@ body {
 
 #header {
 	display: flex;
-	background-color: orange;
 	flex-direction: row;
+	justify-content: space-between;
 	width: 100%;
-	overflow: hidden;
 	margin: 0;
 	padding-bottom: 10px;
 	height: 32px;
-	border-bottom: 1px solid #000000;
-	background-color: #fef8d4;
-	background-image: url(header.jpg);
-	background-repeat: no-repeat;
-	background-position: left;
+	background-image: url("header.jpg")
 }
 
 #title {
-	border-right: 0 !important;
-	padding-left: 5px;
-	flex: 1;
+	display: flex;
+	align-items: center;
+	padding: 0 10px;
+	font-weight: bold;
+	font-size: 22pt;
+	background-color: #444;
+	font-family: "Prosto One";
+	height: 40px;
+	vertical-align: middle;
+	color: #aaaaaa;
+	border: 1px solid black;
 }
 
 #title h1 {
 	font-family: Prosto One;
 	outline: none;
-	height: 40px;
-	line-height: 10px;
 	color: black;
+	padding-top: 12px;
 	font-size: 16pt;
 	transition: 0.3s;
-	text-shadow: 1px 1px 2px white, 0 0 1em white, 0 0 0.2em white;
+	text-shadow: 1px 1px 2px orange, 0 0 1em orange, 0 0 0.2em orange;
 
 }
 
@@ -74,10 +76,9 @@ body {
 #menu {
 	float: left;
 	display: flex;
-	margin: 0px 5px 10px 0;
 	border-radius: 0 0 5px 0;
-	padding: 10px;
-	background-color: #111;
+	background-color: #222;
+	background-image: url("menu.jpg")
 }
 
 #menu-open-icon {
@@ -90,24 +91,23 @@ body {
 #menu-content {
 	display: flex;
 	flex-direction: column;
+	justify-content: space-between;
 	height: 100%;
 }
 
 .menu-icon {
-	border: 1px solid #444;
-	background-color: #222;
-	border-radius: 5px;
+	padding: 15px;
+	margin: 0;
+	width: 48px;
 }
 
 .menu-icon:hover {
-	border: 1px solid #000;
-	background-color: orange;
+	background-color: rgba(1, 1, 1, 0.5);
 	cursor: pointer
 }
 
 #menu .selected .menu-icon  {
-	border: 1px solid #08c;
-	background-color: #08c;
+	background-color: rgba(0, 0, 0, 0.5);
 }
 
 
@@ -134,10 +134,8 @@ body {
 	background-color: #111;
 	font-family: 'Share Tech Mono';
 	color: lightgreen;
-	padding: 5px;
-	height: 15px;
-	margin-right: 10px;
-	border-radius: 0 5px 0 0;
+	padding: 3px;
+	height: 16px;
 }
 
 .hbox {
@@ -204,7 +202,18 @@ body {
 	text-align: center;
 }
 
+.tooltip-box {
+	position: relative;
+	margin: 0 auto;
+	width: 50%;
+}
+
 .tooltip {
+	position: absolute;
+	left: 5px;
+	top: 3px;
+	height: 1px;
+	min-height: 18px;
 	visibility: hidden;
 	color: white;
 	border: 1px solid orange;
@@ -213,16 +222,14 @@ body {
 	font-family: 'Prosto One';
 	text-align: center;
 	border-radius: 6px;
-	padding: 5px;
+	padding: 8px;
 	background-color: black;
-	position: absolute;
-	top: 5px;
-	right: 5px;
 	z-index: 1;
 }
 
 .tooltip-hover:hover .tooltip {
 	visibility: visible;
+
 }
 
 .warning {
@@ -270,6 +277,10 @@ background-color: #000000ff;
 	background-color: orange;
 	color: black;
 	margin-bottom: 5px;
+}
+
+.orange {
+	color: orange;
 }
 
 .title-orange {
@@ -356,6 +367,15 @@ background-color: #000000ff;
 
 .rounded {
 	border-radius: 5px;
+}
+
+
+#ask-question {
+	text-align: center;
+}
+
+#ask-answer {
+	text-align: center;
 }
 
 

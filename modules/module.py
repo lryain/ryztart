@@ -1,7 +1,9 @@
+import io
 import os
 import sys
 import re
 import html
+import json
 import string
 import locale
 import codecs
@@ -16,6 +18,20 @@ import configparser
 def _c(name):
 	codes = {"red": "31", "green": "32", "yellow": "33", "blue": "34", "magenta": "35", "cyan": "36", "white": "37", "reset": "39"}
 	return "\033["+codes[name]+"m"
+
+### Hack to show chevron undefined partials as untranslated sentences
+def get_partial(name, partials_dict, module, partials_ext):
+	"""Load a partial"""
+	if ":" in name:
+		module, name = name.split(":")
+
+	try:
+		# Maybe the partial is in the dictionary
+		return partials_dict[module][name]
+	except KeyError:
+		return "{"+module+"."+name+"}"
+	
+chevron.renderer._get_partial = get_partial
 
 class TemplateFormatter(string.Formatter):
 	def format_field(self, value, spec):
@@ -77,12 +93,15 @@ class ConfigIni:
 		self.config[section][name] = value
 		return self
 	
-	def remove(self, section, name):
-		self.config.remove_option(section, name)
+	def remove(self, section, name=None):
+		if name == None:
+			self.config.remove_section(section)
+		else:
+			self.config.remove_option(section, name)
 
 	
 	def save(self):
-		print("Save {}".format(self.file))
+		print("Save {}".format(self.file), self.config)
 		path = os.path.dirname(self.file)
 		if not os.path.isdir(path):
 			os.makedirs(path)
@@ -97,6 +116,7 @@ class Module:
 	window = None
 	js_in_queue = []
 	StopAsked = False
+	translations = {}
 
 	
 	def setAppInfos(name, author, version):
@@ -112,13 +132,11 @@ class Module:
 		self.html_id = self.id
 		self.links = {}
 		self.tf = TemplateFormatter()
-		self._init()
-
 		self.http = urllib3.PoolManager(cert_reqs="CERT_REQUIRED",  ca_certs=certifi.where())
 		if Module.config == None:
 			print("Reading {}...".format((self._getConfigPath()+"/prefs.cfg")))
 			Module.config = ConfigIni(self._getConfigPath()+"/prefs.cfg")
-
+		self._init()
 
 	def t_cycle(self, text, render):
 		result = int(render(text))
@@ -147,10 +165,17 @@ class Module:
 
 	def setApp(self, app, webview):
 		Module.app = app
+		Module.kyss = app.kyss
 		Module.webview = webview
+		self.getTranslations(self.id)
+
 
 	def getLang(self):
-		return locale.getdefaultlocale()[0].split("_")[0]
+		lang = locale.getdefaultlocale()[0].split("_")[0]
+		if Module.kyss and not lang in Module.kyss.langs:
+			return Module.kyss.langs["default"]
+
+		return lang
 
 	def setup(self):
 		pass
@@ -173,6 +198,29 @@ class Module:
 		else:
 			print("ERROR: no method call_{} in module {} found".format(method, self.id))
 
+	def _(self, name):
+		if ":" in name:
+			module, name = name.split(":")
+		else:
+			module = self.id
+		
+		if module in self.translations and name in self.translations[module]:
+			return self.translations[module][name]
+		else:
+			return "{"+module+"."+name+"}"
+		
+		
+	def getTranslations(self, module):
+		if not module in self.translations:
+			tr_file = "data/i18n/{}/{}.data".format(self.getLang(), module)
+			if os.path.isfile(tr_file):
+				with open(tr_file) as f:
+					self.translations[module] = json.loads(f.read())
+					return self.translations[module]
+		else:
+			return self.translations[module]
+		return {}
+
 	def getTemplateV2(self, name, values={}, partials={}):
 		if ":" in name:
 			module, name = name.split(":")
@@ -187,15 +235,10 @@ class Module:
 				if Module.base_url:
 					template = template.replace("file:", Module.base_url)
 
-				tr_file = "data/i18n/{}/{}.txt".format(self.getLang(), module)
-				if partials == {} and os.path.isfile(tr_file):
-					with open(tr_file) as f:
-						lines = f.read().split("\n")
-						for line in lines:
-							sline = line.split(":")
-							partials[sline[0].strip()] = sline[1].strip()
+				if partials == {}:
+					partials = self.translations
 
-				template = chevron.render(template, values, partials_dict=partials)
+				template = chevron.render(template, values, partials_dict=partials, partials_path=module)
 				return template
 
 		return "{} not found".format(filename)
