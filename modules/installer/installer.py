@@ -190,10 +190,7 @@ LD_LIBRARY_PATH=./python/usr/lib:./python/opt/python3.8/lib/python3.8/site-packa
 			if install_packages or custom_url_packages:
 				self._installWithPip(uninstall_packages, install_packages, custom_url_packages, install_dir)
 		else:
-			progress.setLabel("No Python Path")
 			progress.setValue(100, "-- no check --")
-
-		progress.stopIn(100)
-
+		progress.setValue(100, "OK")
 
 

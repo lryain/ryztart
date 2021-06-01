@@ -1,11 +1,11 @@
 modules/app/app.py 6289 1620576774
 modules/app/ask.html 439 1617445827
 modules/app/__init__.py 38 1594302720
-modules/args_parser/args_parser.py 196 1605892361
+modules/args_parser/args_parser.py 228 1622545739
 modules/args_parser/__init__.py 41 1605892355
 modules/__init__.py 2 1593792960
 modules/installer/__init__.py 1502 1614246166
-modules/installer/installer.py 7531 1616689339
+modules/installer/installer.py 7495 1622546169
 modules/installer/window.py 7929 1614246166
 modules/module.py 13510 1620576563
 modules/ryzom_cfg/__init__.py 53 1612234495
@@ -43,7 +43,7 @@ modules/ryzom_installer/shortcuts.html 226 1617445340
 modules/ryzom_news/__init__.py 47 1605704376
 modules/ryzom_news/main.css 130 1605704376
 modules/ryzom_news/news.py 354 1620487643
-data/app.ini 1102 1622476208
+data/app.ini 1102 1622546865
 data/arrow_left.png 8336 1616804591
 data/arrow_right.png 8375 1616804572
 data/bgA.jpg 216292 1605703763
@@ -108,8 +108,8 @@ data/star.png 2106 1616804236
 data/tick_off.png 6189 1606089802
 data/tick_on.png 7788 1606089782
 data/Uninstall.ico 22630 1616366335
-data/update/kyss.py 5909 1622475094
-data/update/kyss.pyv 4 1622475094
+data/update/kyss.py 14147 1622546865
+data/update/kyss.pyv 4 1622546865
 data/update.png 2186 1609958369
 data/update/ryztart.py 2587 1617551678
 data/update/ryztart.pyv 4 1617551678

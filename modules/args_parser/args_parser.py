@@ -1,11 +1,13 @@
 import os
 import sys
+import argparse
 
 from module import Module
 
 class KyssArgsParser(Module):
 
-	def parse(self, parser):
+	def parse(self):
 		self.log("Parsing args...")
 		# Please add here other args
-		return parser.parse_args()
+		parser = argparse.ArgumentParser()
+		return parser

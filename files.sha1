@@ -1,11 +1,11 @@
 7b71f80c1f650746b72654e2674deb7133065c52  modules/app/app.py
 e58a5dc1e3c61539f8fb2b127fab9212a22d1409  modules/app/ask.html
 5df7eeda1a42197b79c2d35725e88de76985adab  modules/app/__init__.py
-2093da380bd6ed0f630fd21a380cfe1506002dfa  modules/args_parser/args_parser.py
+e7aaadc6eb380d0479971653858fbc680a9022fd  modules/args_parser/args_parser.py
 58fae9c3e75c8453885ed7aca3ac3b5f6ff69ffe  modules/args_parser/__init__.py
 dd122581c8cd44d0227f9c305581ffcb4b6f1b46  modules/__init__.py
 89a05d7556b2dc0f77491a6c33445f6dbe949c9a  modules/installer/__init__.py
-124359370b0add236d03c0daa124894e58664824  modules/installer/installer.py
+ebb5efe66420560422e780d3b1a28612fcbaeec1  modules/installer/installer.py
 98a71ec44c07942c3333557713b8ce816ac23e46  modules/installer/window.py
 a458ebfdba1516c95e233bb5b0ceb2069b334a7d  modules/module.py
 272b8535638598fd46163be1121999eb88ec0d1e  modules/ryzom_cfg/__init__.py
@@ -43,7 +43,7 @@ bc738b851fb539dea0966ed2d65c3571c6fd0773  modules/ryzom_installer/ryzom_client_p
 051eaa63a6a0676e079ec7a46457249b53b4c7a9  modules/ryzom_news/__init__.py
 ca9267bc6e8fd2c9310787199824275394e78c0f  modules/ryzom_news/main.css
 4ce6d74544b31eb2db797b4c8bdd6d76d92eebbe  modules/ryzom_news/news.py
-17406b982a73b9e044a06b7600ff6312d931eea7  data/app.ini
+4e80b13fb085ecba05f30e92eed5b4d30949f511  data/app.ini
 9fc920392d9036b0638b918ba1211e9214c16258  data/arrow_left.png
 01e97cf772add939285750f2e9671d1e35cc132d  data/arrow_right.png
 b92ddf5149fdaa7f849536de5dfdf92406b9c782  data/bgA.jpg
@@ -108,8 +108,8 @@ da7c474d1ca6a640362d4edc2ef496d6776fb874  data/server.png
 ab0d89db7227417a1c15135708c5954ed9f1bc1b  data/tick_off.png
 6351d2f02f0ba9f93886d37a166100a26f91552d  data/tick_on.png
 3587b6541ac6f2c3c20f33e751d5d1840861b9ff  data/Uninstall.ico
-4493bc74321a6ad0383655627d486f85ee210330  data/update/kyss.py
-ecbecdec6cca62a1f38062198c81f4c19a3fa232  data/update/kyss.pyv
+0d0bb67f8dd18665a36abe476f45cb4266ab0178  data/update/kyss.py
+c0d2ca7b1e07ec8d85b04de0101e31e4ed9541bc  data/update/kyss.pyv
 9f09bc890f67aa96608ee954869bc26615d31176  data/update.png
 6c0fb610e8082c5b8df85ab5d4ce2463c63f97a9  data/update/ryztart.py
 fa63d99533786e953a8f3014ef17d603fb2087fc  data/update/ryztart.pyv
