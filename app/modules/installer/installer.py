@@ -155,7 +155,6 @@ LD_LIBRARY_PATH=./python/usr/lib:./python/opt/python'''+python_version+'''/lib/p
 		#self.check(packages, progress, install_dir)
 
 	def check(self, packages, progress, install_dir=""):
-		print(install_dir+os.sep+"python")
 		if os.path.isdir(install_dir+os.sep+"python"):
 			sys.path.append(install_dir+self._pythonPath())
 			pos = 98-(2*len(packages.keys()))

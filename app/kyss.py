@@ -38,7 +38,7 @@ import configparser
 from subprocess import Popen, PIPE
 from contextlib import redirect_stdout
 
-KYSS_VERSION=35 
+KYSS_VERSION=37
 
 open(".."+os.sep+"stdout.log", "w")
 open(".."+os.sep+"stderr.log", "w")
@@ -142,8 +142,7 @@ def kyss_main(local_updater_count):
 		k.log("DEV MODE : NO SELF PATCH")
 	else:
 		print(k.c("cyan"), "-=== CHECK INSTALLATION", k.c("reset"))
-		KyssProgressBar(doSelfUpdate, params)
-		KyssProgressBar(lambda progress, params: installer.check(packages, progress, os.path.abspath(os.getcwd()+os.sep+"..")), params)
+		KyssProgressBar(lambda progress, params: doSelfUpdate(progress, params, packages, installer, os.path.abspath(os.getcwd()+os.sep+"..")), params)
 		k.log("Check finished")
 
 	startWebApp(params)
@@ -194,7 +193,7 @@ def startWebApp(params):
 	kyssApp.exit()
 	print(k.c("red"), "Bye...")
 
-def doSelfUpdate(progress, params):
+def doSelfUpdate(progress, params, packages, installer, install_dir):
 	# The Gitlab way to update Kyss App
 	from kyssUtils import kyssUtils as k
 	
@@ -270,3 +269,4 @@ def doSelfUpdate(progress, params):
 			stats = os.stat(infos[0])
 			os.utime(infos[0], (int(infos[2]), int(infos[2])))
 			stats = os.stat(infos[0])
+	installer.check(packages, progress, install_dir)
