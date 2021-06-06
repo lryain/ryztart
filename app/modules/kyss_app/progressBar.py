@@ -88,7 +88,7 @@ if tkAvailable:
 			self.canvas.delete(self.info)
 			self.info = self.canvas.create_text(self.width/2, 10+self.height/2, font="Lucida 9", text=message, fill="white")
 			self.parent.update()
-			print(k.c("green")+"{}%".format(value)+k.c("green"), message, k.c("reset"))
+			#print(k.c("green")+"{}%".format(value)+k.c("green"), message, k.c("reset"))
 
 		def quit(self):
 			self.destroy()
@@ -116,7 +116,7 @@ else:
 					self.p.stdin.flush()
 				except:
 					pass
-				print(k.c("green")+"{}%".format(value)+k.c("green"), message, k.c("reset"))
+				#print(k.c("green")+"{}%".format(value)+k.c("green"), message, k.c("reset"))
 			
 			def quit(self):
 				pass
