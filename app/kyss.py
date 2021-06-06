@@ -134,6 +134,7 @@ def kyss_main(local_updater_count):
 		else:
 			print(k.c("cyan"), "-=== START INSTALLATION", k.c("reset"))
 			ktkw = KyssTkWindow(lambda progress, install_dir : installer.install(packages, progress, install_dir), params)
+			os.chdir(install_dir)
 	elif os.path.isdir(".."+os.sep+".git"):
 		k.log("DEV MODE : NO SELF PATCH")
 
