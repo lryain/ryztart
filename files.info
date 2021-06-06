@@ -1,4 +1,4 @@
-data/app.ini 1100 1623018692
+data/app.ini 1100 1623018740
 data/arrow_left.png 8336 1616804591
 data/arrow_right.png 8375 1616804572
 data/bottom.jpg 25291 1622902254
@@ -76,10 +76,11 @@ modules/args_parser/__init__.py 41 1605892355
 modules/__init__.py 1265 1622723365
 modules/installer/__init__.py 0 1622922887
 modules/installer/installer.py 8375 1623018414
+modules/installer/window.py 6968 1623018463
 modules/kyss_app/app.py 7553 1622922868
 modules/kyss_app/ask.html 439 1617445827
 modules/kyss_app/__init__.py 1263 1622967053
-modules/kyss_app/progressBar.py 4293 1623018674
+modules/kyss_app/progressBar.py 4288 1623018729
 modules/module.py 14703 1622913141
 modules/ryzom_cfg/__init__.py 53 1612234495
 modules/ryzom_cfg/ryzomcfg.py 3259 1612234431

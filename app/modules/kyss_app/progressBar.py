@@ -65,7 +65,7 @@ if tkAvailable:
 			fill_out = canvas.create_rectangle(0, 0, 0, height, fill="#333", outline=color)
 			canvas.coords(fill_out, (15, 15, width-15, 35))
 			self.fill_rec = canvas.create_rectangle(0, 10, 0, 10+height, fill=color, outline=color)
-			self.canvas.coords(self.fill_rec, (15, 15, 0, 35))
+			canvas.coords(self.fill_rec, (15, 15, 0, 35))
 			self.info = canvas.create_text(width/2, 10+height/2, font="Lucida 9", text="Preparing self update...", fill="white")
 			self.value = 0
 			self.canvas = canvas

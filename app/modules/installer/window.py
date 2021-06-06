@@ -124,7 +124,7 @@ class KyssTkWindow(tk.Tk):
 
 	def startFileChoose(self):
 		self._clearFrame()
-
+ 
 		self.label_value.set("Choose a path where install {}:".format(self.params["name"]))
 		
 		frame = tk.Frame(self.frame, bg="#222")
