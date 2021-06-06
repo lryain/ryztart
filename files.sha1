@@ -1,4 +1,4 @@
-20a20f9559e3ebbd788dd0d0da9d5cc952bb6952  ./data/app.ini
+11a9c880b3e45dc5b10d1c47b5238c93dbd5bb31  ./data/app.ini
 9fc920392d9036b0638b918ba1211e9214c16258  ./data/arrow_left.png
 01e97cf772add939285750f2e9671d1e35cc132d  ./data/arrow_right.png
 506d8bc9b613f436d1356a41c26cd8fe22fb1a3c  ./data/bottom.jpg
@@ -80,7 +80,7 @@ bd4778a3fb0ed12bae2801779f868ed69d363340  ./modules/installer/window.py
 66b1d88ff31b04a5d891aa90cf30a6f7a1e7419c  ./modules/kyss_app/app.py
 e58a5dc1e3c61539f8fb2b127fab9212a22d1409  ./modules/kyss_app/ask.html
 59d7d0f1bf855eea4fa93a8293eca2b5a1833e0b  ./modules/kyss_app/__init__.py
-b875dc0459eea560fff8db86a9ae8abfba3dd12f  ./modules/kyss_app/progressBar.py
+76f015c29260b077087aee924aa789073e45b54b  ./modules/kyss_app/progressBar.py
 b7686f567b469d85e5cc46b1921f5aa76251a77e  ./modules/module.py
 272b8535638598fd46163be1121999eb88ec0d1e  ./modules/ryzom_cfg/__init__.py
 11e66c118e6da05edbe52d6f8eda775603d57591  ./modules/ryzom_cfg/ryzomcfg.py
