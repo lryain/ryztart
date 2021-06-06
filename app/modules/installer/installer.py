@@ -155,15 +155,13 @@ LD_LIBRARY_PATH=./python/usr/lib:./python/opt/python'''+python_version+'''/lib/p
 		self.check(packages, progress, install_dir)
 
 	def check(self, packages, progress, install_dir=""):
-		if os.path.isdir(".."+os.sep+"python"):
+		if os.path.isdir(install_dir+os.sep+"python"):
 			sys.path.append(install_dir+self._pythonPath())
 			pos = 98-(2*len(packages.keys()))
 			local_packages = {}
 			for line in self._getPipList(install_dir).split("\n"):
 				sline = line.split(" ")
 				local_packages[sline[0].lower()] = sline[-1]
-			print(packages)
-			print(local_packages)
 			install_packages = []
 			uninstall_packages = []
 			custom_url_packages = []
@@ -186,7 +184,7 @@ LD_LIBRARY_PATH=./python/usr/lib:./python/opt/python'''+python_version+'''/lib/p
 				print(package, package_vesion, local_packages[package])
 				if int(package_vesion.replace(".", "")) > int(local_packages[package].replace(".", "")):
 					print(package,  package_vesion, local_packages[package], uninstall_before, package_url)
-					progress.setValue(pos, "Installing/Updating {}. Please wait...".format(package[0].upper()+package[1:]))
+					progress.setValue(pos, "Installing/Updating {} into {}. Please wait...".format(package[0].upper()+package[1:], install_dir))
 					
 					install_package = package+"=="+package_vesion
 			

@@ -196,6 +196,7 @@ def doSelfUpdate(progress, params):
 	# The Gitlab way to update Kyss App
 	from kyssUtils import kyssUtils as k
 	
+	print("Doing self update in {}".format(os.path.abspath(os.getcwd())))
 	files_infos = []
 	files_hashes = []
 	if params["update_url"] == "https://gitlab.com":
