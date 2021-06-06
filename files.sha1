@@ -1,4 +1,4 @@
-cf92b5fce02b00dc6ca3c3494d4b5f61049a7a07 data/app.ini
+7913f12c42f0bddcec1e1295a68e6180d23a4a22 data/app.ini
 9fc920392d9036b0638b918ba1211e9214c16258 data/arrow_left.png
 01e97cf772add939285750f2e9671d1e35cc132d data/arrow_right.png
 506d8bc9b613f436d1356a41c26cd8fe22fb1a3c data/bottom.jpg
@@ -67,7 +67,7 @@ ab0d89db7227417a1c15135708c5954ed9f1bc1b data/tick_off.png
 9f09bc890f67aa96608ee954869bc26615d31176 data/update.png
 da39a3ee5e6b4b0d3255bfef95601890afd80709 __init__.py
 616d50db8f46597244d1d5488e111e73676eeec5 kyssException.py
-8ad1523fc1118ab9f38ce47c6d6f9ca6c3658fcc kyss_init.py
+f928ce32c367784d32d46df7c47907b7917f124e kyss_init.py
 cc7fabfb5770f75bd59d706e4cdd99c097e846ed kyss.py
 da39a3ee5e6b4b0d3255bfef95601890afd80709 kyss.py.bak
 840a5bb635752a486fbf494a47562c160163a57e kyssUtils.py

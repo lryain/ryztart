@@ -58,4 +58,5 @@ if not os.path.isdir(".."+os.sep+".git"):
 else:
 	from kyss import KYSS_UPDATER_COUNT, kyss_main
 
+k.log("Starting kyss...")
 kyss_main(local_updater_count)
