@@ -229,13 +229,11 @@ def doSelfUpdate(progress, params):
 				if int(infos[1]) != stats.st_size or int(infos[2]) != stats.st_mtime:
 					if int(infos[1]) != stats.st_size:
 						k.warning("{} size error: {} vs {}...".format(infos[0], stats.st_size, infos[1]))
+						update_it = True
 					else:
-						if params["install"]:
-							continue
-						k.warning("{} mtime error: {} vs {}...".format(infos[0], stats.st_mtime, infos[2]))
-
-					update_it = True
-					need_log = True
+						if not params["install"]:
+							k.warning("{} mtime error: {} vs {}...".format(infos[0], stats.st_mtime, infos[2]))
+							update_it = True
 			else:
 				update_it = True
 			print(infos[0], files_sha1)
@@ -263,8 +261,6 @@ def doSelfUpdate(progress, params):
 					os.remove(infos[0]+".tmp")
 				except:
 					pass
-			elif need_log:
-				k.log("OK")
 
 			# Update modification time
 			stats = os.stat(infos[0])
