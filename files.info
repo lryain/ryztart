@@ -1,4 +1,4 @@
-./data/app.ini 1100 1622970446
+./data/app.ini 1100 1622971101
 ./data/arrow_left.png 8336 1616804591
 ./data/arrow_right.png 8375 1616804572
 ./data/bottom.jpg 25291 1622902254
@@ -67,8 +67,8 @@
 ./data/update.png 2186 1609958369
 ./__init__.py 0 1622912564
 ./kyssException.py 2678 1622932504
-./kyss_init.py 2124 1622967032
-./kyss.py 8779 1622970349
+./kyss_init.py 2267 1622970773
+./kyss.py 8786 1622970579
 ./kyss.py.bak 0 1622920153
 ./kyssUtils.py 1900 1622912923
 ./modules/args_parser/args_parser.py 228 1622550101

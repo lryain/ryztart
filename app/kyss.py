@@ -248,7 +248,7 @@ def doSelfUpdate(progress, params):
 					os.makedirs(dirname)
 
 				with open(infos[0]+".tmp","wb") as f:
-					project.files.raw(infos[0], ref=params["update_branch"], streamed=True, action=f.write)
+					project.files.raw("app/"+infos[0], ref=params["update_branch"], streamed=True, action=f.write)
 
 				with open(infos[0]+".tmp", "rb") as f:
 					downloaded_sha1 = hashlib.sha1(f.read()).hexdigest()

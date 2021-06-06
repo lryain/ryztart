@@ -33,6 +33,9 @@ done
 
 cd ..
 
+sed -i "s/ \\.\\///g" files.info
+sed -i "s/ \\.\\///g" files.sha1
+
 git add files.info
 git add files.sha1
 rm files.info.last

@@ -31,25 +31,28 @@ import certifi
 import shutil
 
 from kyss import KYSS_UPDATER_COUNT as local_updater_count
+from kyssUtils import kyssUtils as k
 
 if not os.path.isdir(".."+os.sep+".git"):
 	### Update Kyss ###
 	shutil.copyfile("kyss.py", "kyss.py.bak")
+	k.log("Updating kyss...")
 	try:
 		http = urllib3.PoolManager(cert_reqs="CERT_REQUIRED",  ca_certs=certifi.where())
 		response = http.request("GET", "https://gitlab.com/ulukyn/kyss/-/raw/main/kyss.py", timeout=0.5, preload_content=False)
-		print(response.status)
 	except:
-		print("Can't update")
-		pass
+		k.error("Can't update")
 	else:
 		if response.status == 200:
-			pass
 			with open("kyss.py", "wb") as f:
 				f.write(response.read())
+			k.log("Updated!")
+		else:
+			k.error("Can't update")
 	try:
 		from kyss import KYSS_UPDATER_COUNT, kyss_main
 	except:
+		k.error("Invalid new kyss file, back to previous version")
 		shutil.copyfile("kyss.py.bak", "kyss.py")
 		from kyss import KYSS_UPDATER_COUNT, kyss_main
 else:
