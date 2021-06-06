@@ -231,6 +231,8 @@ def doSelfUpdate(progress, params):
 					if int(infos[1]) != stats.st_size:
 						k.warning("{} size error: {} vs {}...".format(infos[0], stats.st_size, infos[1]))
 					else:
+						if params["install"]:
+							continue
 						k.warning("{} mtime error: {} vs {}...".format(infos[0], stats.st_mtime, infos[2]))
 
 					update_it = True
@@ -238,7 +240,7 @@ def doSelfUpdate(progress, params):
 			else:
 				update_it = True
 			
-			if not params["install"] and update_it and infos and infos[0] in files_sha1:
+			if update_it and infos and infos[0] in files_sha1:
 				k.error("Updating {}...".format(infos[0]))
 				
 				dirname = os.path.dirname(infos[0])
