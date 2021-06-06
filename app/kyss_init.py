@@ -30,8 +30,8 @@ import shutil
 import urllib3
 import certifi
 
-from kyss import KYSS_VERSION
-local_updater_count = KYSS_VERSION
+import kyss
+local_updater_count = kyss.KYSS_VERSION
 
 from kyssUtils import kyssUtils as k
 

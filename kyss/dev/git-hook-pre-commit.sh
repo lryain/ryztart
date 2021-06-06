@@ -12,6 +12,7 @@ mv files.sha1 files.sha1.last
 BRANCH=$(git branch --show-current)
 
 cd app
+rm -rf .cache/
 FILES=$(find . | sort)
 for file in $FILES
 do

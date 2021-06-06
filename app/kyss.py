@@ -136,14 +136,15 @@ def kyss_main(local_updater_count):
 			ktkw = KyssTkWindow(lambda progress, install_dir : installer.install(packages, progress, install_dir), params)
 			print(ktkw.install_dir)
 			os.chdir(ktkw.install_dir+os.sep+"app")
-	elif os.path.isdir(".."+os.sep+".git"):
-		k.log("DEV MODE : NO SELF PATCH")
-
-	print(k.c("cyan"), "-=== CHECK INSTALLATION", k.c("reset"))
 	params["install"] = Module.args.install == 1
-	KyssProgressBar(doSelfUpdate, params)
-	KyssProgressBar(lambda progress, params: installer.check(packages, progress, os.path.abspath(os.getcwd()+os.sep+"..")), params)
-	k.log("Check finished")
+	
+	if os.path.isdir(".."+os.sep+".git"):
+		k.log("DEV MODE : NO SELF PATCH")
+	else:
+		print(k.c("cyan"), "-=== CHECK INSTALLATION", k.c("reset"))
+		KyssProgressBar(doSelfUpdate, params)
+		KyssProgressBar(lambda progress, params: installer.check(packages, progress, os.path.abspath(os.getcwd()+os.sep+"..")), params)
+		k.log("Check finished")
 
 	startWebApp(params)
 
