@@ -95,7 +95,7 @@ if tkAvailable:
 		
 		def quit(self):
 			self.destroy()
-			tk.Tk.quit(self)
+			tk.Tk.quit()
 
 
 else:

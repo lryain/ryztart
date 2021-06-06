@@ -139,9 +139,8 @@ def kyss_main(local_updater_count):
 
 	print(k.c("cyan"), "-=== CHECK INSTALLATION", k.c("reset"))
 	params["install"] = Module.args.install == 1
-	kpb = KyssProgressBar(doSelfUpdate, params)
-	installer.check(packages, kpb, os.path.abspath(os.getcwd()+os.sep+".."))
-	kpb.quit()
+	KyssProgressBar(doSelfUpdate, params)
+	KyssProgressBar(lambda progress : installer.check(packages, progress, os.path.abspath(os.getcwd()+os.sep+".."), params)
 	k.log("Check finished")
 
 	startWebApp(params)
@@ -212,11 +211,11 @@ def doSelfUpdate(progress, params):
 	files_sha1 = {}
 	for files_hash in files_hashes:
 		sline = files_hash.split(" ")
-		if len(sline) == 3:
-			files_sha1[sline[2]] = sline[0]
+		if len(sline) == 2:
+			files_sha1[sline[1]] = sline[0]
 
 	total = len(files_infos)
-	processed = 0
+	processed = 0 
 	for file_info in files_infos:
 		infos = file_info.split(" ")
 		processed += 1
@@ -239,12 +238,13 @@ def doSelfUpdate(progress, params):
 					need_log = True
 			else:
 				update_it = True
-			
+			print(infos[0], files_sha1)
 			if update_it and infos and infos[0] in files_sha1:
-				k.error("Updating {}...".format(infos[0]))
+				k.log("Updating {}...".format(infos[0])) 
 				
 				dirname = os.path.dirname(infos[0])
-				if not os.path.isdir(dirname):
+
+				if dirname and not os.path.isdir(dirname):
 					os.makedirs(dirname)
 
 				with open(infos[0]+".tmp","wb") as f:
