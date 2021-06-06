@@ -30,7 +30,7 @@ import urllib3
 import certifi
 import shutil
 
-from kyss import KYSS_UPDATER_COUNT as local_updater_count
+from kyss import KYSS_VERSION as local_updater_count
 from kyssUtils import kyssUtils as k
 
 if not os.path.isdir(".."+os.sep+".git"):
@@ -50,13 +50,13 @@ if not os.path.isdir(".."+os.sep+".git"):
 		else:
 			k.error("Can't update")
 	try:
-		from kyss import KYSS_UPDATER_COUNT, kyss_main
+		from kyss import KYSS_VERSION, kyss_main
 	except:
 		k.error("Invalid new kyss file, back to previous version")
 		shutil.copyfile("kyss.py.bak", "kyss.py")
-		from kyss import KYSS_UPDATER_COUNT, kyss_main
+		from kyss import KYSS_VERSION, kyss_main
 else:
-	from kyss import KYSS_UPDATER_COUNT, kyss_main
+	from kyss import KYSS_VERSION, kyss_main
 
 k.log("Starting kyss...")
 kyss_main(local_updater_count)
