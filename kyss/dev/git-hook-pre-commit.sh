@@ -32,6 +32,6 @@ done
 
 git add files.info
 git add files.sha1
-rm files.info.last
-rm files.sha1.last
+rm -f files.info.last
+rm -f files.sha1.last
 
