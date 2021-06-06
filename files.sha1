@@ -450,7 +450,7 @@ ec4a61a054cd53e7b2633d8fce9df082d21b9d94 .cache/usr/lib/python3.9/xml/etree/Elem
 289a400c124447fa69f40a6604ef6f2c4e1bc1cf .cache/usr/lib/python3.9/xml/parsers/expat.cpython-39.pyc
 854a43b3690cec990a008b38b2cd3d89a551de1b .cache/usr/lib/python3.9/xml/parsers/__init__.cpython-39.pyc
 12c12155b2e8abc5b5a286b65048b3c29ebf4cbb .cache/usr/lib/python3.9/zipfile.cpython-39.pyc
-d8ce2886d6de70238a659f9c5d670a056225122f data/app.ini
+0c366be6feceac1c1823790b848fc4a2ee6703a4 data/app.ini
 9fc920392d9036b0638b918ba1211e9214c16258 data/arrow_left.png
 01e97cf772add939285750f2e9671d1e35cc132d data/arrow_right.png
 506d8bc9b613f436d1356a41c26cd8fe22fb1a3c data/bottom.jpg
@@ -519,7 +519,7 @@ ab0d89db7227417a1c15135708c5954ed9f1bc1b data/tick_off.png
 9f09bc890f67aa96608ee954869bc26615d31176 data/update.png
 da39a3ee5e6b4b0d3255bfef95601890afd80709 __init__.py
 616d50db8f46597244d1d5488e111e73676eeec5 kyssException.py
-0c6574504f8a97b0a21c5bca9a9cf7e0154bdd08 kyss_init.py
+8d7d9891f47ef5913eebdd08f0cf8f8267ed9d98 kyss_init.py
 907e593ceb64b64768dc7c8a1e8ca589724c9735 kyss.py
 da39a3ee5e6b4b0d3255bfef95601890afd80709 kyss.py.bak
 840a5bb635752a486fbf494a47562c160163a57e kyssUtils.py

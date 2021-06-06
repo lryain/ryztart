@@ -450,7 +450,7 @@
 .cache/usr/lib/python3.9/xml/parsers/expat.cpython-39.pyc 334 1623017623
 .cache/usr/lib/python3.9/xml/parsers/__init__.cpython-39.pyc 305 1623017623
 .cache/usr/lib/python3.9/zipfile.cpython-39.pyc 58892 1623016677
-data/app.ini 1100 1623017722
+data/app.ini 1100 1623017756
 data/arrow_left.png 8336 1616804591
 data/arrow_right.png 8375 1616804572
 data/bottom.jpg 25291 1622902254
@@ -519,7 +519,7 @@ data/Uninstall.ico 22630 1616366335
 data/update.png 2186 1609958369
 __init__.py 0 1622912564
 kyssException.py 2678 1622932504
-kyss_init.py 2366 1623017638
+kyss_init.py 2365 1623017746
 kyss.py 8983 1623017648
 kyss.py.bak 0 1623017711
 kyssUtils.py 1900 1622912923

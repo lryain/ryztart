@@ -35,7 +35,7 @@ local_updater_count = KYSS_VERSION
 
 from kyssUtils import kyssUtils as k
 
-if not os.path.isdir(".."+os.sep+".gist"):
+if not os.path.isdir(".."+os.sep+".git"):
 	### Update Kyss ###
 	shutil.copyfile("kyss.py", "kyss.py.bak")
 	k.log("Force update of kyss.py v{}...".format(local_updater_count))
