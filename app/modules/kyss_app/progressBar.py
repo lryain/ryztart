@@ -69,7 +69,7 @@ if tkAvailable:
 			self.value = 0
 			self.canvas = canvas
 
-			self.after(100, lambda: callback(self))
+			self.after(100, lambda: callback(self, params))
 			self.mainloop()
 		
 		def setValue(self, value, message=""):
