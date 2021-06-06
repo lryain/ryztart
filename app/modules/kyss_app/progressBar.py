@@ -90,9 +90,9 @@ if tkAvailable:
 			self.parent.update()
 			print(k.c("green")+"{}%".format(value)+k.c("green"), message, k.c("reset"))
 
-			if value == 100:
-				self.destroy()
-				self.quit()
+		def quit(self):
+			self.destroy()
+			tk.Tk.quit()
 
 
 else:

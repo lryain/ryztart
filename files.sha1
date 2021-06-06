@@ -1,4 +1,4 @@
-040036a803edc22f2da2215cf0ba5a2079e9c769  app/data/app.ini
+c0d59ec34f384d826d613a4d808f9d3503cab0e7  app/data/app.ini
 9fc920392d9036b0638b918ba1211e9214c16258  app/data/arrow_left.png
 01e97cf772add939285750f2e9671d1e35cc132d  app/data/arrow_right.png
 506d8bc9b613f436d1356a41c26cd8fe22fb1a3c  app/data/bottom.jpg
@@ -80,7 +80,7 @@ bd4778a3fb0ed12bae2801779f868ed69d363340  app/modules/installer/window.py
 66b1d88ff31b04a5d891aa90cf30a6f7a1e7419c  app/modules/kyss_app/app.py
 e58a5dc1e3c61539f8fb2b127fab9212a22d1409  app/modules/kyss_app/ask.html
 59d7d0f1bf855eea4fa93a8293eca2b5a1833e0b  app/modules/kyss_app/__init__.py
-9d64fdfec47552da80edb4cd33eb7d530e9054c0  app/modules/kyss_app/progressBar.py
+895f8ae0e95d36a9f63448eeb6c8507190f8faa3  app/modules/kyss_app/progressBar.py
 b7686f567b469d85e5cc46b1921f5aa76251a77e  app/modules/module.py
 272b8535638598fd46163be1121999eb88ec0d1e  app/modules/ryzom_cfg/__init__.py
 11e66c118e6da05edbe52d6f8eda775603d57591  app/modules/ryzom_cfg/ryzomcfg.py
