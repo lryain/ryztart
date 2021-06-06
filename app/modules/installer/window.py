@@ -79,40 +79,25 @@ class KyssTkWindow(tk.Tk):
 		self.configure(bg=self.params["bg"])
 
 		# Image
-		img = ImageTk.PhotoImage(Image.open(self.params["bg_image"]))
-		label = tk.Label(self, image=img, bd=0)
-		label.image = img
+		self.img = ImageTk.PhotoImage(Image.open(self.params["bg_image"]))
+		label = tk.Label(self, image=self.img, bd=0)
+		label.image = self.img
 		label.pack(side="top")
 		
-		self.geometry("{}x{}".format(img.width(), img.height()+230))
+		self.geometry("{}x{}".format(self.img.width(), self.img.height()+200))
 		
 		# Text
-		canvas = tk.Canvas(width=img.width(), height=110, highlightthickness=0, bg="#000")
+		canvas = tk.Canvas(width=self.img.width(), height=80, highlightthickness=0, bg="#000")
 		canvas.pack(side="top")
 		lbl = canvas.create_text(0, 0, font="Helvetica 24", fill="orange", anchor=tk.NW)
 		canvas.insert(lbl, 24, self.params["welcome_text1"])
 		xOffset = self._findXCenter(canvas, lbl)
 		canvas.move(lbl, xOffset, 10)
 
-		lbl = canvas.create_text(0, 0, font="Helvetica 16", fill="#bbb", anchor=tk.NW)
-		canvas.insert(lbl, 24, self.params["welcome_text2"])
-		xOffset = self._findXCenter(canvas, lbl)
-		canvas.move(lbl, xOffset, 50)
-
-		self.yOffset = 80
-		height = 80
-		color = "#1E90FF"
-		self.width = width = img.width()
-		fill_out = canvas.create_rectangle(0, self.yOffset, 0, self.yOffset+height, fill="#333", outline=color)
-		canvas.coords(fill_out, (15, self.yOffset, width-15, self.yOffset+20))
-		self.fill_rec = canvas.create_rectangle(0, 10, 0, 10+height, fill=color, outline=color)
-		self.value = 0
-		self.lastValue = 0
-		
 		self.canvas = canvas
 
 		self.label_value = StringVar(value="Press next to start installation")
-		label = tk.Label(self, height=2, textvariable=self.label_value, fg="white", bg="#222", bd=0)
+		label = tk.Label(self, height=1, textvariable=self.label_value, fg="white", bg="#222", bd=0)
 		label.pack(side="top", fill="both", expand=True)
 		
 		self.frame = tk.Frame(self, bg="#222")
@@ -137,14 +122,9 @@ class KyssTkWindow(tk.Tk):
 		self.update()
 		print(k.c("green")+"{}%".format(value)+k.c("green"), message, k.c("reset"))
 
-	def startInstallation(self, installer):
-		self.create()
-		self.installer = installer
-
-	
 	def startFileChoose(self):
 		self._clearFrame()
-		
+
 		self.label_value.set("Choose a path where install {}:".format(self.params["name"]))
 		
 		frame = tk.Frame(self.frame, bg="#222")
@@ -184,12 +164,29 @@ class KyssTkWindow(tk.Tk):
 		but.pack(padx="10", side="right")
 
 	def callInstaller(self, install_dir):
+		self._clearFrame()
+		
+		self.yOffset = 50
+		height = 80
+		color = "#1E90FF"
+		self.width = self.img.width()
+		fill_out = self.canvas.create_rectangle(0, self.yOffset, 0, self.yOffset+height, fill="#333", outline=color)
+		self.canvas.coords(fill_out, (15, self.yOffset, self.width-15, self.yOffset+20))
+		self.fill_rec = self.canvas.create_rectangle(0, 10, 0, 10+height, fill=color, outline=color)
+		frame = tk.Frame(self.frame, bg="#070707")
+		frame.pack(side="top", fill="both", expand=True)
+		but = tk.Button(frame, text="Quit", command=lambda: self.destroy())
+		but.pack(padx="10", side="right")
+		self.value = 0
+		self.lastValue = 0
+
+		self.install_dir = install_dir
 		self.callback(self, install_dir)
 		self.showEndInstallPage()
 
 	def showEndInstallPage(self):
 		self._clearFrame()
-		
+	
 		self.label_value.set("Congratulations!".format(self.params["name"]))
 		
 		label = tk.Label(self.frame, text="\o/   "+self.params["name"].upper()+" INSTALLED   \o/", fg="orange", bg="#222", bd=0)

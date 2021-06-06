@@ -152,7 +152,7 @@ LD_LIBRARY_PATH=./python/usr/lib:./python/opt/python'''+python_version+'''/lib/p
 				with open(uninstall_file_name, "w") as f:
 					f.write(uninstall_file_name)
 				os.chmod(uninstall_file_name, 0o775)
-		self.check(packages, progress, install_dir)
+		#self.check(packages, progress, install_dir)
 
 	def check(self, packages, progress, install_dir=""):
 		if os.path.isdir(install_dir+os.sep+"python"):
@@ -162,6 +162,7 @@ LD_LIBRARY_PATH=./python/usr/lib:./python/opt/python'''+python_version+'''/lib/p
 			for line in self._getPipList(install_dir).split("\n"):
 				sline = line.split(" ")
 				local_packages[sline[0].lower()] = sline[-1]
+				
 			install_packages = []
 			uninstall_packages = []
 			custom_url_packages = []

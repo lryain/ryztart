@@ -91,11 +91,11 @@ if tkAvailable:
 			#print(k.c("green")+"{}%".format(value)+k.c("green"), message, k.c("reset"))
 
 			if value == 100:
-				self.quit()
+				self.finish()
 		
-		def quit(self):
+		def finish(self):
 			self.destroy()
-			tk.Tk.quit()
+			self.quit()
 
 
 else:
@@ -121,7 +121,7 @@ else:
 					pass
 				print(k.c("green")+"{}%".format(value)+k.c("green"), message, k.c("reset"))
 			
-			def quit(self):
+			def finish(self):
 				pass
 	else:
 		class KyssProgressBar():
@@ -131,6 +131,6 @@ else:
 			def setValue(self, value, message=""):
 				print(k.c("green")+"{}%".format(value)+k.c("green"), message, k.c("reset"))
 
-			def quit(self):
+			def finish(self):
 				pass
 
