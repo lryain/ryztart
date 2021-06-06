@@ -33,7 +33,7 @@ done
 
 cd ..
 
-sed -i "s/ \\.\\///g" files.info
+sed -i "s/^\\.\\///g" files.info 
 sed -i "s/ \\.\\///g" files.sha1
 
 git add files.info
