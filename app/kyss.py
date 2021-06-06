@@ -140,7 +140,7 @@ def kyss_main(local_updater_count):
 	print(k.c("cyan"), "-=== CHECK INSTALLATION", k.c("reset"))
 	params["install"] = Module.args.install == 1
 	KyssProgressBar(doSelfUpdate, params)
-	KyssProgressBar(lambda progress : installer.check(packages, progress, os.path.abspath(os.getcwd()+os.sep+".."), params)
+	KyssProgressBar(lambda progress, params: installer.check(packages, progress, os.path.abspath(os.getcwd()+os.sep+"..")), params)
 	k.log("Check finished")
 
 	startWebApp(params)
