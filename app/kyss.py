@@ -38,9 +38,7 @@ import configparser
 from subprocess import Popen, PIPE
 from contextlib import redirect_stdout
 
-KYSS_VERSION=35
-
-print("Kyss v{}".format(KYSS_VERSION))
+KYSS_VERSION=35 
 
 open(".."+os.sep+"stdout.log", "w")
 open(".."+os.sep+"stderr.log", "w")
@@ -226,7 +224,7 @@ def doSelfUpdate(progress, params):
 		processed += 1
 		progress.setValue(round((100*processed)/total), "Updating File {}...".format(infos[0]))
 		
-		if len(infos) > 2 and infos[0][-4:] != ".tmp" and not "__pycache__" in infos[0] and infos[0] != "kyss.py":
+		if len(infos) > 2 and infos[0][-4:] != ".tmp" and not "__pycache__" in infos[0] and infos[0] != "kyss.py" and infos[0] != "kyss.py.bak":
 			need_log = False
 			update_it = False
 			if os.path.isfile(infos[0]):

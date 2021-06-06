@@ -25,3 +25,5 @@ stdout.log
 .self_updater.pyv
 
 log.log
+
+app/kyss.py.bak
