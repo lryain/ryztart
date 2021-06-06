@@ -1,4 +1,4 @@
-app/data/app.ini 1100 1622969011
+app/data/app.ini 1100 1622969503
 app/data/arrow_left.png 8336 1616804591
 app/data/arrow_right.png 8375 1616804572
 app/data/bottom.jpg 25291 1622902254
@@ -68,7 +68,7 @@ app/data/update.png 2186 1609958369
 app/__init__.py 0 1622912564
 app/kyssException.py 2678 1622932504
 app/kyss_init.py 2124 1622967032
-app/kyss.py 8702 1622966801
+app/kyss.py 8761 1622969484
 app/kyss.py.bak 0 1622920153
 app/kyssUtils.py 1900 1622912923
 app/modules/args_parser/args_parser.py 228 1622550101
@@ -80,7 +80,7 @@ app/modules/installer/window.py 6968 1622966096
 app/modules/kyss_app/app.py 7553 1622922868
 app/modules/kyss_app/ask.html 439 1617445827
 app/modules/kyss_app/__init__.py 1263 1622967053
-app/modules/kyss_app/progressBar.py 4274 1622968993
+app/modules/kyss_app/progressBar.py 4312 1622969188
 app/modules/module.py 14703 1622913141
 app/modules/ryzom_cfg/__init__.py 53 1612234495
 app/modules/ryzom_cfg/ryzomcfg.py 3259 1612234431

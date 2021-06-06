@@ -138,6 +138,7 @@ def kyss_main(local_updater_count):
 		k.log("DEV MODE : NO SELF PATCH")
 
 	print(k.c("cyan"), "-=== CHECK INSTALLATION", k.c("reset"))
+	params["install"] = Module.args.install == 1
 	kpb = KyssProgressBar(doSelfUpdate, params)
 	installer.check(packages, kpb, os.path.abspath(os.getcwd()+os.sep+".."))
 	kpb.quit()
@@ -237,9 +238,8 @@ def doSelfUpdate(progress, params):
 			else:
 				update_it = True
 			
-			if update_it and infos and infos[0] in files_sha1:
+			if not params["install"] and update_it and infos and infos[0] in files_sha1:
 				k.error("Updating {}...".format(infos[0]))
-				continue
 				
 				dirname = os.path.dirname(infos[0])
 				if not os.path.isdir(dirname):
