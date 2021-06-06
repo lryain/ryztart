@@ -11,7 +11,8 @@ mv files.sha1 files.sha1.last
 
 BRANCH=$(git branch --show-current)
 
-FILES=$(find app/ | sort)
+cd app
+FILES=$(find . | sort)
 for file in $FILES
 do
 	if [[ -f  $file ]]
@@ -19,19 +20,21 @@ do
 		CHECK=$(git status -s $file)
 		if [[ ${CHECK:0:2} == " M" ]] || [[ ${CHECK:0:2} == "A " ]]
 		then
-			grep $file files.info.last >> files.info
-			grep $file files.sha1.last >> files.sha1
+			grep $file ../files.info.last >> ../files.info
+			grep $file ../files.sha1.last >> ../files.sha1
 		elif [[ ${CHECK:0:2} != "??" ]]
 		then
 			echo "$file - ${CHECK:0:2}" 
-			stat --format="%n %s %Y" $file >> files.info
-			sha1sum $file >> files.sha1
+			stat --format="%n %s %Y" $file >> ../files.info
+			sha1sum $file >> ../files.sha1
 		fi
 	fi
 done
 
+cd ..
+
 git add files.info
 git add files.sha1
-rm -f files.info.last
-rm -f files.sha1.last
+rm files.info.last
+rm files.sha1.last
 
