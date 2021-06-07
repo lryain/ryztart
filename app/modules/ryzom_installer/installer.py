@@ -22,7 +22,7 @@ from threading import Thread
 from pyquery import PyQuery as pq
 from dateutil import parser
 
-from module import _c, Module, ConfigIni
+from module import Module, ConfigIni
 
 INI_LAST_VERSION = 2
 
@@ -99,7 +99,6 @@ class ClientInstaller(Module):
 	
 	
 	def _downloadFilesFromQueue(self):
-		self.log("Starting Thread DownloadWorker")
 		while True:
 			eid, patch_live_url, filename, patches, last_version, destination, unpack_to = self.download_queue.get()
 			self.log("Downloading {}...".format(filename))
@@ -109,7 +108,6 @@ class ClientInstaller(Module):
 			self.download_queue.task_done()
 	
 	def _uncompressFilesFromQueueA(self):
-		self.log("Starting Thread UncompressWorker A")
 		while True:
 			eid, destination, filename, compressed, wanted_sha1, unpack_to, mtime = self.uncompress_queueA.get()
 			self.log("Uncompress {}...".format(filename))
@@ -126,7 +124,6 @@ class ClientInstaller(Module):
 			self.uncompress_queueA.task_done()
 
 	def _uncompressFilesFromQueueB(self):
-		self.log("Starting Thread UncompressWorker B")
 		while True:
 			eid, destination, filename, compressed, wanted_sha1, unpack_to, mtime = self.uncompress_queueB.get()
 			self.log("Uncompress {}".format(filename))
@@ -139,7 +136,6 @@ class ClientInstaller(Module):
 			self.uncompress_queueB.task_done()
 
 	def _writediskFilesFromQueue(self):
-		self.log("Starting Thread WriteDiskWorker")
 		self.need_finish = 2
 		while True:
 			eid, destination, filename, uncompressed, unpack_to, mtime = self.writedisk_queue.get()
@@ -285,7 +281,7 @@ class ClientInstaller(Module):
 						print("ERRRRRRRRRRRRORRRR in patch !!!!!")
 						download = True
 						break
-					self.log("File patched successfully to version {}{}{}".format(_c("white"), patch[XML_VERSION], _c("reset")))
+					self.log("File patched successfully to version {}{}{}".format(self.color("white"), patch[XML_VERSION], self.color("reset")))
 					self._checkDownloadedFileContent("", 1)
 				else:
 					print("ERRRRRRRRRRRRORRRR in patch !!!!!")
@@ -830,14 +826,14 @@ class RyzomInstaller(Module):
 		token = self.getConfig("me", "token")
 		self.userInfos = {"name": "", "result": "ko", "message": "bad json"}
 		if token and token != "skip":
+			self.log("Getting access token...")
 			userInfos = self.downloadFile("https://me.ryzom.com/api/oauth/user?access_token="+token)
 			try:
 				self.userInfos = json.loads(userInfos)
 			except Exception as e:
 				self.error(e)
 				pass
-			
-		print(self.userInfos)
+
 		if self.userInfos["result"] == "ko" and  token != "skip":
 			if self.first_login:
 				self.first_login = False
@@ -851,7 +847,7 @@ class RyzomInstaller(Module):
 		try:
 			servers = self.getModule("ryzom_config_ini").getServersFromIni()
 		except:
-			time.sleep(1)
+			time.sleep(2)
 			servers = self.getModule("ryzom_config_ini").getServersFromIni()
 
 		if self.userInfos["result"] == "ok":

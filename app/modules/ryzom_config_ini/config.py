@@ -10,7 +10,7 @@ import platform
 
 from os import path as p
 
-from module import _c, Module, ConfigIni
+from module import Module, ConfigIni
 
 INI_LAST_VERSION = 3
 
@@ -526,7 +526,7 @@ class RyzomConfigIni(Module):
 
 	def call_AskRemoveShortcut(self, args):
 		shortcut_id, shorcut_name = args
-		self.setE("popup", self.getTemplateV2("app:ask", {
+		self.setE("popup", self.getTemplateV2("/ask", {
 			"question": "Do you want really remove the shortcut {}?".format("<span class='bold orange'>"+shorcut_name+"</span>"),
 			"yes": "YES",
 			"no": "NO",
@@ -659,8 +659,8 @@ class RyzomConfigIni(Module):
 		profiles = self.getProfilesFromIni()
 		shortcuts = self.getShortcutsFromIni()
 		
-		self.log("We have {} servers:\n{} {}".format(len(servers), _c("cyan"), servers))
-		self.log("We have {} profiles:\n{} {}".format(len(profiles), _c("cyan"), profiles))
+		self.log("We have {} servers:\n{} {}".format(len(servers), self.color("cyan"), servers))
+		self.log("We have {} profiles:\n{} {}".format(len(profiles), self.color("cyan"), profiles))
 
 		if not profiles:
 			self.importProfilesAndShortcuts()

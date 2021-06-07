@@ -25,7 +25,7 @@
 #
 
 import os
-from kyssUtils import kyssUtils as k
+import kyssPrintProgress
 
 try:
 	import tkinter as tk
@@ -36,7 +36,7 @@ else:
 	tkAvailable = True
 
 if tkAvailable:
-	class KyssProgressBar(tk.Tk):
+	class KyssTkProgress(tk.Tk):
 		
 		def __init__(self, callback, params):
 			tk.Tk.__init__(self)
@@ -96,41 +96,3 @@ if tkAvailable:
 		def finish(self):
 			self.destroy()
 			self.quit()
-
-
-else:
-	import subprocess
-	try:
-		result = subprocess.run(["zenity", "--help"], capture_output=True)
-		ZenityAvailable = True
-	except:
-		ZenityAvailable = False
-		
-	if ZenityAvailable:
-		class KyssProgressBar():
-			def __init__(self, callback, params):
-				self.p = subprocess.Popen(["zenity", "--progress", "--percentage=0", "--text=Updating...", "--auto-close=1", "--title=Kyss Self Updater"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-				callback(self, params)
-			
-			def setValue(self, value, message=""):
-				self.p.stdin.write(("%d\n" % value).encode())
-				self.p.stdin.write(("# %s\n" % message).encode())
-				try:
-					self.p.stdin.flush()
-				except:
-					pass
-				print(k.c("green")+"{}%".format(value)+k.c("green"), message, k.c("reset"))
-			
-			def finish(self):
-				pass
-	else:
-		class KyssProgressBar():
-			def __init__(self, callback, params):
-				callback(self, params)
-			
-			def setValue(self, value, message=""):
-				print(k.c("green")+"{}%".format(value)+k.c("green"), message, k.c("reset"))
-
-			def finish(self):
-				pass
-

@@ -1,0 +1,82 @@
+########################################################################
+#     ┏┓┏━┓━━━━━━━━━━━━━
+#     ┃┃┃┏┛━━━━━━━━━━━━━
+#     ┃┗┛┛━┏┓━┏┓┏━━┓┏━━┓
+#     ┃┏┓┃━┃┃━┃┃┃━━┫┃━━┫
+#     ┃┃┃┗┓┃┗━┛┃┣━━┃┣━━┃
+#     ┗┛┗━┛┗━┓┏┛┗━━┛┗━━┛
+#     ━━━━━┏━┛┃━━━━━━━━━
+#     ━━━━━┗━━┛━━━━━━━━━
+#     
+# This file is part of the Kyss project (https://gitlab.com/ulukyn/kyss).
+# Copyright (c) 2020 Nuno Gonçalves (Ulukyn).
+# 
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, version 3.
+#
+# This program is distributed in the hope that it will be useful, but
+# WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+# General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program. If not, see <http://www.gnu.org/licenses/>.
+#
+
+import os
+import sys
+import kyss
+import shutil
+import urllib3
+import certifi
+from kyssUtils import KyssUtils
+k = KyssUtils("KyssInit")
+
+class KyssInit:
+	
+	def __init__(self, argparser):
+		self.argparser = argparser
+		self.local_updater_count = kyss.KYSS_VERSION
+
+	def updateKyssPy(self):
+		if os.path.isdir(".."+os.sep+".git"):
+			k.log("DEV MODE : no kyss.py update")
+		else:
+			### Update Kyss ###
+			shutil.copyfile("kyss.py", "../kyss.py.bak")
+			k.log("Force update of kyss.py v{}...".format(self.local_updater_count))
+			try:
+				http = urllib3.PoolManager(cert_reqs="CERT_REQUIRED",  ca_certs=certifi.where())
+				response = http.request("GET", "https://gitlab.com/ulukyn/kyss/-/raw/main/kyss.py", timeout=0.5, preload_content=False)
+			except:
+				k.error("Can't update")
+			else:
+				if response.status == 200:
+					with open("kyss.py", "wb") as f:
+						f.write(response.read())
+					k.log("Updated!")
+				else:
+					k.error("Can't update")
+			try:
+				if "kyss" in sys.modules:
+					del(sys.modules["kyss"])
+				import kyss
+			except:
+				k.error("Invalid new kyss file, back to previous version")
+				shutil.copyfile("../kyss.py.bak", "kyss.py")
+				if "kyss" in sys.modules:
+					del(sys.modules["kyss"])
+				import kyss
+
+	def startKyssPy(self):
+		kysspy = kyss.Kyss(self.argparser)
+		k.log("Init kyss v{}...".format(kyss.KYSS_VERSION))
+		kysspy.init(self.local_updater_count)
+		k.log("Update kyss v{}...".format(kyss.KYSS_VERSION))
+		try:
+			kysspy.update()
+		except Exception as e:
+			k.error("Error on kyss update: {}".format(e))
+		k.log("Start kyss...")
+		kysspy.start()

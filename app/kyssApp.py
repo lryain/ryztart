@@ -30,43 +30,41 @@ import time
 import queue
 import appdirs
 import pkgutil
-import threading
+import webview
 import platform
+import threading
 import subprocess
 from pathlib import Path
 from module import Module
-from base64 import b64decode
 from importlib import import_module
 
-class App(Module):
+class kyssApp(Module):
 	dom_ready = False
 
 	def toggleFullscreen(self, param):
 		webview.windows[0].toggle_fullscreen()
 
 	def exit(self):
-		print("EXIT")
-		
 		self.threadQueue.put(("STOP","","", False))
 
 	def _init(self):
 		self.threadQueue = queue.Queue()
 
 	def initWebview(self, webview, window, kyss=None):
+		self.log("Init WebView...")
 		Module.kyss = kyss
 		self.links = {}
-		self.webview = webview
+		Module.webview = webview
 		Module.window = window
-		self.log("Init")
-
 
 	def loadModules(self):
+		self.log("Load Modules:")
 		Module.modules["app"] = self
 		self.getTranslations("app")
 
-		for (_, name, _) in pkgutil.iter_modules([os.path.join(Path(__file__).parent.parent.parent, "modules/")]):
-			self.log(name)
+		for (_, name, _) in pkgutil.iter_modules(["modules/"]):
 			if name != "module" and name != "app":
+				self.log("  "+name)
 				module = import_module(name, package=__name__)
 				name = name.lower()
 				if hasattr(module, "instance"):
@@ -75,7 +73,7 @@ class App(Module):
 
 	def stopModules(self):
 		for name, module in Module.modules.items():
-			print("Stoping...", name)
+			self.log("Stoping {}...".format(name))
 			module.stop()
 
 	def getModule(self, name):
@@ -146,7 +144,6 @@ class App(Module):
 	def call_Refresh(self, args=""):
 		if Module.window._is_http_server:
 			Module.base_url = Module.webview.window.resolve_url("file://", should_serve=True)+"/"
-			#Module.base_url = Module.webview.window.resolve_url("file://", should_serve=True)+"/"+os.getcwd().replace("\\", "/")+"/"
 		else:
 			Module.base_url = ""
 		
@@ -185,12 +182,13 @@ class App(Module):
 		self._onDomReady()
 		
 		self.modules_threads = {}
-		self.log("Starting setup threads for all modules")
 		for module in Module.modules:
+			self.log("Starting module {}.setup()".format(module))
 			t = threading.Thread(target=Module.modules[module].setup)
 			self.modules_threads[module] = t
 			t.start()
-		
+
+		self.log("Start Call Event Loop...")
 		while True:
 			name, callback, args, new_thread = self.threadQueue.get()
 			if name == "STOP":
@@ -229,3 +227,35 @@ class App(Module):
 	
 	def onClosed(self):
 		pass
+
+	def start(self, params):
+		min_width, min_height = params["webview_geometry"].split("x")
+		size = self.getConfig("app", "size")
+		if size:
+			width, height = size.split("x")
+		else:
+			width, height = min_width, min_height
+
+		self.log("Create WebView...")
+		try:
+			window = webview.create_window(params["name"], icon="data"+os.sep+"icon", js_api=self, width=int(width), height=int(height), min_size=(int(min_width), int(min_height)))
+		except:
+			window = webview.create_window(params["name"], js_api=self, width=int(width), height=int(height), min_size=(int(min_width), int(min_height)))
+
+		self.initWebview(webview, window)
+		messageThread = threading.Thread(target=self.printMessagesFromQueue)
+		messageThread.start()
+		self.loadModules()
+
+		window.loaded += self.onLoaded
+		window.closed += self.onClosed
+		window.closing += self.onClosing
+
+		if platform.system() == "Windows":
+			webview.start(self.call_Refresh, http_server=True, gui=params["windows_gui"], debug=True)
+		else:
+			webview.start(self.call_Refresh, http_server=True, gui=params["linux_gui"], debug=True)
+		self.stopModules()
+		self.exit()
+		self.log("Bye...")
+		self.messagesQueue.put(("stop", "", "", ""))

@@ -23,27 +23,31 @@
 # You should have received a copy of the GNU General Public License
 # along with this program. If not, see <http://www.gnu.org/licenses/>.
 #
+import sys
+import traceback
 
 class KyssUtils:
-	_instance = None
-
-	def __new__(cls):
-		if cls._instance is None:
-			cls._instance = super(KyssUtils, cls).__new__(cls)
-		return cls._instance
 	
+	def __init__(self, id="Kyss"):
+		self.id = id
+		
 	### Print utilities
 	def c(self, name):
 		codes = {"red": "31", "green": "32", "yellow": "33", "blue": "34", "magenta": "35", "cyan": "36", "white": "37", "reset": "39"}
 		return "\033["+codes[name]+"m"
 		
-	def log(self, log):
-		print(self.c("green"), "[Kyss]", log, self.c("reset"))
+	def log(self, log, module=None, function=""):
+		if not module:
+			module = self.id
+		print(self.c("yellow"), "[{}:{}]".format(module, function), self.c("green"), log, self.c("reset"))
+		
+	def warning(self, log, module=None, function=""):
+		if not module:
+			module = self.id
+		print(self.c("magenta"), "[{}:{}]".format(module, function), log, self.c("reset"))
 
-	def warning(self, log):
-		print(self.c("magenta"), "[Kyss]", log, self.c("reset"))
+	def error(self, log, module=None, function=""):
+		if not module:
+			module = self.id
+		print(self.c("red"), "[{}:{}]".format(module, function), traceback.format_stack()[index].strip(), log, self.c("reset"))
 
-	def error(self, log):
-		print(self.c("red"), "[Kyss]", log, self.c("reset"))
-
-kyssUtils = KyssUtils()

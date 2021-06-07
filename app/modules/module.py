@@ -30,6 +30,7 @@ import sys
 import re
 import html
 import json
+import queue
 import string
 import locale
 import codecs
@@ -40,10 +41,7 @@ import chevron
 import traceback
 import configparser
 
-
-def _c(name):
-	codes = {"red": "31", "green": "32", "yellow": "33", "blue": "34", "magenta": "35", "cyan": "36", "white": "37", "reset": "39"}
-	return "\033["+codes[name]+"m"
+from kyssUtils import KyssUtils
 
 ### Hack to show chevron undefined partials as untranslated sentences
 def get_partial(name, partials_dict, module, partials_ext):
@@ -143,6 +141,7 @@ class Module:
 	js_in_queue = []
 	StopAsked = False
 	translations = {}
+	messagesQueue = queue.Queue()
 
 	
 	def setAppInfos(name, author, version):
@@ -155,6 +154,8 @@ class Module:
 	
 	def __init__(self):
 		self.id = "_".join(re.findall("[A-Z][^A-Z]*", type(self).__name__)).lower()
+		self.k = KyssUtils(self.id)
+
 		self.html_id = self.id
 		self.links = {}
 		self.tf = TemplateFormatter()
@@ -171,6 +172,19 @@ class Module:
 	
 	def infos(self):
 		print("infos")
+	
+	def printMessagesFromQueue(self):
+		self.k.log("Starting Messages Event Displayer")
+		while True:
+			scope, module, text, function = self.messagesQueue.get()
+			if scope == "stop":
+				break
+			elif scope == "error":
+				self.k.error(text, module, function)
+			elif scope == "warning":
+				self.k.warning(text, module, function)
+			else:
+				self.k.log(text, module, function)
 
 ### Config Management
 	def _getConfigPath(self):
@@ -251,8 +265,11 @@ class Module:
 			module, name = name.split(":")
 		else:
 			module = self.id
-			
-		filename = "modules/"+module+"/"+name+".html"
+
+		if name[0] == "/":
+			filename = os.path.join("data", name[1:]+".html")
+		else:
+			filename = os.path.join("modules", module, name+".html")
 
 		if os.path.isfile(filename):
 			with open(filename) as f:
@@ -539,12 +556,15 @@ class Module:
 		else:
 			return response.read()
 
+	def color(self, name):
+		self.k.c(name)
+	
 	def log(self, text):
-		print(_c("green")+"[{}:{}]".format(self.id, traceback.format_stack()[-2].strip().split("\n")[0].split(" ")[-1])+_c("yellow"), text, _c("reset"))
+		self.messagesQueue.put(("log", self.id, text, traceback.format_stack()[-2].strip().split("\n")[0].split(" ")[-1]))
 	
 	def error(self, text):
-		print(_c("red")+"ERROR: [%s:%s]" % (self.id, traceback.format_stack()[-2].strip().split("\n")[0].split(" ")[-1]), text, "\n"+"-"*72+"\n"+traceback.format_exc()+"-"*72, _c("reset"))
+		self.messagesQueue.put(("error", self.id, text, traceback.format_stack()[-2].strip().split("\n")[0].split(" ")[-1]))
 
 	def warning(self, text):
-		print(_c("magenta")+"WARN: [%s:%s]" % (self.id, traceback.format_stack()[-2].strip().split("\n")[0].split(" ")[-1]), text, _c("reset"))
+		self.messagesQueue.put(("warning", self.id, text, traceback.format_stack()[-2].strip().split("\n")[0].split(" ")[-1]))
 

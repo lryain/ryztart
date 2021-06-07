@@ -26,6 +26,7 @@
 ### Exception Handler. Pretty print and send report
 #
 
+import sys
 import datetime
 import traceback
 import configparser

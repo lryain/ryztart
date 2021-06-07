@@ -1,0 +1,103 @@
+########################################################################
+#     ┏┓┏━┓━━━━━━━━━━━━━
+#     ┃┃┃┏┛━━━━━━━━━━━━━
+#     ┃┗┛┛━┏┓━┏┓┏━━┓┏━━┓
+#     ┃┏┓┃━┃┃━┃┃┃━━┫┃━━┫
+#     ┃┃┃┗┓┃┗━┛┃┣━━┃┣━━┃
+#     ┗┛┗━┛┗━┓┏┛┗━━┛┗━━┛
+#     ━━━━━┏━┛┃━━━━━━━━━
+#     ━━━━━┗━━┛━━━━━━━━━
+#     
+# This file is part of the Kyss project (https://gitlab.com/ulukyn/kyss).
+# Copyright (c) 2020 Nuno Gonçalves (Ulukyn).
+# 
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, version 3.
+#
+# This program is distributed in the hope that it will be useful, but
+# WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+# General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program. If not, see <http://www.gnu.org/licenses/>.
+#
+
+from kyssUtils import kyssUtils as k
+
+class kyssSelfUpdate:
+	def __init__(progress, params, packages, installer, install_dir):
+		print("Doing self update in {}".format(os.path.abspath(os.getcwd())))
+		files_infos = []
+		files_hashes = []
+		if params["update_url"] == "https://gitlab.com":
+			k.log("Getting files from gitlab {}/{}".format(params["update_project"], params["update_branch"]))
+			import gitlab
+			try:
+				gl = gitlab.Gitlab("https://gitlab.com")
+				project = gl.projects.get(params["update_project"])
+				files_infos = project.files.raw("files.info", ref=params["update_branch"]).decode("utf-8").split("\n")
+				files_hashes = project.files.raw("files.sha1", ref=params["update_branch"]).decode("utf-8").split("\n")
+			except:
+				k.error("Gitlab not available")
+
+		files_sha1 = {}
+		for files_hash in files_hashes:
+			sline = files_hash.split(" ")
+			if len(sline) == 2:
+				files_sha1[sline[1]] = sline[0]
+
+		total = len(files_infos)
+		processed = 0 
+		for file_info in files_infos:
+			infos = file_info.split(" ")
+			processed += 1
+			progress.setValue(round((90*processed)/total), "Updating File {}...".format(infos[0]))
+			
+			if len(infos) > 2 and infos[0][-4:] != ".tmp" and not "__pycache__" in infos[0] and infos[0] != "kyss.py" and infos[0] != "kyss.py.bak":
+				need_log = False
+				update_it = False
+				if os.path.isfile(infos[0]):
+					stats = os.stat(infos[0])
+					if int(infos[1]) != stats.st_size or int(infos[2]) != stats.st_mtime:
+						if int(infos[1]) != stats.st_size:
+							k.warning("{} size error: {} vs {}...".format(infos[0], stats.st_size, infos[1]))
+							update_it = True
+						else:
+							if not params["install"]:
+								k.warning("{} mtime error: {} vs {}...".format(infos[0], stats.st_mtime, infos[2]))
+								update_it = True
+				else:
+					update_it = True
+
+				if update_it and infos and infos[0] in files_sha1:
+					k.log("Updating {}...".format(infos[0])) 
+					
+					dirname = os.path.dirname(infos[0])
+
+					if dirname and not os.path.isdir(dirname):
+						os.makedirs(dirname)
+
+					with open(infos[0]+".tmp","wb") as f:
+						project.files.raw("app/"+infos[0], ref=params["update_branch"], streamed=True, action=f.write)
+
+					with open(infos[0]+".tmp", "rb") as f:
+						downloaded_sha1 = hashlib.sha1(f.read()).hexdigest()
+					
+					if downloaded_sha1 == files_sha1[infos[0]]:
+						k.log("Patched successfuly!")
+						shutil.copyfile(infos[0]+".tmp", infos[0])
+					else:
+						#Todo: manage this error better
+						k.error("Patched corrumpted...")
+					try:
+						os.remove(infos[0]+".tmp")
+					except:
+						pass
+
+				# Update modification time
+				stats = os.stat(infos[0])
+				os.utime(infos[0], (int(infos[2]), int(infos[2])))
+				stats = os.stat(infos[0])
+		installer.check(packages, progress, install_dir)

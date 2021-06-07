@@ -26,7 +26,13 @@
 #
 import os
 import sys
+import argparse
 
 os.chdir("app")
 sys.path.append(os.getcwd())
-import kyss_init
+
+import kyssInit
+argparser = argparse.ArgumentParser()
+kyssinit = kyssInit.KyssInit(argparser)
+kyssinit.updateKyssPy()
+kyssinit.startKyssPy()

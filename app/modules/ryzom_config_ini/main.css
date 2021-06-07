@@ -98,10 +98,9 @@
 	flex-direction: column;
 	flex: 1;
 	height: calc(100vh - 70px);
-	background-color: #111;
+	background-color: #111a;
 	border-radius: 5px;
 	overflow: auto;
-	background-image: url(../../data/bgA.jpg);
 	text-align: center;
 }
 
