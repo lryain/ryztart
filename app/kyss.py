@@ -27,9 +27,7 @@
 import os
 import sys
 import time
-import gitlab
 import shutil
-import hashlib
 import platform
 import colorama
 import subprocess

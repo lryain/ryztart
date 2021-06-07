@@ -24,11 +24,15 @@
 # along with this program. If not, see <http://www.gnu.org/licenses/>.
 #
 
+import os
+import shutil
+import hashlib
+
 from kyssUtils import KyssUtils
 k = KyssUtils("KyssSelfUpdate")
 
-class kyssSelfUpdate:
-	def __init__(progress, params, packages, installer, install_dir):
+class KyssSelfUpdate:
+	def __init__(self, progress, params, packages, installer, install_dir):
 		print("Doing self update in {}".format(os.path.abspath(os.getcwd())))
 		files_infos = []
 		files_hashes = []
@@ -65,10 +69,6 @@ class kyssSelfUpdate:
 						if int(infos[1]) != stats.st_size:
 							k.warning("{} size error: {} vs {}...".format(infos[0], stats.st_size, infos[1]))
 							update_it = True
-						else:
-							if not params["install"]:
-								k.warning("{} mtime error: {} vs {}...".format(infos[0], stats.st_mtime, infos[2]))
-								update_it = True
 				else:
 					update_it = True
 
