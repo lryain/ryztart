@@ -87,10 +87,10 @@ class KyssInstaller(Module):
 			if uninstall_packages:
 				subprocess.call(["..\\python\\python.exe", "-m", "pip", "uninstall", "-y"]+uninstall_packages)
 			if install_packages:
-				subprocess.call(["..\\python\\python.exe", "-m", "pip", "install", "--upgrade", "--target", install_dir+self._pythonPath()]+install_packages)
+				subprocess.call(["..\\python\\python.exe", "-m", "pip", "install", "--upgrade"]+install_packages)
 			if custom_url_packages:
 				for package, url in custom_url_packages:
-					subprocess.call(["..\\python\\python.exe", "-m", "pip", "install", "-i", url, "--upgrade", "--target", install_dir+self._pythonPath(), package])
+					subprocess.call(["..\\python\\python.exe", "-m", "pip", "install", "-i", url, "--upgrade", package])
 		elif platform.system() == "Linux":
 			if uninstall_packages:
 				subprocess.call([install_dir+"/python/opt/python"+python_version+"/bin/pip"+python_version, "uninstall", "-y"]+uninstall_packages)
