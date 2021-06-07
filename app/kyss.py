@@ -36,7 +36,7 @@ from subprocess import Popen, PIPE
 from contextlib import redirect_stdout
 from kyssPrintProgress import KyssPrintProgress
 
-KYSS_VERSION=40
+KYSS_VERSION=41
 
 # Clear logs
 open(".."+os.sep+"stdout.log", "w")
@@ -170,7 +170,7 @@ class Kyss:
 					KyssProgress = KyssPrintProgress
 			try:
 				KyssProgress(lambda progress, params: KyssSelfUpdate(progress, params, packages, installer, os.path.abspath(os.getcwd()+os.sep+"..")), self.params)
-			except Exception e:
+			except Exception as e:
 				self.error(e)
 				KyssPrintProgress(lambda progress, params: KyssSelfUpdate(progress, params, packages, installer, os.path.abspath(os.getcwd()+os.sep+"..")), self.params)
 			k.log("Check finished")

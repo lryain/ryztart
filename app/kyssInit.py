@@ -31,6 +31,7 @@ import shutil
 import urllib3
 import certifi
 import colorama
+import traceback
 ### Init console output in color (needed for windows) 
 colorama.init()
 
@@ -48,7 +49,7 @@ class KyssInit:
 			k.log("DEV MODE : no kyss.py update")
 		else:
 			### Update Kyss ###
-			shutil.copyfile("kyss.py", "../kyss.py.bak")
+			shutil.copyfile("kyss.py", ".."+os.sep+"kyss.py.bak")
 			k.log("Force update of kyss.py v{}...".format(self.local_updater_count))
 			try:
 				http = urllib3.PoolManager(cert_reqs="CERT_REQUIRED",  ca_certs=certifi.where())
@@ -66,9 +67,10 @@ class KyssInit:
 				if "kyss" in sys.modules:
 					del(sys.modules["kyss"])
 				import kyss
-			except:
+			except Exception as e:
+				k.error(e)
 				k.error("Invalid new kyss file, back to previous version")
-				shutil.copyfile("../kyss.py.bak", "kyss.py")
+				shutil.copyfile(".."+os.sep+"kyss.py.bak", "kyss.py")
 				if "kyss" in sys.modules:
 					del(sys.modules["kyss"])
 				import kyss
@@ -81,6 +83,7 @@ class KyssInit:
 		try:
 			kysspy.update()
 		except Exception as e:
-			k.error("Error on kyss update: {}".format(e))
+			print(traceback.print_exc())
+			k.error("Error on kyss update:")
 		k.log("Start kyss...")
 		kysspy.start()
