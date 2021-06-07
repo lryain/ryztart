@@ -25,7 +25,6 @@
 #
 
 import os
-import kyssPrintProgress
 
 try:
 	import tkinter as tk

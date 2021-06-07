@@ -25,8 +25,10 @@
 #
 
 import subprocess
-import kyssPrintProgress
-	
+
+from kyssUtils import KyssUtils
+k = KyssUtils("KyssZenityProgress")
+
 try:
 	result = subprocess.run(["zenity", "--help"], capture_output=True)
 	zenityAvailable = True
