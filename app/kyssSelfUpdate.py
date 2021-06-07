@@ -58,7 +58,6 @@ class KyssSelfUpdate:
 		for file_info in files_infos:
 			infos = file_info.split(" ")
 			processed += 1
-			progress.setValue(round((90*processed)/total), "Updating File {}...".format(infos[0]))
 			
 			if len(infos) > 2 and infos[0][-4:] != ".tmp" and not "__pycache__" in infos[0] and infos[0] != "kyss.py" and infos[0] != "kyss.py.bak":
 				need_log = False
@@ -73,6 +72,7 @@ class KyssSelfUpdate:
 					update_it = True
 
 				if update_it and infos and infos[0] in files_sha1:
+					progress.setValue(round((90*processed)/total), "Updating File {}...".format(infos[0]))
 					k.log("Updating {}...".format(infos[0])) 
 					
 					dirname = os.path.dirname(infos[0])
