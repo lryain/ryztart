@@ -162,7 +162,7 @@ LD_LIBRARY_PATH=./python/usr/lib:./python/opt/python'''+python_version+'''/lib/p
 			for line in self._getPipList(install_dir).split("\n"):
 				sline = line.split(" ")
 				local_packages[sline[0].lower()] = sline[-1]
-				
+			print(local_packages)
 			install_packages = []
 			uninstall_packages = []
 			custom_url_packages = []
