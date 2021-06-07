@@ -171,7 +171,7 @@ class Kyss:
 			try:
 				KyssProgress(lambda progress, params: KyssSelfUpdate(progress, params, packages, installer, os.path.abspath(os.getcwd()+os.sep+"..")), self.params)
 			except Exception as e:
-				self.error(e)
+				k.error("{}".format(e))
 				KyssPrintProgress(lambda progress, params: KyssSelfUpdate(progress, params, packages, installer, os.path.abspath(os.getcwd()+os.sep+"..")), self.params)
 			k.log("Check finished")
 
