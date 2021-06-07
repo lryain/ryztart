@@ -30,6 +30,10 @@ import kyss
 import shutil
 import urllib3
 import certifi
+import colorama
+### Init console output in color (needed for windows) 
+colorama.init()
+
 from kyssUtils import KyssUtils
 k = KyssUtils("KyssInit")
 

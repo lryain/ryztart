@@ -29,7 +29,6 @@ import sys
 import time
 import shutil
 import platform
-import colorama
 import subprocess
 import configparser
 
@@ -83,9 +82,6 @@ class Kyss:
 		from kyssUtils import KyssUtils
 		k = KyssUtils()
 	
-		### Init console output in color (needed for windows) 
-		colorama.init()
-
 		### Read the config of user
 		user_config = configparser.ConfigParser()
 		try:
@@ -172,8 +168,11 @@ class Kyss:
 					KyssProgress = kyssZenityProgress.KyssZenityProgress
 				else:
 					KyssProgress = KyssPrintProgress
-			
-			KyssProgress(lambda progress, params: KyssSelfUpdate(progress, params, packages, installer, os.path.abspath(os.getcwd()+os.sep+"..")), self.params)
+			try:
+				KyssProgress(lambda progress, params: KyssSelfUpdate(progress, params, packages, installer, os.path.abspath(os.getcwd()+os.sep+"..")), self.params)
+			except Exception e:
+				self.error(e)
+				KyssPrintProgress(lambda progress, params: KyssSelfUpdate(progress, params, packages, installer, os.path.abspath(os.getcwd()+os.sep+"..")), self.params)
 			k.log("Check finished")
 
 	def start(self):
