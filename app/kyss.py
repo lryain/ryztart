@@ -37,6 +37,7 @@ import configparser
 
 from subprocess import Popen, PIPE
 from contextlib import redirect_stdout
+from kyssPrintProgress import KyssPrintProgress
 
 KYSS_VERSION=40
 
@@ -83,13 +84,7 @@ class Kyss:
 
 		from kyssUtils import KyssUtils
 		k = KyssUtils()
-		
-		import kyssTkProgress
-		if kyssTkProgress.tkAvailable:
-			KyssProgressBar = kyssTkProgress.KyssTkProgress
-		else:
-			from kyssZenityProgress import KyssZenityProgress as KyssProgressBar
-
+	
 		### Init console output in color (needed for windows) 
 		colorama.init()
 
@@ -168,10 +163,18 @@ class Kyss:
 			k.log("DEV MODE : NO SELF PATCH")
 		else:
 			print(k.c("cyan"), "-=== CHECK INSTALLATION", k.c("reset"))
+					
+			import kyssTkProgress
+			if kyssTkProgress.tkAvailable:
+				KyssProgress = kyssTkProgress.KyssTkProgress
+			else:
+				from kyssZenityProgress import KyssZenityProgress as KyssProgress
+			
+			from kyssSelfUpdate import KyssSelfUpdate
 			try:
-				KyssProgressBar(lambda progress, params: doSelfUpdate(progress, params, packages, installer, os.path.abspath(os.getcwd()+os.sep+"..")), self.params)
+				KyssProgress(lambda progress, params: KyssSelfUpdate(progress, params, packages, installer, os.path.abspath(os.getcwd()+os.sep+"..")), self.params)
 			except:
-				KyssProgressPrint(lambda progress, params: doSelfUpdate(progress, params, packages, installer, os.path.abspath(os.getcwd()+os.sep+"..")), self.params, k)
+				KyssPrintProgress(lambda progress, params: KyssSelfUpdate(progress, params, packages, installer, os.path.abspath(os.getcwd()+os.sep+"..")), self.params, k)
 			k.log("Check finished")
 
 	def start(self):

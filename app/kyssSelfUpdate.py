@@ -24,7 +24,8 @@
 # along with this program. If not, see <http://www.gnu.org/licenses/>.
 #
 
-from kyssUtils import kyssUtils as k
+from kyssUtils import KyssUtils
+k = KyssUtils("KyssSelfUpdate")
 
 class kyssSelfUpdate:
 	def __init__(progress, params, packages, installer, install_dir):
