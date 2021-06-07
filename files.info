@@ -1,4 +1,4 @@
-data/app.ini 1163 1623080665
+data/app.ini 1163 1623081169
 data/arrow_left.png 8336 1616804591
 data/arrow_right.png 8375 1616804572
 data/ask.html 439 1617445827
@@ -54,7 +54,7 @@ data/menu.jpg 173338 1620637494
 data/menu.png 6930 1622900025
 data/me.png 20252 1617475752
 data/modern-header.bmp 17162 1616366150
-data/modern-wizard.bmp 178490 1616366150
+data/modern-wizard.bmp 34338 1623080821
 data/play.png 20459 1617475449
 data/pub.pem 451 1594081108
 data/quit.png 11507 1616851106
@@ -74,11 +74,11 @@ kyssException.py 2689 1623072916
 kyssInit.py 2852 1623075776
 kyssInstaller.py 8168 1623057754
 kyssPrintProgress.py 1535 1623059114
-kyss.py 5963 1623080539
+kyss.py 5887 1623081159
 kyssSelfUpdate.py 3958 1623080656
 kyssTkProgress.py 3223 1623059354
 kyssUtils.py 2136 1623076618
-kyssZenityProgress.py 2053 1623059385
+kyssZenityProgress.py 2053 1623081121
 modules/__init__.py 1265 1622723365
 modules/module.py 15037 1623073562
 modules/ryzom_cfg/__init__.py 53 1612234495

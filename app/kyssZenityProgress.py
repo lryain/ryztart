@@ -29,11 +29,11 @@ import kyssPrintProgress
 	
 try:
 	result = subprocess.run(["zenity", "--help"], capture_output=True)
-	ZenityAvailable = True
+	zenityAvailable = True
 except:
-	ZenityAvailable = False
+	zenityAvailable = False
 	
-if ZenityAvailable:
+if zenityAvailable:
 	class KyssZenityProgress():
 		def __init__(self, callback, params):
 			self.p = subprocess.Popen(["zenity", "--progress", "--percentage=0", "--text=Updating...", "--auto-close=1", "--title=Kyss Self Updater"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)

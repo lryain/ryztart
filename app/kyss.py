@@ -161,18 +161,19 @@ class Kyss:
 			k.log("DEV MODE : NO SELF PATCH")
 		else:
 			print(k.c("cyan"), "-=== CHECK INSTALLATION", k.c("reset"))
-					
+			from kyssSelfUpdate import KyssSelfUpdate
+
 			import kyssTkProgress
 			if kyssTkProgress.tkAvailable:
 				KyssProgress = kyssTkProgress.KyssTkProgress
 			else:
-				from kyssZenityProgress import KyssZenityProgress as KyssProgress
+				import kyssZenityProgress
+				if kyssZenityProgress.zenityAvailable:
+					KyssProgress = kyssZenityProgress.KyssZenityProgress
+				else:
+					KyssProgress = KyssPrintProgress
 			
-			from kyssSelfUpdate import KyssSelfUpdate
-			try:
-				KyssProgress(lambda progress, params: KyssSelfUpdate(progress, params, packages, installer, os.path.abspath(os.getcwd()+os.sep+"..")), self.params)
-			except:
-				KyssPrintProgress(lambda progress, params: KyssSelfUpdate(progress, params, packages, installer, os.path.abspath(os.getcwd()+os.sep+"..")), self.params, k)
+			KyssProgress(lambda progress, params: KyssSelfUpdate(progress, params, packages, installer, os.path.abspath(os.getcwd()+os.sep+"..")), self.params)
 			k.log("Check finished")
 
 	def start(self):
