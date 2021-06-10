@@ -1,4 +1,4 @@
-data/app.ini 1163 1623084642
+data/app.ini 1182 1623360918
 data/arrow_left.png 8336 1616804591
 data/arrow_right.png 8375 1616804572
 data/ask.html 439 1617445827
@@ -54,7 +54,7 @@ data/menu.jpg 173338 1620637494
 data/menu.png 6930 1622900025
 data/me.png 20252 1617475752
 data/modern-header.bmp 17162 1616366150
-data/modern-wizard.bmp 34338 1623080821
+data/modern-wizard.bmp 46374 1623085167
 data/play.png 20459 1617475449
 data/pub.pem 451 1594081108
 data/quit.png 11507 1616851106
@@ -74,13 +74,13 @@ kyssException.py 2689 1623072916
 kyssInit.py 3024 1623082521
 kyssInstaller.py 8136 1623084628
 kyssPrintProgress.py 1535 1623059114
-kyss.py 6011 1623083066
+kyss.py 6014 1623356231
 kyssSelfUpdate.py 3960 1623084160
 kyssTkProgress.py 3198 1623081585
 kyssUtils.py 2135 1623082219
 kyssZenityProgress.py 2096 1623081601
 modules/__init__.py 1265 1622723365
-modules/module.py 15037 1623073562
+modules/module.py 14954 1623353759
 modules/ryzom_cfg/__init__.py 53 1612234495
 modules/ryzom_cfg/ryzomcfg.py 3259 1612234431
 modules/ryzom_config_ini/config.py 24938 1623073523
@@ -100,7 +100,7 @@ modules/ryzom_content_manager/main.css 144 1606148962
 modules/ryzom_content_manager/menu.html 997 1620490440
 modules/ryzom_installer/header.html 1603 1620486249
 modules/ryzom_installer/__init__.py 62 1605704376
-modules/ryzom_installer/installer.py 33036 1623073291
+modules/ryzom_installer/installer.py 32992 1623353738
 modules/ryzom_installer/libopenal.so.1.i386 972872 1620480746
 modules/ryzom_installer/libopenal.so.1.x86_64 364720 1607547790
 modules/ryzom_installer/main.css 3419 1622902017

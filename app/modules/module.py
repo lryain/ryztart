@@ -360,8 +360,7 @@ class Module:
 		try:
 			Module.window.evaluate_js(js)
 		except Exception as e:
-			pass
-			#self.error(e)
+			self.error(e)
 	
 	def getModule(self, name):
 		if name in Module.modules:
@@ -403,10 +402,8 @@ class Module:
 		js = r"""let div = document.getElementById("%s")
 		if (div != undefined)
 			div.%s = %s
-		else
-			console.log("%s is undefined")
 
-		 """ % (self.getElementName(element), param, value, self.getElementName(element))
+		 """ % (self.getElementName(element), param, value)
 		self.eval(js)
 
 	def callE(self, element, call):
@@ -521,7 +518,7 @@ class Module:
 		elements.forEach(function(e) {
 			e.innerHTML = ""
 		});
-		 """ % (zone)
+		 """ % zone
 		self.eval(js)
 
 
@@ -542,7 +539,7 @@ class Module:
 		response = self.http.request(method, url, preload_content=False)
 		if not response.status == 200:
 			self.error("Downloading %s" % url)
-			return None;
+			return None
 		if callback:
 			final = b""
 			while True:

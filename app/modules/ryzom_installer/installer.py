@@ -86,8 +86,7 @@ class ClientInstaller(Module):
 		self.writedisk_worker.start()
 
 		ryzom_platforms = {"Linux": "linux", "Darwin" : "osx", "Windows": "win"}
-		ryzom_architectures = {"Linux": ("32", "64"), "Windows": ("32", "64"), "Darwin": ("", "")}
-		
+
 		if platform.system() == "Darwin":
 			exedll_name = "exedll_osx.bnp"
 		elif sys.maxsize > 2**32:
@@ -157,13 +156,6 @@ class ClientInstaller(Module):
 			self.setupE("#-status_%d" % eid, "style.backgroundColor", "\"green\"")
 			self.writedisk_queue.task_done()
 
-	def _getClientVersion(self):
-		client_name = self.getClientName();
-		re.compile("[0-9][0-9]?[0-9]?\\.[0-9][0-9]?[0-9]?\\.[0-9][0-9]?[0-9]?\\.[0-9][0-9]?[0-9]?[0-9]?[0-9]")
-		with open(self.patch_destination+os.sep+client_name) as f:
-			re.search
-		
-
 	def _setReadyToPlay(self):
 		self.setE("#-button", "PLAY")
 		self.setE("#-tooltip", "Start playing Ryzom")
@@ -204,11 +196,13 @@ class ClientInstaller(Module):
 		patch_live_url = self._getPatchLiveUrl(domain)
 		
 		self.log("Patch Version : {}".format(self.patch_version))
+		self.log("Downloading version xml...")
 		xml = self.downloadFile(patch_live_url+"%05d/ryzom_%05d_debug.xml" % (self.patch_version, self.patch_version))
-		
+		self.log("Downloading idx...")
 		with open(destination+"/unpack/ryzom_%05d.idx" % self.patch_version, "wb") as f:
 			f.write(self.downloadFile(patch_live_url+"%05d/ryzom_%05d.idx" % (self.patch_version, self.patch_version)))
-		
+
+		self.log("Getting bnp versions from xml...")
 		root = ET.fromstring(xml)
 		total_files = 0
 		files = {}
@@ -221,7 +215,8 @@ class ClientInstaller(Module):
 				versions.append(values)
 			files[x[0].get("value")] = versions
 			total_files += 1
-		
+
+		self.log("Getting unpack informations from xml...")
 		unpack_files = {} #Get bnp to unpack
 		for x in root.findall("_Categories/_Category"):
 			bnp_name = ""
@@ -230,7 +225,7 @@ class ClientInstaller(Module):
 
 			for v in x.findall("_UnpackTo"):
 				unpack_files[bnp_name] = v.get("value") #Unpack .ref files, not the bnps
-		
+		self.log("All done!")
 		return (files, total_files, unpack_files)
 
 	def _checkDownloadedFileContent(self, filename, downloaded):
@@ -253,7 +248,7 @@ class ClientInstaller(Module):
 			self.setE("#-status", "Patching: <span style='color: #ffffff'>{}</span>".format(filename))
 			for patch in patches:
 				url = patch_live_url+"%05d/%s_%05d.patch" % (int(patch[XML_VERSION]), p.splitext(filename)[0], int(patch[XML_VERSION]))
-				content = self.downloadFile(url);
+				content = self.downloadFile(url)
 				if content == None:
 					#TODO: self.setE("#_status_%d" % eid, "<span style='color: red'>&#9632;</span><span class='tooltip'>%s</span>" % filename)
 					download = True
@@ -293,7 +288,7 @@ class ClientInstaller(Module):
 			url = patch_live_url+"%05d/%s.lzma" % (int(last_version[XML_VERSION]), filename)
 			self.total_downloaded = 0
 			self.total_to_download = int(last_version[XML_7ZFILESIZE])
-			content = self.downloadFile(url, "GET", lambda x: self._checkDownloadedFileContent(filename, x));
+			content = self.downloadFile(url, "GET", lambda x: self._checkDownloadedFileContent(filename, x))
 			if content == None:
 				#TODO: self.setE("#_status_%d" % eid, "<span style='color: red'>&#9632;</span><span class='tooltip'>%s</span>" % filename)
 				return
@@ -384,23 +379,24 @@ class ClientInstaller(Module):
 		i = 0
 		
 		# Clean unpack
+		self.log("Cleaning unpack...")
 		for filename in os.listdir(destination+os.sep+"unpack"):
 			if p.isfile(destination+os.sep+"unpack"+os.sep+filename) and not filename in self.unpackables and filename != "%s.version" % domain and filename != "ryzom_%05d.idx" % self.patch_version:
 				try:
 					os.remove(destination+os.sep+"unpack"+os.sep+filename)
 				except:
 					self.warning("Can't delete {} in unpack/".format(filename))
-		
-		
+		self.log("done!")
+
+		self.log("Start checking of files...")
 		for filename, versions in all_files:
 			i += 1
-			self.setupE("#-progress-text", "innerText", "\"Checking {}...\"".format(filename))
-			self.setupE("#-progress-bar", "style.width", "\"{}%\"".format(round((100*i)/total_files)))
 			version = versions[-1]
 			total_size += version[2]
 			filename_no_ext, filename_ext = p.splitext(filename)
 			if (filename[:6] != "exedll" or filename in self.unpackables) and filename_ext != ".ref":
-				destination_file = destination+os.sep+"data"+os.sep+filename_no_ext
+				self.setupE("#-progress-text", "innerText", "\"Checking {}...\"".format(filename))
+				self.setupE("#-progress-bar", "style.width", "\"{}%\"".format(round((100 * i) / total_files)))
 				if filename in self.unpackables:
 					# Download lastest sha1
 					sha1 = self.downloadFile(patch_live_url+"%05d/%s.sha1" % (self.patch_version, filename_no_ext))
@@ -440,6 +436,7 @@ class ClientInstaller(Module):
 						unpack_to = unpack_files[filename]
 					
 					if not p.isfile(destination_file):
+						self.log("File not found")
 						patches_to_do.append([filename, [], versions[-1], unpack_to])
 					else:
 						stats = os.stat(destination_file)
@@ -519,7 +516,7 @@ class ClientInstaller(Module):
 		self.uncompress_queueA.join()
 		self.uncompress_queueB.join()
 		self.writedisk_queue.join()
-		self.log("Update finished !");
+		self.log("Update finished !")
 		with open(self.patch_destination+"/unpack/%s.version" % domain, "w") as f:
 			f.write("{} {}".format(self.patch_version, self.patch_version))
 		self._setReadyToPlay()
@@ -559,6 +556,7 @@ class RyzomInstaller(Module):
 		return clients
 
 	def selectServer(self, shard):
+		self.log("Selecting shard {}".format(shard))
 		cfg_ini = self.getModule("ryzom_config_ini")
 		domain = cfg_ini.getDomainName(shard)
 		servers = cfg_ini.getServersFromIni()
@@ -684,9 +682,9 @@ class RyzomInstaller(Module):
 
 	def call_LogIn(self, arg=""):
 		try:
-			self.authWindow = Module.webview.create_window("Ryzom Connexion", icon="data/icon", url="https://me.ryzom.com/api/oauth/authorize?response_type=code&client_id=ryztart&redirect_uri=https%3A%2F%2Fme.ryzom.com%2Fapi%2Foauth%2Fcallback&scope=ryztart&state=ryztart&lang="+self.getLang())
+			self.authWindow = Module.webview.create_window("Ryzom Connexion",  width=1024, height=650, icon="data/icon", url="https://me.ryzom.com/api/oauth/authorize?response_type=code&client_id=ryztart&redirect_uri=https%3A%2F%2Fme.ryzom.com%2Fapi%2Foauth%2Fcallback&scope=ryztart&state=ryztart&lang="+self.getLang())
 		except:
-			self.authWindow = Module.webview.create_window("Ryzom Connexion", url="https://me.ryzom.com/api/oauth/authorize?response_type=code&client_id=ryztart&redirect_uri=https%3A%2F%2Fme.ryzom.com%2Fapi%2Foauth%2Fcallback&scope=ryztart&state=ryztart&lang="+self.getLang())
+			self.authWindow = Module.webview.create_window("Ryzom Connexion",  width=1024, height=650,  url="https://me.ryzom.com/api/oauth/authorize?response_type=code&client_id=ryztart&redirect_uri=https%3A%2F%2Fme.ryzom.com%2Fapi%2Foauth%2Fcallback&scope=ryztart&state=ryztart&lang="+self.getLang())
 		try:
 			self.authWindow.on_top = True
 		except:
@@ -727,7 +725,7 @@ class RyzomInstaller(Module):
 		else:
 			args = ""
 		
-		client_cfg = self.ryzom_roaming_path+os.sep+folder+os.sep+"client.cfg";
+		client_cfg = self.ryzom_roaming_path+os.sep+folder+os.sep+"client.cfg"
 
 		#Module.window.minimize()
 		client_name = getClientName()
@@ -785,13 +783,10 @@ class RyzomInstaller(Module):
 		self.setup()
 
 	def onLoadedAuthWindow(self):
-		print("DOOM is ready")
 		while self.authWindow:
-			try:
-				url = self.authWindow.get_current_url()
-			except:
+			url = self.authWindow.get_current_url()
+			if not url:
 				return
-			
 			if url[:37] == "https://me.ryzom.com/api/oauth/bypass":
 				try:
 					self.authWindow.destroy()
@@ -878,6 +873,3 @@ class RyzomInstaller(Module):
 		servers_tmpl = self.getTemplateV2("servers", {"servers": self.templatize(servers)})
 		self.setE("#-select-servers", servers_tmpl)
 		return self.selectServer("Atys")
-
-
-
