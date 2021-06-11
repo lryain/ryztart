@@ -112,7 +112,7 @@ class Kyss:
 				self.params[n] = v
 
 		default_params = {"name": "My Kyss App", "author": "Me", "version_major": "0", "version_minor": "1",
-			"windows_gui": "cfe", "linux_gui": "qt", "webview_geometry": "1000x600", "branch": "master"}
+			"windows_gui": "cef", "linux_gui": "qt", "webview_geometry": "1000x600", "branch": "master"}
 		for n,v in default_params.items():
 			if not n in self.params:
 				self.params[n] = v

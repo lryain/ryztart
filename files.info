@@ -1,8 +1,7 @@
-data/app.ini 1182 1623360918
+data/app.ini 1182 1623409530
 data/arrow_left.png 8336 1616804591
 data/arrow_right.png 8375 1616804572
 data/ask.html 439 1617445827
-data/bg2.jpg 207010 1623068987
 data/bg.jpg 573209 1623069363
 data/bottom.jpg 25291 1622902254
 data/.comments/header.jpg.xml 210 1622898767
@@ -53,8 +52,8 @@ data/main.css 5429 1623068402
 data/menu.jpg 173338 1620637494
 data/menu.png 6930 1622900025
 data/me.png 20252 1617475752
-data/modern-header.bmp 17162 1616366150
-data/modern-wizard.bmp 46374 1623085167
+data/modern-header.bmp 34254 1623362711
+data/modern-wizard.bmp 46290 1623362129
 data/play.png 20459 1617475449
 data/pub.pem 451 1594081108
 data/quit.png 11507 1616851106
@@ -74,7 +73,7 @@ kyssException.py 2689 1623072916
 kyssInit.py 3024 1623082521
 kyssInstaller.py 8136 1623084628
 kyssPrintProgress.py 1535 1623059114
-kyss.py 6014 1623356231
+kyss.py 6014 1623361796
 kyssSelfUpdate.py 3960 1623084160
 kyssTkProgress.py 3198 1623081585
 kyssUtils.py 2135 1623082219
