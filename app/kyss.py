@@ -111,6 +111,11 @@ class Kyss:
 			if not n in self.params:
 				self.params[n] = v
 
+		try:
+			self.langs = dict(self.config.items("langs"))
+		except AttributeError:
+			self.langs = {}
+
 		default_params = {"name": "My Kyss App", "author": "Me", "version_major": "0", "version_minor": "1",
 			"windows_gui": "cef", "linux_gui": "qt", "webview_geometry": "1000x600", "branch": "master"}
 		for n,v in default_params.items():
@@ -152,12 +157,15 @@ class Kyss:
 				ktkw = KyssTkWindow(lambda progress, install_dir : installer.install(packages, progress, install_dir), self.params)
 				os.chdir(ktkw.install_dir+os.sep+"app")
 		self.params["install"] = self.args.install == 1
+
+		from kyssSelfUpdate import KyssSelfUpdate
+		ksu = KyssSelfUpdate()
 		
 		if os.path.isdir(".."+os.sep+".git"):
 			k.log("DEV MODE : NO SELF PATCH")
+			ksu.updateI18n(self)
 		else:
 			print(k.c("cyan"), "-=== CHECK INSTALLATION", k.c("reset"))
-			from kyssSelfUpdate import KyssSelfUpdate
 
 			import kyssTkProgress
 			if kyssTkProgress.tkAvailable:
@@ -169,10 +177,10 @@ class Kyss:
 				else:
 					KyssProgress = KyssPrintProgress
 			try:
-				KyssProgress(lambda progress, params: KyssSelfUpdate(progress, params, packages, installer, os.path.abspath(os.getcwd()+os.sep+"..")), self.params)
+				KyssProgress(lambda progress, params: ksu.run(progress, params, packages, installer, os.path.abspath(os.getcwd()+os.sep+"..")), self.params)
 			except Exception as e:
 				k.error("{}".format(e))
-				KyssPrintProgress(lambda progress, params: KyssSelfUpdate(progress, params, packages, installer, os.path.abspath(os.getcwd()+os.sep+"..")), self.params)
+				KyssPrintProgress(lambda progress, params: ksu.run(progress, params, packages, installer, os.path.abspath(os.getcwd()+os.sep+"..")), self.params)
 			k.log("Check finished")
 
 	def start(self):

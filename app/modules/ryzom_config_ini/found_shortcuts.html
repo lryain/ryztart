@@ -1,23 +1,19 @@
-<h2 class="title-orange">Edit Ryzom Shortcuts</h2>
+<h2 class="title-orange">{{>edit_shortcuts}}</h2>
 <div class="note">
-Ryzom Shortcuts enables a way to fast connect using saved credentials.<br /><br />
-<br />
-Each shortcut are linked to a <a href="#" onclick="pywebview.api.run('ryzom_config_ini', 'DisplayConfigProfiles'); return false">profile</a>, so can be a way to organize shortcuts<br />
-<span style="color: orange">special think to our Event Team who like the multiples roles ;)</span>
-	<br />
+{{{shortcuts_infos}}}
 </div>
 <div id="ryzom_config_ini-shortcuts" class="ryzom_config_ini-elements">
-	<span class="bg-orange bold">Name</span>
-	<span class="bg-orange bold folder">Profile</span>
-	<span class="bg-orange bold domain">Server (domain)</span>
-	<span class="bg-orange bold">Args</span>
-	<span class="bg-orange bold action">Edit</span>
-	<span class="bg-orange bold action">Enabled</span>
-	<span class="bg-orange bold action">Remove</span>
+	<span class="bg-orange bold">{{>name}}</span>
+	<span class="bg-orange bold folder">{{>profile}}</span>
+	<span class="bg-orange bold domain">{{>domain}}</span>
+	<span class="bg-orange bold">{{>args}}</span>
+	<span class="bg-orange bold action">{{>edit}}</span>
+	<span class="bg-orange bold action">{{>enable}}</span>
+	<span class="bg-orange bold action">{{>delete}}</span>
 	{{{shortcuts}}}
 </div>
 <div>
 	<br />
-	<a href="#" onclick="pywebview.api.run('ryzom_config_ini', 'EditShortcut'); return false" class="imgbutton" style="background-color: #08c;">Add new Shortcut</a>
+	<a href="#" onclick="pywebview.api.run('ryzom_config_ini', 'EditShortcut'); return false" class="imgbutton" style="background-color: #08c;">{{>new_shortcut}}</a>
 	<br /><br />
 </div>

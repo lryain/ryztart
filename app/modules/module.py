@@ -135,6 +135,7 @@ class ConfigIni:
 
 class Module:
 	modules = {}
+	kyss = None
 	config = None
 	args = None
 	window = None
@@ -162,6 +163,7 @@ class Module:
 		self.http = urllib3.PoolManager(cert_reqs="CERT_REQUIRED",  ca_certs=certifi.where())
 		if Module.config == None:
 			Module.config = ConfigIni(self._getConfigPath()+"/prefs.cfg")
+		self.getTranslations(self.id)
 		self._init()
 
 	def t_cycle(self, text, render):
@@ -202,12 +204,12 @@ class Module:
 	def saveConfig(self):
 		Module.config.save()
 
-	def setApp(self, app, webview):
+	@staticmethod
+	def setApp(app, webview):
 		Module.app = app
 		Module.kyss = app.kyss
 		Module.webview = webview
-		self.getTranslations(self.id)
-
+	
 
 	def getLang(self):
 		lang = locale.getdefaultlocale()[0].split("_")[0]
@@ -242,7 +244,7 @@ class Module:
 			module, name = name.split(":")
 		else:
 			module = self.id
-		
+		print(name, module,  self.translations)
 		if module in self.translations and name in self.translations[module]:
 			return self.translations[module][name]
 		else:
@@ -250,11 +252,13 @@ class Module:
 		
 		
 	def getTranslations(self, module):
+		self.log("Loading i18n for module : {}".format(module))
 		if not module in self.translations:
 			tr_file = "data/i18n/{}/{}.data".format(self.getLang(), module)
 			if os.path.isfile(tr_file):
 				with open(tr_file) as f:
 					self.translations[module] = json.loads(f.read())
+					self.log("content : {}".format(self.translations[module]))
 					return self.translations[module]
 		else:
 			return self.translations[module]

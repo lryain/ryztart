@@ -60,6 +60,7 @@ class kyssApp(Module):
 	def loadModules(self):
 		self.log("Load Modules:")
 		Module.modules["app"] = self
+		Module.setApp(self, self.webview)
 		self.getTranslations("app")
 
 		for (_, name, _) in pkgutil.iter_modules(["modules/"]):
@@ -69,7 +70,6 @@ class kyssApp(Module):
 				name = name.lower()
 				if hasattr(module, "instance"):
 					Module.modules[name] = module.instance
-					module.instance.setApp(self, self.webview)
 
 	def stopModules(self):
 		for name, module in Module.modules.items():

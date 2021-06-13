@@ -60,7 +60,7 @@ def getPatcherName():
 	return "ryzom_client_patcher.exe"
 
 
-class ClientInstaller(Module):
+class RyzomClientInstaller(Module):
 
 	def _init(self):
 		self.html_id = "ryzom_installer"
@@ -157,8 +157,8 @@ class ClientInstaller(Module):
 			self.writedisk_queue.task_done()
 
 	def _setReadyToPlay(self):
-		self.setE("#-button", "PLAY")
-		self.setE("#-tooltip", "Start playing Ryzom")
+		self.setE("#-button", self._("play"))
+		self.setE("#-tooltip", self._("start_play_ryzom"))
 		self.setupE("#-button", "onclick", "function() { pywebview.api.run('"+self.html_id+"', 'Play'); return false }")
 		self.setE("#-infos", self._("ryzom_uptodate")+" {}".format(self.patch_version))
 		self.state = "waiting"
@@ -538,7 +538,7 @@ class RyzomInstaller(Module):
 		if self.version < 2:
 			self.config.reset()
 			self.config.set("latest", "version", str(INI_LAST_VERSION))
-		self.clientInstaller = ClientInstaller()
+		self.clientInstaller = RyzomClientInstaller()
 		self.clientInstaller.config = self.config
 	
 	def getUsedZones(self):

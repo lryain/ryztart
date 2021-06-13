@@ -82,12 +82,12 @@ class RyzomConfigIni(Module):
 
 			if not versions:
 				if p.isdir(selected_path+os.sep+"data") and p.isdir(selected_path+os.sep+"cfg") and p.isfile(selected_path+os.sep+"client_default.cfg"):
-					self.setE("#-"+shard+"-message", "This path contain a ryzom installation")
+					self.setE("#-"+shard+"-message", self._("path_containts_ryzom_install"))
 				else:
-					self.setE("#-"+shard+"-message", "This path seems not contain a ryzom installation<br />Change or use this path for new installation (free space : {} / {})".format(free_space, total_space))
+					self.setE("#-"+shard+"-message", self._("path_no_ryzom").format(free_space, total_space))
 			elif len(versions) == 1:
 				version = versions[0]
-				self.setE("#-"+shard+"-message", "This path contain a {} installation with version {}".format(version[0], version[1].split(" ")[0]))
+				self.setE("#-"+shard+"-message", self._("path_with_ryzom").format(version[0], version[1].split(" ")[0]))
 			else:
 				for version in versions:
 					if self.getShardName(version[0]).lower() == shard:
@@ -312,7 +312,7 @@ class RyzomConfigIni(Module):
 
 		content = self.getTemplateV2("found_servers", {"ryzom_team?": ryzom_team})
 		
-		self.setZone("main", self.getTemplateV2("configuration", {"selected_servers": "selected", "title": "Manage your Ryzom Installations", "content": content}))
+		self.setZone("main", self.getTemplateV2("configuration", {"selected_servers": "selected", "title": self._("manage_your_ryzom_install"), "content": content}))
 		self.need_setup_main = True
 
 		servers = self.getServersFromIni()
@@ -325,11 +325,11 @@ class RyzomConfigIni(Module):
 				ryzom_intallation_path = config.get("common", "installation_directory").replace("\\", os.sep).replace("/", os.sep)
 		
 			if ryzom_intallation_path:
-				self.setMessage("Installation directory <strong>{}</strong> found in ryzom_installer.ini<br />".format(ryzom_intallation_path.replace("\\", "\\\\")))
+				self.setMessage(self._("installation_found_in").format(ryzom_intallation_path.replace("\\", "\\\\"))+"<br />")
 			else:
-				self.setMessage("Please choose a folder where install Ryzom<br />")
+				self.setMessage(self._("choose_ryzom_install_dir")+"<br />")
 		else:
-			self.setMessage("Changing the Ryzom installation location will not move it but create a new one<br />")
+			self.setMessage(self._("changing_ryzom_install")+"<br />")
 
 		if not ryzom_intallation_path:
 			ryzom_intallation_path = ryzom_default_path
@@ -345,7 +345,7 @@ class RyzomConfigIni(Module):
 				self.config.set(server, "location", path)
 				self.config.save()
 			if not p.isdir(path):
-				self.addToE("#-message", "<strong>{}</strong> installation not found or not valid. Using default one.<br />".format(path.replace("\\", "\\\\")))
+				self.addToE("#-message", self._("installation_not_found").format(path.replace("\\", "\\\\"))+"<br />")
 				path = ryzom_default_path+os.sep+self.getDomainName(server)
 			versions = self.getDomainVersionsFromPath(path)
 			self.setupE("#-"+server.lower()+"-path", "value", "\""+path.replace("\\", "\\\\")+"\"")
@@ -390,7 +390,11 @@ class RyzomConfigIni(Module):
 			profiles_html += self.getTemplateV2("profile", found_profile)
 
 
-		content = self.getTemplateV2("found_profiles", {"profiles_location": self.esc(self.ryzom_roaming_path), "profiles": profiles_html})
+		content = self.getTemplateV2(
+			"found_profiles",
+			{	"profiles_location": self.esc(self.ryzom_roaming_path),
+				"profiles": profiles_html,
+				"profiles_infos" : self._("profiles_infos").replace("\n", "<br />")})
 		self.setZone("main", self.getTemplateV2("configuration", {"selected_profiles": "selected", "content": content}))
 		self.setMessage(message)
 
@@ -448,7 +452,7 @@ class RyzomConfigIni(Module):
 				iA += 1
 				shortcuts_htmlA += self.getTemplateV2("shortcut", found_shortcut)
 			found_shortcut["args"] = args
-		content = self.getTemplateV2("found_shortcuts", {"shortcuts": shortcuts_htmlA+shortcuts_htmlB})
+		content = self.getTemplateV2("found_shortcuts", {"shortcuts": shortcuts_htmlA+shortcuts_htmlB, "shortcuts_infos" : self._("shortcuts_infos").replace("\n", "<br />")})
 		self.setZone("main", self.getTemplateV2("configuration", {"selected_shortcuts": "selected", "content": content}))
 		self.setMessage(message)
 
