@@ -196,9 +196,11 @@ class RyzomConfigIni(Module):
 				args = "{} {} ".format(login, password)
 				if not skip_disabled or self.config.get("_"+filter_profile+"_all_chars", "disabled") != "1":
 					shortcuts["_"+filter_profile+"_all_chars"] = ("Characters Selection", args, self.config.get("_"+filter_profile+"_all_chars", "disabled") == "1")
-				for i, char in enumerate(self.userInfos[shard]):
-					if char and (not skip_disabled or self.config.get("_"+filter_profile+"_"+char, "disabled") != "1"):
-						shortcuts["_"+filter_profile+"_"+char] = (char, args+"slot {}".format(i), self.config.get("_"+filter_profile+"_"+char, "disabled") == "1")
+				userInfos = self.userInfos[shard.lower()]
+				if userInfos:
+					for i, char in enumerate(self.userInfos[shard]):
+						if char and (not skip_disabled or self.config.get("_"+filter_profile+"_"+char, "disabled") != "1"):
+							shortcuts["_"+filter_profile+"_"+char] = (char, args+"slot {}".format(i), self.config.get("_"+filter_profile+"_"+char, "disabled") == "1")
 			return shortcuts
 		else:
 			profiles = self.getProfilesFromIni()
@@ -211,9 +213,11 @@ class RyzomConfigIni(Module):
 					if not profile_name in self.shortcuts:
 						self.shortcuts[profile_name] = {}
 					self.shortcuts[profile_name]["_"+profile_name+"_all_chars"] = ("Characters Selection", args , self.config.get("_"+profile_name+"_all_chars", "disabled") == "1")
-					for i, char in enumerate(self.userInfos[shard.lower()]):
-						if char:
-							self.shortcuts[profile_name]["_"+profile_name+"_"+char] = (char, args+"slot {}".format(i) , self.config.get("_"+profile_name+"_"+char, "disabled") == "1")
+					userInfos = self.userInfos[shard.lower()]
+					if userInfos:
+						for i, char in enumerate(userInfos):
+							if char:
+								self.shortcuts[profile_name]["_"+profile_name+"_"+char] = (char, args+"slot {}".format(i) , self.config.get("_"+profile_name+"_"+char, "disabled") == "1")
 		return self.shortcuts
 
 	def addDefaultProfile(self, shard, folder=""):

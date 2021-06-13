@@ -685,10 +685,7 @@ class RyzomInstaller(Module):
 			self.authWindow = Module.webview.create_window("Ryzom Connexion",  width=1024, height=650, icon="data/icon", url="https://me.ryzom.com/api/oauth/authorize?response_type=code&client_id=ryztart&redirect_uri=https%3A%2F%2Fme.ryzom.com%2Fapi%2Foauth%2Fcallback&scope=ryztart&state=ryztart&lang="+self.getLang())
 		except:
 			self.authWindow = Module.webview.create_window("Ryzom Connexion",  width=1024, height=650,  url="https://me.ryzom.com/api/oauth/authorize?response_type=code&client_id=ryztart&redirect_uri=https%3A%2F%2Fme.ryzom.com%2Fapi%2Foauth%2Fcallback&scope=ryztart&state=ryztart&lang="+self.getLang())
-		try:
-			self.authWindow.on_top = True
-		except:
-			pass
+
 		self.authWindow.closed += self.onCloseAuthWindow
 		self.authWindow.loaded += self.onLoadedAuthWindow
 
@@ -784,9 +781,14 @@ class RyzomInstaller(Module):
 
 	def onLoadedAuthWindow(self):
 		while self.authWindow:
-			url = self.authWindow.get_current_url()
+			try:
+				url = self.authWindow.get_current_url()
+			except KeyError:
+				return
+				
 			if not url:
 				return
+
 			if url[:37] == "https://me.ryzom.com/api/oauth/bypass":
 				try:
 					self.authWindow.destroy()
