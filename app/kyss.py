@@ -147,15 +147,14 @@ class Kyss:
 						key = key.replace("/","[")+"]"
 					packages[key] = val
 
-		if self.args.install == 1:
-			try:
-				from installer.window import KyssTkWindow
-			except:
-				k.error("Tk not found...")
-			else:
-				print(k.c("cyan"), "-=== START INSTALLATION", k.c("reset"))
-				ktkw = KyssTkWindow(lambda progress, install_dir : installer.install(packages, progress, install_dir), self.params)
-				os.chdir(ktkw.install_dir+os.sep+"app")
+		if self.args.install == 1 and platform.system() == "Linux":
+			from kyssInstallerLinux import KyssInstallerLinux
+			kil = KyssInstallerLinux(self.params)
+			kil.create()
+			print(k.c("cyan"), "-=== START INSTALLATION", k.c("reset"))
+			kil.startInstallation(lambda progress, install_dir : installer.install(progress, install_dir))
+			print(k.c("green"), " INSTALLATION DONE ===-", k.c("reset"))
+			os.chdir(kil.install_dir+os.sep+"app")
 		self.params["install"] = self.args.install == 1
 
 		from kyssSelfUpdate import KyssSelfUpdate
