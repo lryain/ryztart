@@ -146,14 +146,12 @@ class KyssSelfUpdate:
 
 
 	def updateI18n(self, kyss):
-		print(kyss.langs)
 		if "wk" in kyss.langs:
 			wk_sentences = self.getTranslations("wk", kyss.langs["wk"])
 		
 		for lang, src in kyss.langs.items():
 			if lang != "wk" and lang != "default":
 				i18n_sentences = self.getTranslations("wk", src, wk_sentences)
-				print(i18n_sentences)
 				for i18n_module, i18n_lines in i18n_sentences.items():
 					i18n_path = os.path.join("data", "i18n", lang)
 					if not os.path.isdir(i18n_path):

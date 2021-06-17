@@ -244,7 +244,6 @@ class Module:
 			module, name = name.split(":")
 		else:
 			module = self.id
-		print(name, module,  self.translations)
 		if module in self.translations and name in self.translations[module]:
 			return self.translations[module][name]
 		else:
@@ -258,7 +257,6 @@ class Module:
 			if os.path.isfile(tr_file):
 				with open(tr_file) as f:
 					self.translations[module] = json.loads(f.read())
-					self.log("content : {}".format(self.translations[module]))
 					return self.translations[module]
 		else:
 			return self.translations[module]
