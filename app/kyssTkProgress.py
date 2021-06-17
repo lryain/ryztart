@@ -47,31 +47,36 @@ if tkAvailable:
 			label.image = img
 			label.pack(side="top")
 			
-		
 			self.frame = tk.Frame(self, bg="#222")
 			self.frame.pack(side="top", fill="both", expand=True)
-			
-			canvas = tk.Canvas(self.frame, bg="#070707", highlightthickness=0)
-			canvas.pack(side="top")
-			self.active = True
-			self.lastValue = -1
-			self.parent = self.frame
-			self.width = width = img.width()
-			self.height = height = 80
-			color = "#1E90FF"
-			
-			canvas.configure(height=height, width=width)
-			fill_out = canvas.create_rectangle(0, 0, 0, height, fill="#333", outline=color)
-			canvas.coords(fill_out, (15, 15, width-15, 35))
-			self.fill_rec = canvas.create_rectangle(0, 10, 0, 10+height, fill=color, outline=color)
-			canvas.coords(self.fill_rec, (15, 15, 0, 35))
-			self.info = canvas.create_text(width/2, 10+height/2, font="Lucida 9", text="Preparing self update...", fill="white")
-			self.value = 0
-			self.canvas = canvas
-
-			self.after(100, lambda: callback(self, params))
+			progress = KyssTkProgressBar(self, img.width())
+			self.after(100, lambda: callback(progress, params))
 			self.mainloop()
 		
+		def finish(self):
+			self.destroy()
+			self.finish()
+	
+	class KyssTkProgressBar(tk.Canvas):
+		
+		def __init__(self, root, width=200, height=80, color="#1E90FF"):
+			tk.Canvas.__init__(self, root.frame, bg="#070707", highlightthickness=0)
+			self.root = root
+			self.pack(side="top")
+			self.active = True
+			self.lastValue = -1
+			self.parent = root.frame
+			self.width = width
+			self.height = height
+			
+			self.configure(height=height, width=width)
+			fill_out = self.create_rectangle(0, 0, 0, height, fill="#333", outline=color)
+			self.coords(fill_out, (15, 15, width-15, 35))
+			self.fill_rec = self.create_rectangle(0, 10, 0, 10+height, fill=color, outline=color)
+			self.coords(self.fill_rec, (15, 15, 0, 35))
+			self.info = self.create_text(width/2, 10+height/2, font="Lucida 9", text="Preparing self update...", fill="white")
+			self.value = 0
+
 		def setValue(self, value, message=""):
 			if not self.active:
 				return
@@ -84,14 +89,14 @@ if tkAvailable:
 				return
 			
 			self.lastValue = value
-			self.canvas.coords(self.fill_rec, (15, 15, ((self.width-15)*value)/100, 35))
-			self.canvas.delete(self.info)
-			self.info = self.canvas.create_text(self.width/2, 10+self.height/2, font="Lucida 9", text=message, fill="white")
+			self.coords(self.fill_rec, (15, 15, ((self.width-15)*value)/100, 35))
+			self.delete(self.info)
+			self.info = self.create_text(self.width/2, 10+self.height/2, font="Lucida 9", text=message, fill="white")
 			self.parent.update()
 
 			if value == 100:
 				self.finish()
 		
 		def finish(self):
-			self.destroy()
-			self.quit()
+			self.root.finish()
+

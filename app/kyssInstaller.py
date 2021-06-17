@@ -112,47 +112,37 @@ class KyssInstaller(Module):
 			progress.setValue(round((100*i)/total_files), "Installing {}...".format(os.path.basename(s)))
 			shutil.copy2(s, d)
 
-	def install(self, packages, progress, install_dir=""):
-		if os.path.isdir(".."+os.sep+"python"):
+	def install(self, progress, install_dir=""):
+		if os.path.isdir(".."+os.sep+"python") and platform.system() == "Linux":
+			self.log("Install in {}".format(install_dir))
+			self._removetree(install_dir+os.sep+"app")
+			self._removetree(install_dir+os.sep+"python")
+			self._fullCopyOrCurDir(progress, install_dir)
+			with open(install_dir+os.sep+"Ryztart.desktop", "r") as f:
+				desktop_file = f.read().replace("%", install_dir)
+			with open(install_dir+os.sep+"Ryztart.desktop", "w") as f:
+				f.write(desktop_file)
+			
+			try:
+				subprocess.run(["xdg-desktop-menu", "install", "--novendor", install_dir+os.sep+"Ryztart.desktop"])
+			except:
+				self.error("Ryztart.desktop not installed")
 
-			if platform.system() == "Linux":
-				self._removetree(install_dir+os.sep+"app")
-				self._removetree(install_dir+os.sep+"python")
-				self._fullCopyOrCurDir(progress, install_dir)
-				with open(install_dir+os.sep+"Ryztart.desktop", "r") as f:
-					desktop_file = f.read().replace("%", install_dir)
-				with open(install_dir+os.sep+"Ryztart.desktop", "w") as f:
-					f.write(desktop_file)
-				
-				try:
-					subprocess.run(["xdg-desktop-menu", "install", "--novendor", install_dir+os.sep+"Ryztart.desktop"])
-				except:
-					self.error("Ryztart.desktop not installed")
+			try:
+				subprocess.run(["xdg-desktop-icon", "install", "--novendor", install_dir+os.sep+"Ryztart.desktop"])
+			except:
+				self.error("Ryztart.desktop icon not installed in desktop")
 
-				try:
-					subprocess.run(["xdg-desktop-icon", "install", "--novendor", install_dir+os.sep+"Ryztart.desktop"])
-				except:
-					self.error("Ryztart.desktop icon not installed in desktop")
-
-				ryztart_file = '''
-#!/bin/bash
-cd {}
-LD_LIBRARY_PATH=./python/usr/lib:./python/opt/python'''+python_version+'''/lib/python'''+python_version+'''/site-packages/PyQt5/Qt/lib/:. python/AppRun -X pycache_prefix=cache ryztart.py
-'''.format(install_dir)
-				ryztart_file_name = install_dir+os.sep+"ryztart"
-				with open(ryztart_file_name, "w") as f:
-					f.write(ryztart_file)
-				os.chmod(ryztart_file_name, 0o775)
-				uninstall_file = '''
-#!/bin/bash
-cd {}
-LD_LIBRARY_PATH=./python/usr/lib:./python/opt/python'''+python_version+'''/lib/python'''+python_version+'''/site-packages/PyQt5/Qt/lib/:. python/AppRun -X pycache_prefix=cache ryztart.py --uninstall 1
-'''.format(install_dir)
-				uninstall_file_name = install_dir+os.sep+"uninstall"
-				with open(uninstall_file_name, "w") as f:
-					f.write(uninstall_file_name)
-				os.chmod(uninstall_file_name, 0o775)
-		#self.check(packages, progress, install_dir)
+			ryztart_file = "#!/bin/bash\ncd {}\nLD_LIBRARY_PATH=./python/usr/lib:./python/opt/python'''+python_version+'''/lib/python'''+python_version+'''/site-packages/PyQt5/Qt/lib/:. python/AppRun -X pycache_prefix=cache ryztart.py".format(install_dir)
+			ryztart_file_name = install_dir+os.sep+"ryztart"
+			with open(ryztart_file_name, "w") as f:
+				f.write(ryztart_file)
+			os.chmod(ryztart_file_name, 0o775)
+			uninstall_file = "#!/bin/bash\ncd {}\nLD_LIBRARY_PATH=./python/usr/lib:./python/opt/python'''+python_version+'''/lib/python'''+python_version+'''/site-packages/PyQt5/Qt/lib/:. python/AppRun -X pycache_prefix=cache ryztart.py --uninstall 1".format(install_dir)
+			uninstall_file_name = install_dir+os.sep+"uninstall"
+			with open(uninstall_file_name, "w") as f:
+				f.write(uninstall_file_name)
+			os.chmod(uninstall_file_name, 0o775)
 
 	def check(self, packages, progress, install_dir=""):
 		if os.path.isdir(install_dir+os.sep+"python"):
