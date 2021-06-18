@@ -26,7 +26,6 @@
 
 import os
 import sys
-import kyss
 import shutil
 import urllib3
 import certifi
@@ -41,6 +40,7 @@ k = KyssUtils("KyssInit")
 class KyssInit:
 	
 	def __init__(self, argparser):
+		import kyss
 		self.argparser = argparser
 		self.local_updater_count = kyss.KYSS_VERSION
 
@@ -63,19 +63,19 @@ class KyssInit:
 					k.log("Updated!")
 				else:
 					k.error("Can't update")
-			try:
-				if "kyss" in sys.modules:
-					del(sys.modules["kyss"])
-				import kyss
-			except Exception as e:
-				k.error(e)
-				k.error("Invalid new kyss file, back to previous version")
-				shutil.copyfile(".."+os.sep+"kyss.py.bak", "kyss.py")
-				if "kyss" in sys.modules:
-					del(sys.modules["kyss"])
-				import kyss
-
 	def startKyssPy(self):
+		try:
+			if "kyss" in sys.modules:
+				del(sys.modules["kyss"])
+			import kyss
+		except Exception as e:
+			k.error(e)
+			k.error("Invalid new kyss file, back to previous version")
+			shutil.copyfile(".."+os.sep+"kyss.py.bak", "kyss.py")
+			if "kyss" in sys.modules:
+				del(sys.modules["kyss"])
+			import kyss
+
 		kysspy = kyss.Kyss(self.argparser)
 		k.log("Init kyss v{}...".format(kyss.KYSS_VERSION))
 		kysspy.init(self.local_updater_count)
