@@ -59,8 +59,7 @@ class KyssInit:
 			else:
 				if response.status == 200:
 					with open("kyss.py", "wb") as f:
-						pass
-						#f.write(response.read())
+						f.write(response.read())
 					k.log("Updated!")
 				else:
 					k.error("Can't update")
