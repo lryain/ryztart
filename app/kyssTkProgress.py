@@ -26,6 +26,8 @@
 
 import os
 
+print("test 1")
+
 try:
 	import tkinter as tk
 	from PIL import ImageTk, Image
