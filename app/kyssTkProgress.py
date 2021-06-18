@@ -54,8 +54,11 @@ if tkAvailable:
 			self.mainloop()
 		
 		def finish(self):
-			self.destroy()
-			self.finish()
+			try:
+				self.destroy()
+				self.finish()
+			except:
+				pass
 	
 	class KyssTkProgressBar(tk.Canvas):
 		
