@@ -11,8 +11,9 @@
 <span class="total {{disabled}} cycle-{{cycle}}">{{total_shortcuts}}</span>
 <span class="action cycle-{{cycle}}">
 	<a href="#" onclick="pywebview.api.run('ryzom_config_ini', 'EditProfile', '{{__id__}}'); return false"><img src="file:data/edit.png" /></a>
-	&nbsp;
+</span>
+<span class="action cycle-{{cycle}}">
 	{{#deletable?}}
-	<a href="#" onclick="pywebview.api.run('ryzom_config_ini', 'DeleteProfile', '{{__id__}}'); return false"><img id="ryzom_config_ini-profile-{{__id__}}" src="file:data/tick_on.png" /></a>
+	<a href="#" onclick="pywebview.api.run('ryzom_config_ini', 'AskDeleteProfile', ['{{__id__}}', '{{name}}']); return false"><img src="file:data/remove.png" /></a>
 	{{/deletable?}}
 </span>

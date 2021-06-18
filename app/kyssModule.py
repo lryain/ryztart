@@ -124,15 +124,15 @@ class KyssModule:
 	def printMessagesFromQueue(self):
 		self.k.log("Starting Messages Event Displayer")
 		while True:
-			scope, module, text, function = self.messagesQueue.get()
+			scope, module, text, function, tb = self.messagesQueue.get()
 			if scope == "stop":
 				break
 			elif scope == "error":
-				self.k.error(text, module, function)
+				self.k.error(text, module, function, tb)
 			elif scope == "warning":
-				self.k.warning(text, module, function)
+				self.k.warning(text, module, function, tb)
 			else:
-				self.k.log(text, module, function)
+				self.k.log(text, module, function, tb)
 
 ### Config Management
 	def _getConfigPath(self):
@@ -183,7 +183,7 @@ class KyssModule:
 			except Exception as e:
 				self.error(e)
 		else:
-			print("ERROR: no method call_{} in module {} found".format(method, self.id))
+			self.warning("no method call_{} in module {} found".format(method, self.id))
 
 	def _(self, name):
 		if "." in name:
@@ -505,11 +505,11 @@ class KyssModule:
 		self.k.c(name)
 	
 	def log(self, text):
-		self.messagesQueue.put(("log", self.id, text, traceback.format_stack()[-2].strip().split("\n")[0].split(" ")[-1]))
+		self.messagesQueue.put(("log", self.id, text, traceback.format_stack()[-2].strip().split("\n")[0].split(" ")[-1], traceback.format_exc()))
 	
 	def error(self, text):
-		self.messagesQueue.put(("error", self.id, text, traceback.format_stack()[-2].strip().split("\n")[0].split(" ")[-1]))
+		self.messagesQueue.put(("error", self.id, text, traceback.format_stack()[-2].strip().split("\n")[0].split(" ")[-1], traceback.format_exc()))
 
 	def warning(self, text):
-		self.messagesQueue.put(("warning", self.id, text, traceback.format_stack()[-2].strip().split("\n")[0].split(" ")[-1]))
+		self.messagesQueue.put(("warning", self.id, text, traceback.format_stack()[-2].strip().split("\n")[0].split(" ")[-1], traceback.format_exc()))
 

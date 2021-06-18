@@ -127,11 +127,9 @@ class kyssApp(KyssModule):
 		self.css = css
 
 	def setupZone(self, zone, ignore_modules=[]):
-		print("Setup zone:", zone)
 		self.setE(zone, self.zones[zone])
 		for module in self.modules_zones[zone]:
 			if not module in ignore_modules and module in self.modules:
-				print("Setup zone for module:", module)
 				self.modules[module].setup()
 				self.showE(zone+"-"+module)
 		
@@ -209,8 +207,7 @@ class kyssApp(KyssModule):
 		self.switchE("menu")
 
 	def call_OpenFolder(self, path):
-		print(sys.platform)
-		if latform.system() ==  "Darwin":
+		if platform.system() ==  "Darwin":
 			subprocess.run(["open", "--", path])
 		elif platform.system() == "Linux":
 			subprocess.run(["xdg-open", path])
@@ -258,4 +255,4 @@ class kyssApp(KyssModule):
 		self.stopModules()
 		self.exit()
 		self.log("Bye...")
-		self.messagesQueue.put(("stop", "", "", ""))
+		self.messagesQueue.put(("stop", "", "", "", ""))

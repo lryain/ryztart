@@ -96,6 +96,9 @@ class RyzomCfgFile():
 
 	def save(self):
 		final = []
+		if not "RootConfigFilename" in self.content:
+			return
+
 		final.append("RootConfigFilename   = "+self.content["RootConfigFilename"][0]) # Very important and first line
 		for var, value in self.content.items():
 			if var != "RootConfigFilename":

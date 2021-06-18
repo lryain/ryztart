@@ -580,11 +580,12 @@ class RyzomInstaller(KyssModule):
 			self.hideE("#-select-server")
 
 		profiles = cfg_ini.getProfilesFromIni(shard)
+		print(profiles)
 
 		if not profiles:
 			name, profile = cfg_ini.addDefaultProfile(shard)
 			profiles = {name: profile}
-	
+		
 		profiles = self.templatize(profiles, ("name", "shard", "folder"))
 		if profiles:
 			selected_profile = profiles[0]["_id_"]

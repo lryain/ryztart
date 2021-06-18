@@ -83,7 +83,6 @@ class KyssInit:
 		try:
 			kysspy.update()
 		except Exception as e:
-			print(traceback.print_exc())
-			k.error("Error on kyss update:")
+			k.error("Error on kyss update")
 		k.log("Start kyss...")
 		kysspy.start()

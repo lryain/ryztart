@@ -38,7 +38,7 @@ class RyzomConfigIni(KyssModule):
 			try:
 				userInfos = json.loads(infos)
 			except Exception as e:
-				print("ERROR", e)
+				self.error(e)
 				pass
 		return userInfos
 	
@@ -70,6 +70,8 @@ class RyzomConfigIni(KyssModule):
 	def getDomainFromClientCfg(self, filename, default="ryzom_live"):
 		RyzomCfg = self.getModule("ryzom_cfg")
 		cfg = RyzomCfg.getCfg(filename).content
+		if not cfg:
+			return None
 		if "Application" in cfg:
 			return cfg["Application"][0].replace("\"", "")
 		return default
@@ -128,10 +130,11 @@ class RyzomConfigIni(KyssModule):
 				profile = self.config.get(section)
 				if not "folder" in profile:
 					continue
-				domain = self.getDomainFromClientCfg(self.ryzom_roaming_path+os.sep+profile["folder"]+os.sep+"client.cfg", "None")
-				if domain == "None":
+				domain = self.getDomainFromClientCfg(self.ryzom_roaming_path+os.sep+profile["folder"]+os.sep+"client.cfg")
+				if not domain:
 					self.createProfileFolder(profile["folder"])
-					shard = ""
+					shard = "Atys"
+					profile["shard"] = ""
 				else:
 					shard = self.getShardName(domain)
 				
@@ -142,17 +145,19 @@ class RyzomConfigIni(KyssModule):
 					self.profiles[shard] = {}
 				self.profiles[shard][section] = (profile["name"], profile["folder"])
 
+		for shard in ("Atys", "Yubo", "Gingo"):
+			if shard.lower() in self.userInfos and "name" in self.userInfos:
+				name, profile = self.addDefaultProfile(shard)
+				if not shard in self.profiles:
+					self.profiles[shard] = {}
+				self.profiles[shard][name] = (self.userInfos["name"], profile[2])
+
+
 		if filter_shard:
 			if filter_shard in self.profiles:
 				return self.profiles[filter_shard]
 			return ()
-		else:
-			for shard in ("Atys", "Yubo", "Gingo"):
-				if not shard in self.profiles and shard.lower() in self.userInfos and "name" in self.userInfos:
-					name, profile = self.addDefaultProfile(shard)
-					if not shard in self.profiles:
-						self.profiles[shard] = {}
-					self.profiles[shard][name] = (profile[0], profile[2])
+
 		return self.profiles
 
 	def getShortcutsFromIni(self, filter_profile="", skip_disabled=False):
@@ -190,6 +195,8 @@ class RyzomConfigIni(KyssModule):
 			profile_infos = self.config.get(filter_profile)
 			if "shard" in profile_infos:
 				shard = profile_infos["shard"].lower()
+			else:
+				shard = "Atys"
 			if shard in self.userInfos and "name" in self.userInfos:
 				login = self.userInfos["game_access"]["tokenA"]
 				password = self.userInfos["game_access"]["tokenB"]
@@ -210,6 +217,7 @@ class RyzomConfigIni(KyssModule):
 					password = self.userInfos["game_access"]["tokenB"]
 					args = "{} {} ".format(login, password)
 					profile_name = list(profiles[shard].keys())[0]
+					profile_name =  self.userInfos["name"]
 					if not profile_name in self.shortcuts:
 						self.shortcuts[profile_name] = {}
 					self.shortcuts[profile_name]["_"+profile_name+"_all_chars"] = ("Characters Selection", args , self.config.get("_"+profile_name+"_all_chars", "disabled") == "1")
@@ -307,7 +315,6 @@ class RyzomConfigIni(KyssModule):
 		userInfos = self._getUserInfos()
 		ryzom_team = False
 		if userInfos:
-			print(userInfos)
 			ryzom_team = "yubo" in userInfos and userInfos["yubo"] != None
 
 		content = self.getTemplateV2("found_servers", {"ryzom_team?": ryzom_team})
@@ -341,7 +348,6 @@ class RyzomConfigIni(KyssModule):
 				path = servers[server]
 			else:
 				path = ryzom_intallation_path+os.sep+self.getDomainName(server)
-				print(path)
 				self.config.set(server, "location", path)
 				self.config.save()
 			if not p.isdir(path):
@@ -363,7 +369,6 @@ class RyzomConfigIni(KyssModule):
 		if profiles:
 			for shard, shard_profiles in profiles.items():
 				for profile_id, profile in shard_profiles.items():
-					print(profile)
 					found_profiles.append({"__id__": profile_id, "name": profile[0], "shard": shard, "folder": self.esc(profile[1])})
 
 		profiles_html = ""
@@ -381,7 +386,9 @@ class RyzomConfigIni(KyssModule):
 				total_shortcuts = len(shortcuts[found_profile["__id__"]])
 			else:
 				total_shortcuts = 0
-				
+			
+			found_profile["deletable?"] = total_shortcuts == 0
+			
 			found_profile["total_shortcuts"] = total_shortcuts
 			found_profile["cycle"] = "odd" if i % 2 else "even"
 			i += 1
@@ -472,9 +479,33 @@ class RyzomConfigIni(KyssModule):
 
 		profile["__id__"] = profile_id
 		profile["shards"] = self.templatize({"Atys": "Atys", "Yubo": "Yubo", "Gingo": "Gingo"})
-		print(profile["shards"])
 		self.setE("popup", self.getTemplateV2("edit_profile", profile))
 		self.showE("popup")
+
+
+
+	def call_AskDeleteProfile(self, args):
+		profile_id, profile_name = args
+		self.setE("popup", self.getTemplateV2("/ask", {
+			"question": "Do you want really remove the profile {}?".format("<span class='bold orange'>"+profile_name+"</span>"),
+			"yes": "YES",
+			"no": "NO",
+			"module": "ryzom_config_ini",
+			"action": "DeleteProfile",
+			"arg": profile_id,
+			}))
+		self.showE("popup")
+
+
+	def call_DeleteProfile(self, args):
+		profile_id, confirm = args
+		if confirm == "1":
+			self.config.remove(profile_id)
+			self.config.save()
+		self.hideE("popup")
+		self.call_DisplayConfigProfiles("")
+
+
 
 	def call_ValidateEditProfile(self, profile_id):
 		def checkFolder(name):
@@ -491,7 +522,6 @@ class RyzomConfigIni(KyssModule):
 			
 		name = self.getE("#-edit-name", "value")
 		shard = self.getE("#-edit-shard", "value")
-		print(shard)
 		if not name:
 			self.setMessage("Invalid name of profile")
 		else:
@@ -509,7 +539,6 @@ class RyzomConfigIni(KyssModule):
 				self.config.set(profile_id, "folder", folder)
 
 			cfgname = self.ryzom_roaming_path+os.sep+self.config.get(profile_id, "folder")+os.sep+"client.cfg"
-			print(cfgname)
 			if os.path.isfile(cfgname):
 				ryzomCfg = self.getModule("ryzom_cfg").getCfg(cfgname)
 				ryzomCfg.printAll()

@@ -36,18 +36,18 @@ class KyssUtils:
 		codes = {"red": "31", "green": "32", "yellow": "33", "blue": "34", "magenta": "35", "cyan": "36", "white": "37", "reset": "39"}
 		return "\033["+codes[name]+"m"
 		
-	def log(self, log, module=None, function=""):
+	def log(self, log, module=None, function="", tb=""):
 		if not module:
 			module = self.id
 		print(self.c("yellow"), "[{}:{}]".format(module, function), self.c("green"), log, self.c("reset"))
 		
-	def warning(self, log, module=None, function=""):
+	def warning(self, log, module=None, function="", tb=""):
 		if not module:
 			module = self.id
 		print(self.c("magenta"), "[{}:{}]".format(module, function), log, self.c("reset"))
 
-	def error(self, log, module=None, function=""):
+	def error(self, log, module=None, function="", tb=""):
 		if not module:
 			module = self.id
-		print(self.c("red"), "[{}:{}]".format(module, function), "\n".join(traceback.format_stack()), log, self.c("reset"))
+		print(self.c("red"), "="*74, "\n", "[{}:{}]".format(module, function), "\n", self.c("white"), tb, self.c("red"), "="*74, self.c("reset"))
 
