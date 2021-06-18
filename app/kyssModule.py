@@ -39,9 +39,9 @@ import urllib3
 import certifi
 import chevron
 import traceback
-import configparser
 
 from kyssUtils import KyssUtils
+from kyssConfigIni import KyssConfigIni
 
 ### Hack to show chevron undefined partials as untranslated sentences
 def get_partial(name, partials_dict, module, partials_ext):
@@ -79,61 +79,7 @@ class TemplateFormatter(string.Formatter):
 		else:
 			return super(TemplateFormatter, self).format_field(value, spec)
 
-class ConfigIni:
-	
-	def __init__(self, filename):
-		self.file = filename
-		self.config = configparser.ConfigParser()
-		self.refresh()
-	
-	def refresh(self):
-		if os.path.isfile(self.file):
-			try:
-				self.config.read(self.file)
-			except Exception as e:
-				print("ERROR: ini file {} contains errors:".format(self.file))
-				print(e)
-				print("-"*40)
-
-	def hasSection(self, section):
-		return self.config.has_section(section)
-
-	def getSections(self):
-		return self.config.sections()
-	
-	def reset(self):
-		self.config = configparser.ConfigParser()
-
-	def get(self, section, name="", default=None):
-		if section in self.config.sections():
-			if not name:
-				return self.config[section]
-			return self.config.get(section, name, fallback=default)
-		return default
-	
-	def set(self, section, name, value):
-		if not section in self.config:
-			self.config[section] = {}
-		self.config[section][name] = value
-		return self
-	
-	def remove(self, section, name=None):
-		if name == None:
-			self.config.remove_section(section)
-		else:
-			self.config.remove_option(section, name)
-
-	
-	def save(self):
-		print("Save {}".format(self.file), self.config)
-		path = os.path.dirname(self.file)
-		if not os.path.isdir(path):
-			os.makedirs(path)
-		with open(self.file, "w") as configfile:
-			self.config.write(configfile)
-
-
-class Module:
+class KyssModule:
 	modules = {}
 	kyss = None
 	config = None
@@ -146,9 +92,9 @@ class Module:
 
 	
 	def setAppInfos(name, author, version):
-		Module.APPNAME = name
-		Module.AUTHOR = author
-		Module.VERSION = version
+		KyssModule.APPNAME = name
+		KyssModule.AUTHOR = author
+		KyssModule.VERSION = version
 	
 	def _init(self):
 		pass
@@ -161,8 +107,8 @@ class Module:
 		self.links = {}
 		self.tf = TemplateFormatter()
 		self.http = urllib3.PoolManager(cert_reqs="CERT_REQUIRED",  ca_certs=certifi.where())
-		if Module.config == None:
-			Module.config = ConfigIni(self._getConfigPath()+"/prefs.cfg")
+		if KyssModule.config == None:
+			KyssModule.config = KyssConfigIni(self._getConfigPath()+"/prefs.cfg")
 		self.getTranslations(self.id)
 		self._init()
 
@@ -190,31 +136,31 @@ class Module:
 
 ### Config Management
 	def _getConfigPath(self):
-		path = appdirs.user_data_dir(Module.APPNAME, "", roaming=True)
+		path = appdirs.user_data_dir(KyssModule.APPNAME, "", roaming=True)
 		if not os.path.isdir(path):
 			os.makedirs(path)
 		return path
 	
 	def getConfig(self, section, name):
-		return Module.config.get(section, name)
+		return KyssModule.config.get(section, name)
 	
 	def setConfig(self, section, name, value):
-		Module.config.set(section, name, value)
+		KyssModule.config.set(section, name, value)
 	
 	def saveConfig(self):
-		Module.config.save()
+		KyssModule.config.save()
 
 	@staticmethod
 	def setApp(app, webview):
-		Module.app = app
-		Module.kyss = app.kyss
-		Module.webview = webview
+		KyssModule.app = app
+		KyssModule.kyss = app.kyss
+		KyssModule.webview = webview
 	
 
 	def getLang(self):
 		lang = locale.getdefaultlocale()[0].split("_")[0]
-		if Module.kyss and not lang in Module.kyss.langs:
-			return Module.kyss.langs["default"]
+		if KyssModule.kyss and not lang in KyssModule.kyss.langs:
+			return KyssModule.kyss.langs["default"]
 
 		return lang
 
@@ -229,7 +175,7 @@ class Module:
 		self._stop()
 
 	def call(self, method, args=""):
-		func = getattr(Module.modules[self.id], "call_"+method, None)
+		func = getattr(KyssModule.modules[self.id], "call_"+method, None)
 		if func:
 			try:
 				func(args)
@@ -276,8 +222,8 @@ class Module:
 		if os.path.isfile(filename):
 			with open(filename) as f:
 				template = f.read()
-				if Module.base_url:
-					template = template.replace("file:", Module.base_url)
+				if KyssModule.base_url:
+					template = template.replace("file:", KyssModule.base_url)
 
 				if partials == {}:
 					partials = self.translations
@@ -314,9 +260,9 @@ class Module:
 		return ()
 
 	def link(self, module, method, args=""):
-		if not module in Module.modules:
+		if not module in KyssModule.modules:
 			return
-		module = Module.modules[module]
+		module = KyssModule.modules[module]
 		if not method in module.links:
 			module.links[method] = {}
 		module.links[method][self.id] = args
@@ -327,7 +273,7 @@ class Module:
 		for module, m_args in self.links[method].items():
 			if m_args == None:
 				m_args = args 
-			func = getattr(Module.modules[module], "call_"+method, None)
+			func = getattr(KyssModule.modules[module], "call_"+method, None)
 			if func:
 				func(m_args)
 
@@ -337,9 +283,9 @@ class Module:
 			return "modules/{}/main.css".format(self.id)
 
 	def _onDomReady(self):
-		for js in Module.js_in_queue:
+		for js in KyssModule.js_in_queue:
 			self.eval(js)
-		Module.js_in_queue = []
+		KyssModule.js_in_queue = []
 
 	def newThread(self, name, callback, args):
 		self.module["app"].threadQueue.put((name, callback, args, True,))
@@ -348,31 +294,31 @@ class Module:
 		self.module["app"].threadQueue.put((name, callback, args, False,))
 
 	def eval(self, js):
-		if not Module.window:
+		if not KyssModule.window:
 			self.log("Queuing...")
-			Module.js_in_queue.append(js)
+			KyssModule.js_in_queue.append(js)
 			return
 		
-		if Module.base_url:
-			js = js.replace("file:", Module.base_url)
+		if KyssModule.base_url:
+			js = js.replace("file:", KyssModule.base_url)
 		
 		if self.StopAsked:
 			return
 		
 		try:
-			Module.window.evaluate_js(js)
+			KyssModule.window.evaluate_js(js)
 		except Exception as e:
 			self.error(e)
 	
 	def getModule(self, name):
-		if name in Module.modules:
-			return Module.modules[name]
+		if name in KyssModule.modules:
+			return KyssModule.modules[name]
 		self.error("Module {} not found".format(name))
-		self.log(Module.modules.keys())
+		self.log(KyssModule.modules.keys())
 		return None
 
 	def getElements(self, search):
-		return Module.window.get_elements(search)
+		return KyssModule.window.get_elements(search)
 
 	def getElementName(self, element):
 		if element[0] == "#":
@@ -380,7 +326,7 @@ class Module:
 		return element
 
 	def getE(self, name, value=""):
-		e = Module.window.get_elements("#"+self.getElementName(name))
+		e = KyssModule.window.get_elements("#"+self.getElementName(name))
 		if e:
 			if value:
 				if value in e[0]:
@@ -531,10 +477,10 @@ class Module:
 		self.hideE("popup")
 
 	def openFileDialog(self, file_types, allow_multiple=False):
-		return Module.window.create_file_dialog(self.webview.OPEN_DIALOG, allow_multiple=allow_multiple, file_types=file_types)
+		return KyssModule.window.create_file_dialog(self.webview.OPEN_DIALOG, allow_multiple=allow_multiple, file_types=file_types)
 
 	def openFolderDialog(self):
-		return Module.window.create_file_dialog(self.webview.FOLDER_DIALOG)
+		return KyssModule.window.create_file_dialog(self.webview.FOLDER_DIALOG)
 
 	def downloadFile(self, url, method="GET", callback=None):
 		# Todo manage fails

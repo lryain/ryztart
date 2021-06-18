@@ -1,9 +1,9 @@
 import os
 import sys
 from pyquery import PyQuery as pq
-from module import Module
+from kyssModule import KyssModule
 
-class RyzomContentManager(Module):
+class RyzomContentManager(KyssModule):
 	
 	def _init(self):
 		self.activeZoneModules = {"main": [], "menu": []}
@@ -27,7 +27,7 @@ class RyzomContentManager(Module):
 	def initCreateContent(self, zone, module):
 		if not module in self.createdContent:
 			self.createdContent.append(module)
-			Module.app.addModuleZone(zone, module, True)
+			KyssModule.app.addModuleZone(zone, module, True)
 			return True
 		return False
 	
@@ -58,4 +58,4 @@ class RyzomContentManager(Module):
 		self.selectMenu("config")
 
 	def call_ShowRyzomChat(self, args=""):
-		Module.webview.create_window("Ryzom Chat", url="https://chat.ryzom.com/channel/pub-general")
+		KyssModule.webview.create_window("Ryzom Chat", url="https://chat.ryzom.com/channel/pub-general")

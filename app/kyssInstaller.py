@@ -36,11 +36,11 @@ import configparser
 from distutils.dir_util import copy_tree
 
 from pathlib import Path
-from module import Module
+from kyssModule import KyssModule
 
 python_version = "{}.{}".format(sys.version_info.major, sys.version_info.minor)
 
-class KyssInstaller(Module):
+class KyssInstaller(KyssModule):
 				
 	def getUsedZones(self):
 		return {"footer": 1}

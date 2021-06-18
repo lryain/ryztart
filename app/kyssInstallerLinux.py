@@ -30,12 +30,12 @@ import tkinter as tk
 from tkinter import filedialog, StringVar
 from PIL import Image, ImageTk
 from kyssTkProgress import KyssTkProgressBar
-from module import Module
+from kyssModule import KyssModule
 
-class KyssInstallerLinux(tk.Tk, Module):
+class KyssInstallerLinux(tk.Tk, KyssModule):
 
 	def __init__(self, params=None):
-		Module.__init__(self)
+		KyssModule.__init__(self)
 		tk.Tk.__init__(self)
 		tk.Tk.option_add(self, "*TkChooseDir*foreground", "black")
 		self.progress = None

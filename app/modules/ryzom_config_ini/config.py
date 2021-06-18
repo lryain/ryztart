@@ -10,18 +10,18 @@ import platform
 
 from os import path as p
 
-from module import Module, ConfigIni
+from kyssModule import KyssModule, KyssConfigIni
 
 INI_LAST_VERSION = 3
 
-class RyzomConfigIni(Module):
+class RyzomConfigIni(KyssModule):
 
 	def _init(self):
 		self.servers = None
 		self.profiles = None
 		self.ryzom_roaming_path = appdirs.user_data_dir("Ryzom", "", roaming=True)
 		self.ryzom_user_path = appdirs.user_data_dir("Ryzom", "", roaming=False)
-		self.config = ConfigIni(self.ryzom_roaming_path+"/ryzom.ini")
+		self.config = KyssConfigIni(self.ryzom_roaming_path+"/ryzom.ini")
 		self.version = int(self.config.get("latest", "version", "1"))
 		if self.version < 3:
 			self.config.reset()

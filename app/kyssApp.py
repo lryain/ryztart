@@ -35,10 +35,10 @@ import platform
 import threading
 import subprocess
 from pathlib import Path
-from module import Module
+from kyssModule import KyssModule
 from importlib import import_module
 
-class kyssApp(Module):
+class kyssApp(KyssModule):
 	dom_ready = False
 
 	def toggleFullscreen(self, param):
@@ -52,15 +52,15 @@ class kyssApp(Module):
 
 	def initWebview(self, webview, window, kyss=None):
 		self.log("Init WebView...")
-		Module.kyss = kyss
+		KyssModule.kyss = kyss
 		self.links = {}
-		Module.webview = webview
-		Module.window = window
+		KyssModule.webview = webview
+		KyssModule.window = window
 
 	def loadModules(self):
 		self.log("Load Modules:")
-		Module.modules["app"] = self
-		Module.setApp(self, self.webview)
+		KyssModule.modules["app"] = self
+		KyssModule.setApp(self, self.webview)
 		self.getTranslations("app")
 
 		for (_, name, _) in pkgutil.iter_modules(["modules/"]):
@@ -69,23 +69,23 @@ class kyssApp(Module):
 				module = import_module(name, package=__name__)
 				name = name.lower()
 				if hasattr(module, "instance"):
-					Module.modules[name] = module.instance
+					KyssModule.modules[name] = module.instance
 
 	def stopModules(self):
-		for name, module in Module.modules.items():
+		for name, module in KyssModule.modules.items():
 			self.log("Stoping {}...".format(name))
 			module.stop()
 
 	def getModule(self, name):
-		if name in Module.modules:
-			return Module.modules[name]
+		if name in KyssModule.modules:
+			return KyssModule.modules[name]
 		return None
 
 	def run(self, module, method, args="", signature=""):
-		url = Module.window.get_current_url()
+		url = KyssModule.window.get_current_url()
 		self.log("{}:{} {}".format(module, method, args)) 
-		if module in Module.modules:
-			Module.modules[module].call(method, args)
+		if module in KyssModule.modules:
+			KyssModule.modules[module].call(method, args)
 		else:
 			self.error("No module found: {}".format(module))
 		return False
@@ -94,12 +94,12 @@ class kyssApp(Module):
 		modules_zones = {}
 		final_zones = {"header": {}, "main": {}, "popup": {}, "footer": {}, "menu": {}}
 		css = ""
-		for name, module in Module.modules.items():
+		for name, module in KyssModule.modules.items():
 			self.log("Setup HTML for %s" % name)
 			css_module = self.modules[name].getCssFile()
 			if css_module:
-				if Module.base_url:
-					css += "<link href=\"{}{}\" rel=\"stylesheet\">\n".format(Module.base_url, self.modules[name].getCssFile())
+				if KyssModule.base_url:
+					css += "<link href=\"{}{}\" rel=\"stylesheet\">\n".format(KyssModule.base_url, self.modules[name].getCssFile())
 				else:
 					css += "<link href=\"file:{}\" rel=\"stylesheet\">\n".format(self.modules[name].getCssFile())
 			zones = module.getUsedZones()
@@ -142,10 +142,10 @@ class kyssApp(Module):
 			self.addToE(zone, "<div class=\"zone\" data-display=\"block\" style=\"display: none\" id=\"{}-{}\"></div>".format(zone, module))
 
 	def call_Refresh(self, args=""):
-		if Module.window._is_http_server:
-			Module.base_url = Module.webview.window.resolve_url("file://", should_serve=True)+"/"
+		if KyssModule.window._is_http_server:
+			KyssModule.base_url = KyssModule.webview.window.resolve_url("file://", should_serve=True)+"/"
 		else:
-			Module.base_url = ""
+			KyssModule.base_url = ""
 		
 		self.getHtmlZonesAndCss()
 		zones_html = self.zones
@@ -156,8 +156,8 @@ class kyssApp(Module):
 
 		with open("data/footer.html") as f:
 			footer_html = f.read().replace("{{modules}}", zones_html["footer"])
-			footer_html = footer_html.replace("{{version}}", Module.VERSION)
-			footer_html = footer_html.replace("{{author}}", Module.AUTHOR)
+			footer_html = footer_html.replace("{{version}}", KyssModule.VERSION)
+			footer_html = footer_html.replace("{{author}}", KyssModule.AUTHOR)
 
 		with open("data/index.html") as f:
 			html = f.read()
@@ -168,10 +168,10 @@ class kyssApp(Module):
 		html = html.replace("{{popup}}", zones_html["popup"])
 		html = html.replace("{{css}}", self.css)
 		
-		if Module.base_url:
-			html = html.replace("file:", Module.base_url)
+		if KyssModule.base_url:
+			html = html.replace("file:", KyssModule.base_url)
 
-		Module.window.load_html(html)
+		KyssModule.window.load_html(html)
 
 		self.log("Waiting for dom ready...")
 		while not self.dom_ready:
@@ -182,9 +182,9 @@ class kyssApp(Module):
 		self._onDomReady()
 		
 		self.modules_threads = {}
-		for module in Module.modules:
+		for module in KyssModule.modules:
 			self.log("Starting module {}.setup()".format(module))
-			t = threading.Thread(target=Module.modules[module].setup)
+			t = threading.Thread(target=KyssModule.modules[module].setup)
 			self.modules_threads[module] = t
 			t.start()
 
@@ -200,7 +200,7 @@ class kyssApp(Module):
 				t.start()
 			else:
 				self.log("Call {} {}...".format(name, callback))
-				Module.modules[name].call(callback, args)
+				KyssModule.modules[name].call(callback, args)
 
 	def call_OpenMenu(self, args=""):
 		self.showE("menu")
@@ -219,10 +219,10 @@ class kyssApp(Module):
 
 	def onLoaded(self):
 		self.dom_ready = True
-		Module.window.loaded -= self.onLoaded
+		KyssModule.window.loaded -= self.onLoaded
 	
 	def onClosing(self):
-		self.setConfig("app", "size", "{}x{}".format(Module.window.width, Module.window.height))
+		self.setConfig("app", "size", "{}x{}".format(KyssModule.window.width, KyssModule.window.height))
 		self.saveConfig()
 	
 	def onClosed(self):

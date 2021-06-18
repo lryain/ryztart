@@ -1,9 +1,9 @@
 import os
 import sys
 from pyquery import PyQuery as pq
-from module import Module
+from kyssModule import KyssModule
 
-class RyzomNews(Module):
+class RyzomNews(KyssModule):
 	
 	def getUsedZones(self):
 		return {"main": 100}

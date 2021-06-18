@@ -22,7 +22,7 @@ from threading import Thread
 from pyquery import PyQuery as pq
 from dateutil import parser
 
-from module import Module, ConfigIni
+from kyssModule import KyssModule, KyssConfigIni
 
 INI_LAST_VERSION = 2
 
@@ -60,7 +60,7 @@ def getPatcherName():
 	return "ryzom_client_patcher.exe"
 
 
-class RyzomClientInstaller(Module):
+class RyzomClientInstaller(KyssModule):
 
 	def _init(self):
 		self.html_id = "ryzom_installer"
@@ -519,7 +519,7 @@ class RyzomClientInstaller(Module):
 		self._setReadyToPlay()
 
 
-class RyzomInstaller(Module):
+class RyzomInstaller(KyssModule):
 
 	def _init(self):
 		self.state = "waiting"
@@ -530,7 +530,7 @@ class RyzomInstaller(Module):
 		self.need_setup_main = False
 		self.ryzom_roaming_path = appdirs.user_data_dir("Ryzom", "", roaming=True)
 		self.ryzom_user_path = appdirs.user_data_dir("Ryzom", "", roaming=False)
-		self.config = ConfigIni(self.ryzom_roaming_path+"/ryzom.ini")
+		self.config = KyssConfigIni(self.ryzom_roaming_path+"/ryzom.ini")
 		self.version = int(self.config.get("latest", "version", "1"))
 		if self.version < 2:
 			self.config.reset()
@@ -670,14 +670,14 @@ class RyzomInstaller(Module):
 		self.switchE("#-menu-content")
 
 	def call_LogOut(self, token=""):
-		self.logoutWindow = Module.webview.create_window("Ryzom "+self._("logout"), url="https://me.ryzom.com/api/oauth/logout?access_token="+token)
+		self.logoutWindow = KyssModule.webview.create_window("Ryzom "+self._("logout"), url="https://me.ryzom.com/api/oauth/logout?access_token="+token)
 		self.logoutWindow.loaded += self.onLoadedLogoutWindow
 
 	def call_LogIn(self, arg=""):
 		try:
-			self.authWindow = Module.webview.create_window("Ryzom "+self._("login"),  width=1024, height=650, icon="data/icon", url="https://me.ryzom.com/api/oauth/authorize?response_type=code&client_id=ryztart&redirect_uri=https%3A%2F%2Fme.ryzom.com%2Fapi%2Foauth%2Fcallback&scope=ryztart&state=ryztart&lang="+self.getLang())
+			self.authWindow = KyssModule.webview.create_window("Ryzom "+self._("login"),  width=1024, height=650, icon="data/icon", url="https://me.ryzom.com/api/oauth/authorize?response_type=code&client_id=ryztart&redirect_uri=https%3A%2F%2Fme.ryzom.com%2Fapi%2Foauth%2Fcallback&scope=ryztart&state=ryztart&lang="+self.getLang())
 		except:
-			self.authWindow = Module.webview.create_window("Ryzom "+self._("login"),  width=1024, height=650,  url="https://me.ryzom.com/api/oauth/authorize?response_type=code&client_id=ryztart&redirect_uri=https%3A%2F%2Fme.ryzom.com%2Fapi%2Foauth%2Fcallback&scope=ryztart&state=ryztart&lang="+self.getLang())
+			self.authWindow = KyssModule.webview.create_window("Ryzom "+self._("login"),  width=1024, height=650,  url="https://me.ryzom.com/api/oauth/authorize?response_type=code&client_id=ryztart&redirect_uri=https%3A%2F%2Fme.ryzom.com%2Fapi%2Foauth%2Fcallback&scope=ryztart&state=ryztart&lang="+self.getLang())
 
 		self.authWindow.closed += self.onCloseAuthWindow
 		self.authWindow.loaded += self.onLoadedAuthWindow
@@ -715,7 +715,6 @@ class RyzomInstaller(Module):
 		
 		client_cfg = self.ryzom_roaming_path+os.sep+folder+os.sep+"client.cfg"
 
-		#Module.window.minimize()
 		client_name = getClientName()
 		
 		client_args = [client_name]

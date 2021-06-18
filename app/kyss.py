@@ -122,15 +122,15 @@ class Kyss:
 			if not n in self.params:
 				self.params[n] = v
 
-		from module import Module
+		from kyssModule import KyssModule
 
 		k.log("Init Module with app infos")
-		Module.setAppInfos(self.params["name"], self.params["author"], self.params["version_major"]+"."+self.params["version_minor"])
+		KyssModule.setAppInfos(self.params["name"], self.params["author"], self.params["version_major"]+"."+self.params["version_minor"])
 
 		self.argparser.add_argument("--install", type=int, choices=[0, 1], help="start installation process if enabled", default=0)
 
 		self.args = self.argparser.parse_args()
-		Module.args = self.args
+		KyssModule.args = self.args
 
 	def update(self):
 		from kyssInstaller import KyssInstaller
@@ -165,7 +165,6 @@ class Kyss:
 			ksu.updateI18n(self)
 		else:
 			print(k.c("cyan"), "-=== CHECK INSTALLATION", k.c("reset"))
-
 			import kyssTkProgress
 			if kyssTkProgress.tkAvailable:
 				KyssProgress = kyssTkProgress.KyssTkProgress

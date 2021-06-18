@@ -1,7 +1,7 @@
 import os
 import sys
 
-from module import Module
+from kyssModule import KyssModule
 
 class RyzomCfgFile():
 	
@@ -125,7 +125,7 @@ class RyzomCfgFile():
 	def printAll(self):
 		print(self.content)
 
-class RyzomCfg(Module):
+class RyzomCfg(KyssModule):
 	
 	def getCfg(self, filename, RootConfigFilename=""):
 		# Todo : made checks
