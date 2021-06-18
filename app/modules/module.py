@@ -46,8 +46,8 @@ from kyssUtils import KyssUtils
 ### Hack to show chevron undefined partials as untranslated sentences
 def get_partial(name, partials_dict, module, partials_ext):
 	"""Load a partial"""
-	if ":" in name:
-		module, name = name.split(":")
+	if "." in name:
+		module, name = name.split(".")
 
 	try:
 		# Maybe the partial is in the dictionary
@@ -240,8 +240,8 @@ class Module:
 			print("ERROR: no method call_{} in module {} found".format(method, self.id))
 
 	def _(self, name):
-		if ":" in name:
-			module, name = name.split(":")
+		if "." in name:
+			module, name = name.split(".")
 		else:
 			module = self.id
 		if module in self.translations and name in self.translations[module]:

@@ -10,11 +10,11 @@
 	{{#edit?}}
 	<h2 class="title-orange bold">{{Profile}}</h2><br />
 	{{/edit?}}
-	<span class="title-orange">{{>app:name}}</span><br />{{>of_the_shortcut}}<br />
+	<span class="title-orange">{{>app.name}}</span><br />{{>of_the_shortcut}}<br />
 	<input id="ryzom_config_ini-edit-name" value="{{name}}"/><br /><br />
-	<span class="title-orange">{{>app:account_name}}</span><br />{{>used_to_login}}<br />
+	<span class="title-orange">{{>app.account_name}}</span><br />{{>used_to_login}}<br />
 	<input id="ryzom_config_ini-edit-argname" value="{{argname}}"/><br /><br />
-	<span class="title-orange">{{>app:password}}</span><br />{{>used_to_login}}<br />
+	<span class="title-orange">{{>app.password}}</span><br />{{>used_to_login}}<br />
 	<input id="ryzom_config_ini-edit-argpassword" value="{{argpassword}}"/><br /><br />
 	<span class="title-orange">{{>what_char_connect}}</span><br /><span class="tiny-info">{{>only_works_with_account_password}}</span><br />
 	<select class="padding5"  id="ryzom_config_ini-edit-argslot">
@@ -29,9 +29,9 @@
 
 	<div>
 		<br />
-		<a href="#" onclick="pywebview.api.run('ryzom_config_ini', 'ValidateEditShortcut', '{{__id__}}'); return false" class="imgbutton">{{>app:validate}}</a>
+		<a href="#" onclick="pywebview.api.run('ryzom_config_ini', 'ValidateEditShortcut', '{{__id__}}'); return false" class="imgbutton">{{>app.validate}}</a>
 		&nbsp;&nbsp;&nbsp;&nbsp;
-		<a href="#" onclick="pywebview.api.run('ryzom_config_ini', 'Close'); return false" class="bg-red padding10 rounded imgbutton">{{>app:close}}</a>
+		<a href="#" onclick="pywebview.api.run('ryzom_config_ini', 'Close'); return false" class="bg-red padding10 rounded imgbutton">{{>app.close}}</a>
 		<br /><br />
 	</div>
 </div>

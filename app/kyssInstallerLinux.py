@@ -30,10 +30,12 @@ import tkinter as tk
 from tkinter import filedialog, StringVar
 from PIL import Image, ImageTk
 from kyssTkProgress import KyssTkProgressBar
+from module import Module
 
-class KyssInstallerLinux(tk.Tk):
+class KyssInstallerLinux(tk.Tk, Module):
 
 	def __init__(self, params=None):
+		Module.__init__(self)
 		tk.Tk.__init__(self)
 		tk.Tk.option_add(self, "*TkChooseDir*foreground", "black")
 		self.progress = None
@@ -45,9 +47,9 @@ class KyssInstallerLinux(tk.Tk):
 		}
 		if not "name" in params:
 			params["name"] = "My Kyss App"
-		default_params["title"] = "{} - Installation".format(params["name"])
-		default_params["welcome_text1"] = "Welcome to {}".format(params["name"])
-		default_params["install_text"] = "Installing {}...".format(params["name"])
+		default_params["title"] = self._("title").format(params["name"])
+		default_params["welcome_text1"] = self._("welcome").format(params["name"])
+		default_params["install_text"] = self._("installing").format(params["name"])
 
 
 		if params:
@@ -125,7 +127,7 @@ class KyssInstallerLinux(tk.Tk):
 		frame = tk.Frame(self.frame, bg="#070707")
 		frame.pack(side="top", fill="both", expand=True)
 
-		but = tk.Button(frame, text="Cancel", command=lambda: sys.exit())
+		but = tk.Button(frame, text=self._("cancel"), command=lambda: sys.exit())
 		but.pack(padx="10", side="right")
 		
 		return self.progress
@@ -135,23 +137,23 @@ class KyssInstallerLinux(tk.Tk):
 		self.installer = installer
 		self._clearFrame()
 		
-		label = tk.Label(self.frame, height=4, text="Press next to start installation", fg="white", bg="#222", bd=0)
+		label = tk.Label(self.frame, height=4, text=self._("start_install"), fg="white", bg="#222", bd=0)
 		label.pack(side="top", expand=True)
 
 		frame = tk.Frame(self.frame, bg="#070707")
 		frame.pack(side="top", fill="both", expand=True)
 
-		but = tk.Button(frame, text="Next", command=lambda: self.startFileChoose())
+		but = tk.Button(frame, text=self._("next"), command=lambda: self.startFileChoose())
 		but.pack(padx="10", side="right")
 
-		but = tk.Button(frame, text="Cancel", command=lambda: sys.exit())
+		but = tk.Button(frame, text=self._("cancel"), command=lambda: sys.exit())
 		but.pack(padx="10", side="right")
 		self.mainloop()
 	
 	def startFileChoose(self):
 		self._clearFrame()
 
-		label = tk.Label(self.frame, text="Choose a path where install {}:".format(self.params["name"]), fg="white", bg="#222", bd=0)
+		label = tk.Label(self.frame, text=self._("choose_path").format(self.params["name"]), fg="white", bg="#222", bd=0)
 		label.pack(side="top", expand=True)
 
 		frame = tk.Frame(self.frame, bg="#222")
@@ -166,7 +168,7 @@ class KyssInstallerLinux(tk.Tk):
 			if not os.path.isdir(initialdir):
 				initialdir = os.sep.join(os.path.split(initialdir)[:-1])
 				
-			folder = filedialog.askdirectory(parent=self, initialdir=initialdir, title="Select", mustexist=tk.TRUE)
+			folder = filedialog.askdirectory(parent=self, initialdir=initialdir, title=self._("select"), mustexist=tk.TRUE)
 			entry.delete(0, "end")
 			if folder:
 				if os.path.basename(folder) != self.params["name"]:
@@ -177,20 +179,19 @@ class KyssInstallerLinux(tk.Tk):
 		
 		openFileChooser(entry)
 		
-		but = tk.Button(frame, text="Select", command=lambda: openFileChooser(entry))
+		but = tk.Button(frame, text=self._("select"), command=lambda: openFileChooser(entry))
 		but.pack(padx="10", side="right")
 
 		frame = tk.Frame(self.frame, bg="#070707")
 		frame.pack(side="top", fill="both", expand=True)
 		
-		but = tk.Button(frame, text="Next", command=lambda: self.callInstaller(entry.get()))
+		but = tk.Button(frame, text=self._("next"), command=lambda: self.callInstaller(entry.get()))
 		but.pack(padx="10", side="right")
 
-		but = tk.Button(frame, text="Cancel", command=lambda: sys.exit())
+		but = tk.Button(frame, text=self._("cancel"), command=lambda: sys.exit())
 		but.pack(padx="10", side="right")
 
 	def callInstaller(self, install_dir):
-		print("create progress bar")
 		self.install_dir = install_dir
 		progress = self.createProgressBar()
 		self.installer(progress, install_dir)
@@ -198,14 +199,14 @@ class KyssInstallerLinux(tk.Tk):
 	def finish(self):
 		self._clearFrame()
 		
-		label = tk.Label(self.frame, text="Congratulations!", fg="white", bg="#222", bd=0)
+		label = tk.Label(self.frame, text=self._("finish"), fg="white", bg="#222", bd=0)
 		label.pack(side="top", expand=True)
-		label = tk.Label(self.frame, text="\o/   "+self.params["name"].upper()+" INSTALLED   \o/", fg="orange", bg="#222", bd=0)
+		label = tk.Label(self.frame, text="\o/   "+self.params["name"].upper()+" "+self._("installed")+"   \o/", fg="orange", bg="#222", bd=0)
 		label.pack(side="top", expand=True)
 
 		frame = tk.Frame(self.frame, bg="#070707")
 		frame.pack(side="top", fill="both", expand=True)
 
-		but = tk.Button(frame, text="Quit", command=lambda: self.destroy())
+		but = tk.Button(frame, text=self._("quit"), command=lambda: self.destroy())
 		but.pack(padx="10", side="right")
 

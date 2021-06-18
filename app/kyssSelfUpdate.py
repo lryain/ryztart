@@ -123,7 +123,11 @@ class KyssSelfUpdate:
 					if line:
 						if mode == "single":
 							i18n_fullname, i18n_sentence = line.split("\t", 2)
-							i18n_module, i18n_name = i18n_fullname.split(".")
+							if "." in i18n_fullname:
+								i18n_module, i18n_name = i18n_fullname.split(".")
+							else:
+								i18n_module = ""
+								i18n_name = i18n_fullname
 							if i18n_sentence[-1] == "]":
 								if not i18n_module in i18n_sentences:
 									i18n_sentences[i18n_module] = {}
@@ -156,8 +160,9 @@ class KyssSelfUpdate:
 					i18n_path = os.path.join("data", "i18n", lang)
 					if not os.path.isdir(i18n_path):
 						os.makedirs(i18n_path)
-					with open(i18n_path+os.sep+i18n_module+".data", "w") as f:
-						f.write(json.dumps(i18n_lines))
+					if i18n_module:
+						with open(i18n_path+os.sep+i18n_module+".data", "w") as f:
+							f.write(json.dumps(i18n_lines))
 
 
 
