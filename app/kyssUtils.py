@@ -39,7 +39,7 @@ class KyssUtils:
 	def log(self, log, module=None, function="", tb=""):
 		if not module:
 			module = self.id
-		print(self.c("yellow"), "[{}:{}]".format(module, function), self.c("green"), log, self.c("reset"))
+		print(self.c("yellow"), "[{}:{}]".format(module, function), self.c("green"), "{}".format(log), self.c("reset"))
 		
 	def warning(self, log, module=None, function="", tb=""):
 		if not module:

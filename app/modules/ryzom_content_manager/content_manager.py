@@ -44,6 +44,8 @@ class RyzomContentManager(KyssModule):
 		self.showModulesInZone("main", ("ryzom_news", "ryzom_installer"))
 		self.showZone("menu")
 		self.selectMenu("ryzomplay")
+		
+		KyssModule.setup(self)
 
 	def call_ShowRyzomPlay(self, args=""):
 		self.hideModulesInZone("main")

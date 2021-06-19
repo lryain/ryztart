@@ -101,14 +101,15 @@ class KyssModule:
 	
 	def __init__(self):
 		self.id = "_".join(re.findall("[A-Z][^A-Z]*", type(self).__name__)).lower()
+		self.setuped = False
 		self.k = KyssUtils(self.id)
-
 		self.html_id = self.id
 		self.links = {}
 		self.tf = TemplateFormatter()
 		self.http = urllib3.PoolManager(cert_reqs="CERT_REQUIRED",  ca_certs=certifi.where())
 		if KyssModule.config == None:
 			KyssModule.config = KyssConfigIni(self._getConfigPath()+"/prefs.cfg")
+		print(self.id)
 		self.getTranslations(self.id)
 		self._init()
 
@@ -165,7 +166,7 @@ class KyssModule:
 		return lang
 
 	def setup(self):
-		pass
+		self.setuped = True
 
 	def _stop(self):
 		pass
@@ -190,22 +191,22 @@ class KyssModule:
 			module, name = name.split(".")
 		else:
 			module = self.id
-		if module in self.translations and name in self.translations[module]:
-			return self.translations[module][name]
+		if module in KyssModule.translations and name in KyssModule.translations[module]:
+			return KyssModule.translations[module][name]
 		else:
 			return "{"+module+"."+name+"}"
 		
 		
 	def getTranslations(self, module):
-		self.log("Loading i18n for module : {}".format(module))
-		if not module in self.translations:
+		if not module in KyssModule.translations:
+			self.log("Loading i18n for module : {}".format(module))
 			tr_file = "data/i18n/{}/{}.data".format(self.getLang(), module)
 			if os.path.isfile(tr_file):
 				with open(tr_file) as f:
-					self.translations[module] = json.loads(f.read())
-					return self.translations[module]
+					KyssModule.translations[module] = json.loads(f.read())
+					return KyssModule.translations[module]
 		else:
-			return self.translations[module]
+			return KyssModule.translations[module]
 		return {}
 
 	def getTemplateV2(self, name, values={}, partials={}):
@@ -226,7 +227,7 @@ class KyssModule:
 					template = template.replace("file:", KyssModule.base_url)
 
 				if partials == {}:
-					partials = self.translations
+					partials = KyssModule.translations
 
 				template = chevron.render(template, values, partials_dict=partials, partials_path=module)
 				return template
@@ -512,4 +513,6 @@ class KyssModule:
 
 	def warning(self, text):
 		self.messagesQueue.put(("warning", self.id, text, traceback.format_stack()[-2].strip().split("\n")[0].split(" ")[-1], traceback.format_exc()))
-
+	
+	def tb(self):
+		self.messagesQueue.put(("log", self.id, "\n".join(traceback.format_stack()), traceback.format_stack()[-2].strip().split("\n")[0].split(" ")[-1], traceback.format_exc()))

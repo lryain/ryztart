@@ -13,3 +13,5 @@ class RyzomNews(KyssModule):
 		html = pq("https://app.ryzom.com/app_releasenotes/index.php?lang="+self.getLang())
 		body = html(".ryzom-ui-body")
 		self.setZone("main", body.html())
+		
+		KyssModule.setup(self)

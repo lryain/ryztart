@@ -3,9 +3,11 @@ import sys
 
 from kyssModule import KyssModule
 
-class RyzomCfgFile():
+class RyzomCfgFile(KyssModule):
+	_instance = None
 	
 	def __init__(self, filename, RootConfigFilename=""):
+		KyssModule.__init__(self)
 		if os.path.isfile(filename):
 			with open(filename, "r") as f:
 				content = f.read().split(";")
@@ -97,6 +99,7 @@ class RyzomCfgFile():
 	def save(self):
 		final = []
 		if not "RootConfigFilename" in self.content:
+			self.warning("No RootConfigFilename")
 			return
 
 		final.append("RootConfigFilename   = "+self.content["RootConfigFilename"][0]) # Very important and first line
@@ -129,7 +132,15 @@ class RyzomCfgFile():
 		print(self.content)
 
 class RyzomCfg(KyssModule):
+	_configs = {}
 	
 	def getCfg(self, filename, RootConfigFilename=""):
-		# Todo : made checks
-		return RyzomCfgFile(filename, RootConfigFilename)
+		if not filename in RyzomCfg._configs:
+			RyzomCfg._configs[filename] = RyzomCfgFile(filename, RootConfigFilename)
+		return RyzomCfg._configs[filename]
+		
+		
+		
+		
+		
+		

@@ -580,7 +580,7 @@ class RyzomInstaller(KyssModule):
 			self.hideE("#-select-server")
 
 		profiles = cfg_ini.getProfilesFromIni(shard)
-		print(profiles)
+		print("profiles", profiles)
 
 		if not profiles:
 			name, profile = cfg_ini.addDefaultProfile(shard)
@@ -627,7 +627,7 @@ class RyzomInstaller(KyssModule):
 
 		cfg_ini = self.getModule("ryzom_config_ini")
 		self.selected_profile = profile
-		shortcuts = cfg_ini.getShortcutsFromIni(profile, skip_disabled=True)
+		shortcuts = cfg_ini.getShortcutsFromIni(profile, self.selected_shard, skip_disabled=True)
 		
 		if profile and shortcuts:
 			shortcuts = self.templatize(shortcuts, ("name", "args"))
@@ -690,7 +690,7 @@ class RyzomInstaller(KyssModule):
 		self.log("Selected [{}] [{}] [{}]".format(self.selected_shard, self.selected_profile, self.selected_shortcut))
 		
 		profiles = cfg_ini.getProfilesFromIni(self.selected_shard)
-		shortcuts = cfg_ini.getShortcutsFromIni(self.selected_profile)
+		shortcuts = cfg_ini.getShortcutsFromIni(self.selected_profile, self.selected_shard)
 		
 		ryzom_path = self.config.get(self.selected_shard, "location")
 		if not ryzom_path:
@@ -827,6 +827,11 @@ class RyzomInstaller(KyssModule):
 
 		if self.state == "updating" or self.state == "checking":
 			return
+		
+		rci = self.getModule("ryzom_config_ini")
+		self.log("Waiting ryzom_config_ini")
+		while not rci.setuped:
+			time.sleep(1)
 
 		## Load saved servers and profiles from ryzom.ini
 		try:
@@ -862,4 +867,6 @@ class RyzomInstaller(KyssModule):
 		
 		servers_tmpl = self.getTemplateV2("servers", {"servers": self.templatize(servers)})
 		self.setE("#-select-servers", servers_tmpl)
+	
+		KyssModule.setup(self)
 		return self.selectServer("Atys")
