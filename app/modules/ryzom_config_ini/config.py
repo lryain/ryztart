@@ -422,6 +422,7 @@ class RyzomConfigIni(KyssModule):
 		shortcuts_htmlB = ""
 		iA = 0
 		iB = 0
+		
 		for found_shortcut in found_shortcuts:
 			self.selected_shortcuts[found_shortcut["__id__"]] = found_shortcut
 			profile_args = []
@@ -433,12 +434,17 @@ class RyzomConfigIni(KyssModule):
 				else:
 					profile_args.append(arg)
 				arg_i += 1
+			
+			profile_shard = ""
 			found_shortcut["args"] = " ".join(profile_args)
 			for shard, shard_profiles in profiles.items():
 				if found_shortcut["profile"] in shard_profiles:
 					profile_folder = shard_profiles[found_shortcut["profile"]][1]
 					profile_shard = shard
 					profile_name = shard_profiles[found_shortcut["profile"]][0]
+			
+			if not profile_shard:
+				continue
 			found_shortcut["shard"] = profile_shard
 			if p.isdir(self.ryzom_roaming_path+os.sep+profile_folder):
 				found_shortcut["folder_link?"] = {"folder": self.esc(self.ryzom_roaming_path+os.sep+profile_folder), "name": profile_name}
