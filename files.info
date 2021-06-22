@@ -1,4 +1,4 @@
-data/app.ini 1182 1624393676
+data/app.ini 1182 1624393795
 data/arrow_left.png 8336 1623961016
 data/arrow_right.png 8375 1623961016
 data/ask.html 439 1623961016
@@ -89,7 +89,7 @@ kyssZenityProgress.py 2096 1623961016
 modules/__init__.py 1265 1623961016
 modules/ryzom_cfg/__init__.py 53 1623961016
 modules/ryzom_cfg/ryzomcfg.py 3690 1624138162
-modules/ryzom_config_ini/config.py 28253 1624393591
+modules/ryzom_config_ini/config.py 28253 1624393748
 modules/ryzom_config_ini/configuration.html 948 1623961016
 modules/ryzom_config_ini/edit_profile.html 1089 1624003574
 modules/ryzom_config_ini/edit_shortcut.html 1988 1624003555
@@ -106,13 +106,13 @@ modules/ryzom_content_manager/main.css 144 1623961016
 modules/ryzom_content_manager/menu.html 997 1623961016
 modules/ryzom_installer/header.html 1603 1623961016
 modules/ryzom_installer/__init__.py 62 1623961016
-modules/ryzom_installer/installer.py 33605 1624393529
+modules/ryzom_installer/installer.py 33474 1624393762
 modules/ryzom_installer/libopenal.so.1.i386 972872 1623961016
 modules/ryzom_installer/libopenal.so.1.x86_64 364720 1623961016
 modules/ryzom_installer/main.css 3433 1624135128
 modules/ryzom_installer/main.html 1244 1623961016
 modules/ryzom_installer/not_valid_path.html 214 1623961016
-modules/ryzom_installer/profiles.html 219 1624392911
+modules/ryzom_installer/profiles.html 208 1624393789
 modules/ryzom_installer/progression.html 137 1623961016
 modules/ryzom_installer/ryzom_client_patcher 4336000 1623961016
 modules/ryzom_installer/RyzomClientPatcher 3954208 1623961016

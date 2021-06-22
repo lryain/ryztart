@@ -607,7 +607,7 @@ class RyzomInstaller(KyssModule):
 			self.setE("#-select-profiles", self.getTemplateV2("profiles", {"profiles": profiles}))
 			self.showE("#-select-profiles")
 
-		self.call_SelectProfile(selected_profile+"@"+selected_folder)
+		self.call_SelectProfile(selected_profile)
 	
 		if domain == "ryzom_live" and self.config.get("beta", "enabled") == "1":
 			domain = "ryzom_beta"
@@ -631,11 +631,6 @@ class RyzomInstaller(KyssModule):
 		self.selectServer(shard)
 
 	def call_SelectProfile(self, profile):
-		sprofile = profile.split("@")
-		if len(sprofile) == 2:
-			profile, folder = sprofile
-		else:
-			folder = "0"
 		self.log("Select profile {}".format(profile))
 		self.log("Select folder {}".format(folder))
 		self.selected_shortcut = ""
