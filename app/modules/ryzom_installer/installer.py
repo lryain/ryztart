@@ -561,7 +561,6 @@ class RyzomInstaller(KyssModule):
 
 		self.selected_shard = shard
 		self.selected_profile = ""
-		self.selected_folder = 0
 		self.setE("#-select-profiles", "")
 		self.hideE("#-select-profiles")
 
@@ -598,10 +597,8 @@ class RyzomInstaller(KyssModule):
 		print("ùùùùùùùù", profiles)
 		if profiles:
 			selected_profile = profiles[0]["_id_"]
-			selected_folder = profiles[0]["shard"]
 		else:
 			selected_profile = ""
-			selected_folder = "0"
 			
 		if len(profiles) > 0:
 			self.setE("#-select-profiles", self.getTemplateV2("profiles", {"profiles": profiles}))
@@ -632,14 +629,12 @@ class RyzomInstaller(KyssModule):
 
 	def call_SelectProfile(self, profile):
 		self.log("Select profile {}".format(profile))
-		self.log("Select folder {}".format(folder))
 		self.selected_shortcut = ""
 		self.setE("#-select-shortcuts", "")
 		self.hideE("#-select-shortcuts")
 
 		cfg_ini = self.getModule("ryzom_config_ini")
 		self.selected_profile = profile
-		self.selected_folder = folder
 		shortcuts = cfg_ini.getShortcutsFromIni(profile, self.selected_shard, skip_disabled=True)
 		
 		if profile and shortcuts:
