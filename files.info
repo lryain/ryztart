@@ -1,4 +1,4 @@
-data/app.ini 1182 1624381755
+data/app.ini 1182 1624382193
 data/arrow_left.png 8336 1623961016
 data/arrow_right.png 8375 1623961016
 data/ask.html 439 1623961016
@@ -67,6 +67,7 @@ data/Ryztart.ico 16958 1623961016
 data/server.png 9522 1623961016
 data/sign-out-alt-solid.svg 584 1623961016
 data/star.png 2106 1623961016
+data/template.desktop 273 1624274939
 data/tick_off.png 6189 1623961016
 data/tick_on.png 7788 1623961016
 data/Uninstall.ico 22630 1623961016
@@ -75,8 +76,8 @@ __init__.py 0 1623961016
 kyssApp.py 8658 1624381711
 kyssConfigIni.py 2602 1624177112
 kyssException.py 2689 1623961016
-kyssInit.py 2982 1624056568
-kyssInstallerLinux.py 7114 1624139237
+kyssInit.py 2994 1624382110
+kyssInstallerLinux.py 7115 1624382144
 kyssInstaller.py 8102 1624007969
 kyssModule.py 14388 1624381721
 kyssPrintProgress.py 1535 1623961016

@@ -48,7 +48,7 @@ class KyssInstallerLinux(tk.Tk, KyssModule):
 		if not "name" in params:
 			params["name"] = "My Kyss App"
 		default_params["title"] = self._("title", (params["name"]))
-		default_params["welcome_text1"] = self._("welcome", (params["name"])
+		default_params["welcome_text1"] = self._("welcome", (params["name"]))
 		default_params["install_text"] = self._("installing", (params["name"]))
 
 
