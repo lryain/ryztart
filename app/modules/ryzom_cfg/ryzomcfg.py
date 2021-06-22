@@ -6,18 +6,19 @@ from kyssModule import KyssModule
 class RyzomCfgFile(KyssModule):
 	_instance = None
 	
-	def __init__(self, filename, RootConfigFilename=""):
+	def __init__(self, filename, rootConfigFilename=""):
 		KyssModule.__init__(self)
 		if os.path.isfile(filename):
 			with open(filename, "r") as f:
 				content = f.read().split(";")
 		else:
 			content = []
+		self.rootconfig = rootConfigFilename
 		self.filename = filename
 		self.raw_content = content
-		self.content = self.parse(content, RootConfigFilename)
+		self.content = self.parse(content, rootConfigFilename)
 		
-	def parse(self, lines, RootConfigFilename=""):
+	def parse(self, lines, rootConfigFilename=""):
 		parameters = {}
 		for line in lines:
 			state = ""
@@ -84,13 +85,12 @@ class RyzomCfgFile(KyssModule):
 
 			if values or var:
 				parameters[var] = values
-		if not "RootConfigFilename" in parameters and RootConfigFilename:
-				print("-----", RootConfigFilename)
-				if RootConfigFilename[0] != "\"":
-					RootConfigFilename = "\""+RootConfigFilename
-				if RootConfigFilename[-1] != "\"":
-					RootConfigFilename = RootConfigFilename+"\""
-				parameters["RootConfigFilename"] = [RootConfigFilename]
+		if not "rootConfigFilename" in parameters and rootConfigFilename:
+				if rootConfigFilename[0] != "\"":
+					rootConfigFilename = "\""+rootConfigFilename
+				if rootConfigFilename[-1] != "\"":
+					rootConfigFilename = rootConfigFilename+"\""
+				parameters["rootConfigFilename"] = [rootConfigFilename]
 		return parameters
 
 	def printvar(self, var):
@@ -98,13 +98,12 @@ class RyzomCfgFile(KyssModule):
 
 	def save(self):
 		final = []
-		if not "RootConfigFilename" in self.content:
-			self.warning("No RootConfigFilename")
-			return
+		if not "rootConfigFilename" in self.content or type(self.content["rootConfigFilename"]) == str:
+			self.content["rootConfigFilename"] = (self.rootconfig,)
 
-		final.append("RootConfigFilename   = "+self.content["RootConfigFilename"][0]) # Very important and first line
+		final.append("rootConfigFilename   = "+self.content["rootConfigFilename"][0]) # Very important and first line
 		for var, value in self.content.items():
-			if var != "RootConfigFilename":
+			if var != "rootConfigFilename":
 				if len(value) == 1:
 					final.append(self.printvar(var)+" = "+value[0])
 				else:
@@ -134,9 +133,11 @@ class RyzomCfgFile(KyssModule):
 class RyzomCfg(KyssModule):
 	_configs = {}
 	
-	def getCfg(self, filename, RootConfigFilename=""):
+	def getCfg(self, filename, rootConfigFilename=""):
 		if not filename in RyzomCfg._configs:
-			RyzomCfg._configs[filename] = RyzomCfgFile(filename, RootConfigFilename)
+			RyzomCfg._configs[filename] = RyzomCfgFile(filename, rootConfigFilename)
+		if rootConfigFilename != "":
+			RyzomCfg._configs[filename].rootconfig = rootConfigFilename
 		return RyzomCfg._configs[filename]
 		
 		

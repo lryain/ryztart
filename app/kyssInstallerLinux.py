@@ -47,9 +47,9 @@ class KyssInstallerLinux(tk.Tk, KyssModule):
 		}
 		if not "name" in params:
 			params["name"] = "My Kyss App"
-		default_params["title"] = self._("title").format(params["name"])
-		default_params["welcome_text1"] = self._("welcome").format(params["name"])
-		default_params["install_text"] = self._("installing").format(params["name"])
+		default_params["title"] = self._("title", (params["name"]))
+		default_params["welcome_text1"] = self._("welcome", (params["name"])
+		default_params["install_text"] = self._("installing", (params["name"]))
 
 
 		if params:
@@ -153,7 +153,7 @@ class KyssInstallerLinux(tk.Tk, KyssModule):
 	def startFileChoose(self):
 		self._clearFrame()
 
-		label = tk.Label(self.frame, text=self._("choose_path").format(self.params["name"]), fg="white", bg="#222", bd=0)
+		label = tk.Label(self.frame, text=self._("choose_path", (self.params["name"])), fg="white", bg="#222", bd=0)
 		label.pack(side="top", expand=True)
 
 		frame = tk.Frame(self.frame, bg="#222")

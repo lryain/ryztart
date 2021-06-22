@@ -186,13 +186,16 @@ class KyssModule:
 		else:
 			self.warning("no method call_{} in module {} found".format(method, self.id))
 
-	def _(self, name):
+	def _(self, name, format_values=()):
 		if "." in name:
 			module, name = name.split(".")
 		else:
 			module = self.id
 		if module in KyssModule.translations and name in KyssModule.translations[module]:
-			return KyssModule.translations[module][name]
+			try:
+				return KyssModule.translations[module][name].format(format_values)
+			except:
+				return KyssModule.translations[module][name]
 		else:
 			return "{"+module+"."+name+"}"
 		

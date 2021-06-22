@@ -62,7 +62,7 @@ class KyssConfigIni:
 	def set(self, section, name, value):
 		if not section in self.config:
 			self.config[section] = {}
-		self.config[section][name] = value
+		self.config[section][name] = str(value)
 		return self
 	
 	def remove(self, section, name=None):

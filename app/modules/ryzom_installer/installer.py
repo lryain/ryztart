@@ -553,6 +553,7 @@ class RyzomInstaller(KyssModule):
 		return clients
 
 	def selectServer(self, shard):
+		self.config.refresh()
 		self.log("Selecting shard {}".format(shard))
 		cfg_ini = self.getModule("ryzom_config_ini")
 		domain = cfg_ini.getDomainName(shard)
@@ -563,24 +564,30 @@ class RyzomInstaller(KyssModule):
 		self.setE("#-select-profiles", "")
 		self.hideE("#-select-profiles")
 
-		if shard in servers:
+		if shard in servers and type(servers[shard]) == str:
 			server_location = servers[shard]
 		else:
 			server_location = ""
+		
 
 		if not p.isdir(server_location):
 			time.sleep(1)
 			self.getModule("ryzom_content_manager").call_ShowConfig("servers")
 			return
 
-		if len(servers) > 1:
-			self.setupE("#-selected-server", "value", "\"{}\"".format(shard))
-			self.showE("#-select-server")
-		else:
-			self.hideE("#-select-server")
+		#if len(servers) > 1:
+		#	self.setupE("#-selected-server", "value", "\"{}\"".format(shard))
+		#	self.showE("#-select-server")
+		#else:
+		self.hideE("#-select-server")
 
-		profiles = cfg_ini.getProfilesFromIni(shard)
-		print("profiles", profiles)
+		all_profiles = cfg_ini.getProfilesFromIni(True)
+		self.log("profiles={}".format(all_profiles))
+		profiles = {}
+		for shard_name, shard_profiles in all_profiles.items():
+			for profile_name, profile in shard_profiles.items():
+				profiles[profile_name] = profile
+		self.log("profiles={}".format(profiles))
 
 		if not profiles:
 			name, profile = cfg_ini.addDefaultProfile(shard)
@@ -592,7 +599,7 @@ class RyzomInstaller(KyssModule):
 		else:
 			selected_profile = ""
 			
-		if len(profiles) > 1:
+		if len(profiles) > 0:
 			self.setE("#-select-profiles", self.getTemplateV2("profiles", {"profiles": profiles}))
 			self.showE("#-select-profiles")
 
@@ -644,7 +651,7 @@ class RyzomInstaller(KyssModule):
 				else:
 					shortcuts[i]["selected"] = ""
 
-			if len(shortcuts) > 1:
+			if len(shortcuts) > 0:
 				self.setE("#-select-shortcuts", self.getTemplateV2("shortcuts", {"shortcuts": shortcuts}))
 				self.showE("#-select-shortcuts")
 
@@ -749,7 +756,7 @@ class RyzomInstaller(KyssModule):
 
 		self.log("Run in {}: {}".format(ryzom_path, " ".join(client_args)))
 		self.state = "running"
-		self.setE("#-infos", self._("running_clients").format(len(running_clients)+1)+"<br />")
+		self.setE("#-infos", self._("running_clients", (len(running_clients)+1))+"<br />")
 
 		subprocess.run(client_args, cwd=ryzom_path, shell=shell)
 
@@ -758,7 +765,7 @@ class RyzomInstaller(KyssModule):
 			self.state = "waiting"
 			self.setE("#-infos", self._("ready_to_play")+"<br />")
 		else:
-			self.setE("#-infos", self._("running_clients").format(len(running_clients)+1)+"<br />")
+			self.setE("#-infos", self._("running_clients", (len(running_clients)+1))+"<br />")
 
 	def onCloseAuthWindow(self):
 		self.setup()
@@ -794,11 +801,12 @@ class RyzomInstaller(KyssModule):
 					pass
 				self.setConfig("me", "uid", userInfos["id"])
 				self.setConfig("me", "token", token)
+				rci = self.getModule("ryzom_config_ini")
+				rci.setup()
 				try:
 					self.authWindow.destroy()
 				except:
 					pass
-				self.setup()
 			else:
 				time.sleep(1)
 
@@ -824,6 +832,8 @@ class RyzomInstaller(KyssModule):
 				self.first_login = False
 				self.call_LogIn()
 				return
+		else:
+			self.first_login = False
 
 		if self.state == "updating" or self.state == "checking":
 			return
@@ -833,12 +843,13 @@ class RyzomInstaller(KyssModule):
 		while not rci.setuped:
 			time.sleep(1)
 
+		rci.config.refresh()
 		## Load saved servers and profiles from ryzom.ini
 		try:
-			servers = self.getModule("ryzom_config_ini").getServersFromIni()
+			servers = rci.getServersFromIni()
 		except:
 			time.sleep(2)
-			servers = self.getModule("ryzom_config_ini").getServersFromIni()
+			servers = rci.getServersFromIni()
 
 		if self.userInfos["result"] == "ok":
 			if self.userInfos["subscription"]:
@@ -866,7 +877,7 @@ class RyzomInstaller(KyssModule):
 		self.setZone("main", tmpl)
 		
 		servers_tmpl = self.getTemplateV2("servers", {"servers": self.templatize(servers)})
-		self.setE("#-select-servers", servers_tmpl)
+		#self.setE("#-select-servers", servers_tmpl)
 	
 		KyssModule.setup(self)
 		return self.selectServer("Atys")
