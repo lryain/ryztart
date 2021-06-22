@@ -561,6 +561,7 @@ class RyzomInstaller(KyssModule):
 
 		self.selected_shard = shard
 		self.selected_profile = ""
+		self.selected_folder = 0
 		self.setE("#-select-profiles", "")
 		self.hideE("#-select-profiles")
 
@@ -594,16 +595,19 @@ class RyzomInstaller(KyssModule):
 			profiles = {name: profile}
 		
 		profiles = self.templatize(profiles, ("name", "shard", "folder"))
+		print("ùùùùùùùù", profiles)
 		if profiles:
 			selected_profile = profiles[0]["_id_"]
+			selected_folder = profiles[0]["shard"]
 		else:
 			selected_profile = ""
+			selected_folder = "0"
 			
 		if len(profiles) > 0:
 			self.setE("#-select-profiles", self.getTemplateV2("profiles", {"profiles": profiles}))
 			self.showE("#-select-profiles")
 
-		self.call_SelectProfile(selected_profile)
+		self.call_SelectProfile(selected_profile+"@"+selected_folder)
 	
 		if domain == "ryzom_live" and self.config.get("beta", "enabled") == "1":
 			domain = "ryzom_beta"
@@ -627,13 +631,20 @@ class RyzomInstaller(KyssModule):
 		self.selectServer(shard)
 
 	def call_SelectProfile(self, profile):
+		sprofile = profile.split("@")
+		if len(sprofile) == 2:
+			profile, folder = sprofile
+		else:
+			folder = "0"
 		self.log("Select profile {}".format(profile))
+		self.log("Select folder {}".format(folder))
 		self.selected_shortcut = ""
 		self.setE("#-select-shortcuts", "")
 		self.hideE("#-select-shortcuts")
 
 		cfg_ini = self.getModule("ryzom_config_ini")
 		self.selected_profile = profile
+		self.selected_folder = folder
 		shortcuts = cfg_ini.getShortcutsFromIni(profile, self.selected_shard, skip_disabled=True)
 		
 		if profile and shortcuts:
@@ -691,15 +702,29 @@ class RyzomInstaller(KyssModule):
 		self.authWindow.loaded += self.onLoadedAuthWindow
 
 	
-	def call_Play(self, args):
+	def call_Play(self, args=""):
 		cfg_ini = self.getModule("ryzom_config_ini")
 		
 		self.log("Selected [{}] [{}] [{}]".format(self.selected_shard, self.selected_profile, self.selected_shortcut))
 		
-		profiles = cfg_ini.getProfilesFromIni(self.selected_shard)
-		shortcuts = cfg_ini.getShortcutsFromIni(self.selected_profile, self.selected_shard)
-		
-		ryzom_path = self.config.get(self.selected_shard, "location")
+		all_profiles = cfg_ini.getProfilesFromIni()
+		profiles = {}
+		for shard_name, shard_profiles in all_profiles.items():
+			for profile_name, profile in shard_profiles.items():
+				profiles[profile_name] = profile
+		shortcuts = cfg_ini.getShortcutsFromIni(self.selected_profile)
+
+		if self.selected_profile in profiles:
+			self.config.set(self.selected_profile, "last_shortcut", self.selected_shortcut)
+			self.config.save()
+			folder = profiles[self.selected_profile][1]
+			shard = profiles[self.selected_profile][2]
+		else:
+			folder = ""
+			shard = "Atys"
+
+		ryzom_path = self.config.get(shard, "location")
+		print("ùùùùù", ryzom_path, shard)
 		if not ryzom_path:
 			ryzom_path = self.config.get("Atys", "location")
 		if not ryzom_path or not p.isdir(ryzom_path):
@@ -707,14 +732,6 @@ class RyzomInstaller(KyssModule):
 			self.getModule("ryzom_content_manager").call_ShowConfig("servers")
 			return
 
-		if self.selected_profile in profiles:
-			self.config.set(self.selected_profile, "last_shortcut", self.selected_shortcut)
-			self.config.save()
-			folder = profiles[self.selected_profile][1]
-		else:
-			folder = ""
-		
-		
 		
 		if self.selected_shortcut in shortcuts:
 			args = shortcuts[self.selected_shortcut][1]
@@ -765,7 +782,7 @@ class RyzomInstaller(KyssModule):
 			self.state = "waiting"
 			self.setE("#-infos", self._("ready_to_play")+"<br />")
 		else:
-			self.setE("#-infos", self._("running_clients", (len(running_clients)+1))+"<br />")
+			self.setE("#-infos", self._("running_clients", running_clients+1)+"<br />")
 
 	def onCloseAuthWindow(self):
 		self.setup()

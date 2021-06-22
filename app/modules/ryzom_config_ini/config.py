@@ -155,7 +155,7 @@ class RyzomConfigIni(KyssModule):
 
 				if not shard in self.profiles:
 					self.profiles[shard] = {}
-				self.profiles[shard][section] = (profile["name"], profile["folder"])
+				self.profiles[shard][section] = (profile["name"], profile["folder"], profile["shard"])
 
 		print("##########", self.profiles)
 
@@ -175,7 +175,7 @@ class RyzomConfigIni(KyssModule):
 					name, profile = self.addDefaultProfile(shard)
 					profile = profile[2]
 				else:
-					name, profile = self.profiles[shard][use_profile]
+					name, profile, shard = self.profiles[shard][use_profile]
 				
 				name = "profile_"+shard+"_"+self.userInfos["name"]
 				if not name in self.profiles[shard]:
@@ -185,7 +185,7 @@ class RyzomConfigIni(KyssModule):
 					self.config.set(name, "folder", profile)
 					self.config.save()
 
-				self.profiles[shard][name] = (self.userInfos["name"]+"@"+shard, profile)
+				self.profiles[shard][name] = (self.userInfos["name"]+"@"+shard, profile, shard)
 
 		print("##########", self.profiles)
 		return self.profiles

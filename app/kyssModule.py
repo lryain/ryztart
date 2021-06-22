@@ -179,7 +179,10 @@ class KyssModule:
 		func = getattr(KyssModule.modules[self.id], "call_"+method, None)
 		if func:
 			try:
-				func(args)
+				if type(args) == str:
+					func(args)
+				else:
+					func(*args)
 				self.triggerLinks(method, args)
 			except Exception as e:
 				self.error(e)

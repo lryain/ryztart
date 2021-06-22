@@ -81,7 +81,8 @@ class kyssApp(KyssModule):
 			return KyssModule.modules[name]
 		return None
 
-	def run(self, module, method, args="", signature=""):
+	def run(self, module, method, *args):
+		print(args)
 		url = KyssModule.window.get_current_url()
 		self.log("{}:{} {}".format(module, method, args)) 
 		if module in KyssModule.modules:
@@ -182,9 +183,11 @@ class kyssApp(KyssModule):
 		self.modules_threads = {}
 		for module in KyssModule.modules:
 			self.log("Starting module {}.setup()".format(module))
-			t = threading.Thread(target=KyssModule.modules[module].setup)
-			self.modules_threads[module] = t
-			t.start()
+			
+			#t = threading.Thread(target=KyssModule.modules[module].setup)
+			#self.modules_threads[module] = t
+			#t.start()
+			KyssModule.modules[module].setup()
 
 		self.log("Start Call Event Loop...")
 		while True:
