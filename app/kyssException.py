@@ -40,7 +40,6 @@ class KyssExceptionHandler:
 			config.read("data/app.ini")
 			self.report_errors = config.get("kyss", "report_errors")
 		except Exception as e:
-			print("No app.ini, no report")
 			self.report_errors = ""
 			
 	

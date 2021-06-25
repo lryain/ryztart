@@ -45,7 +45,6 @@ class RyzomCfgFile(KyssModule):
 						first_slash = False
 						value += "$["+c+"]"
 					elif first_slash: #start of comment
-						print("[["+line+"]]")
 						end_of_line = True
 						first_slash = False
 						append = True

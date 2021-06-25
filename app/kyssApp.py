@@ -82,7 +82,6 @@ class kyssApp(KyssModule):
 		return None
 
 	def run(self, module, method, *args):
-		print(args)
 		url = KyssModule.window.get_current_url()
 		self.log("{}:{} {}".format(module, method, args)) 
 		if module in KyssModule.modules:

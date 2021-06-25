@@ -88,7 +88,7 @@ class RyzomConfigIni(KyssModule):
 				if p.isdir(selected_path+os.sep+"data") and p.isdir(selected_path+os.sep+"cfg") and p.isfile(selected_path+os.sep+"client_default.cfg"):
 					self.setE("#-"+shard+"-message", self._("path_containts_ryzom_install"))
 				else:
-					self.setE("#-"+shard+"-message", self._("path_no_ryzom", (free_space, total_space)))
+					self.setE("#-"+shard+"-message", self._("new_installation"))
 			elif len(versions) == 1:
 				version = versions[0]
 				self.setE("#-"+shard+"-message", self._("path_with_ryzom", (version[0], version[1].split(" ")[0])))
@@ -133,18 +133,17 @@ class RyzomConfigIni(KyssModule):
 
 		
 		for section in sections:
-			print(section)
 			if section[:8] == "profile_":
 				profile = dict(self.config.get(section))
 				if not "folder" in profile:
 					continue
 					
-				print(dict(profile))
 				domain = self.getDomainFromClientCfg(self.ryzom_roaming_path+os.sep+profile["folder"]+os.sep+"client.cfg")
 				if not domain:
 					self.createProfileFolder(profile["folder"])
-					self.updateShardInProfile("Atys", profile["folder"]);
-					domain = self.getDomainName("Atys")
+					self.updateShardInProfile("Atys", profile["folder"])
+					shard = "Atys"
+					domain = self.getDomainName(shard)
 				else:
 					shard = self.getShardName(domain)
 					if "shard" in profile and shard != profile["shard"]:
@@ -156,8 +155,6 @@ class RyzomConfigIni(KyssModule):
 				if not shard in self.profiles:
 					self.profiles[shard] = {}
 				self.profiles[shard][section] = (profile["name"], profile["folder"], profile["shard"])
-
-		print("##########", self.profiles)
 
 		for shard in ("Atys", "Yubo", "Gingo"):
 			if shard.lower() in self.userInfos and "name" in self.userInfos:
@@ -187,7 +184,6 @@ class RyzomConfigIni(KyssModule):
 
 				self.profiles[shard][name] = (self.userInfos["name"]+"@"+shard, profile, shard)
 
-		print("##########", self.profiles)
 		return self.profiles
 
 	def getShortcutsFromIni(self, filter_profile="", filter_shard="", skip_disabled=False):
@@ -215,7 +211,6 @@ class RyzomConfigIni(KyssModule):
 					if shortcut["disabled"] == "1":
 						continue
 				self.shortcuts[profile][section] = (shortcut["name"], shortcut["args"], shortcut["disabled"] == "1")
-		print("##############", self.shortcuts)
 		if filter_profile:
 			if filter_profile in self.shortcuts:
 				shortcuts = self.shortcuts[filter_profile]
@@ -229,7 +224,6 @@ class RyzomConfigIni(KyssModule):
 
 			if shard.lower() in self.userInfos and "game_access" in self.userInfos and "name" in self.userInfos:
 				use_name = shard+"_"+self.userInfos["name"]
-				print("////////", filter_profile, "profile_"+use_name)
 				if filter_profile == "profile_"+use_name:
 					profile_name = shard+"_"+self.userInfos["name"]
 					login = self.userInfos["game_access"]["tokenA"]
@@ -243,7 +237,6 @@ class RyzomConfigIni(KyssModule):
 							si = "shortcut_"+profile_name+"_"+str(i)
 							if char and (not skip_disabled or self.config.get(si, "disabled") != "1"):
 								shortcuts[si] = (char, args+"slot {}".format(i), self.config.get(si, "disabled") == "1")
-			print("shortcuts", shortcuts)
 			return shortcuts
 		else:
 			for shard in ("Atys", "Yubo", "Gingo"):
@@ -264,7 +257,6 @@ class RyzomConfigIni(KyssModule):
 						self.shortcuts[profile_name]["shortcut_"+profile_name+"_all_chars"] = ("*", args , False)
 					userInfos = self.userInfos[shard.lower()]
 					if userInfos:
-						print(userInfos)
 						for i, char in enumerate(userInfos):
 							si = "shortcut_"+profile_name+"_"+str(i)
 							if si in self.shortcuts[profile_name]:
@@ -285,7 +277,6 @@ class RyzomConfigIni(KyssModule):
 								self.shortcuts[profile_name][si] = (char, args+"slot {}".format(i), False)
 		if save_config:
 			self.config.save()
-		print("##############", self.shortcuts)
 		return self.shortcuts
 
 	def addDefaultProfile(self, shard, folder=""):

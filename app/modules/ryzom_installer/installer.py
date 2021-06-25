@@ -135,7 +135,6 @@ class RyzomClientInstaller(KyssModule):
 		self.need_finish = 2
 		while True:
 			eid, destination, filename, uncompressed, unpack_to, mtime = self.writedisk_queue.get()
-			print(eid, destination, filename, unpack_to)
 			self.log("Writing {}".format(filename))
 			self.setE("#-status", self._("writing_to_disk")+" <span style='color: #ffffff'>{}</span>...".format(filename))
 			self.setupE("#-status_%d" % eid, "style.backgroundColor", "\"lightgreen\"")
@@ -594,7 +593,6 @@ class RyzomInstaller(KyssModule):
 			profiles = {name: profile}
 		
 		profiles = self.templatize(profiles, ("name", "shard", "folder"))
-		print("ùùùùùùùù", profiles)
 		if profiles:
 			selected_profile = profiles[0]["_id_"]
 		else:
@@ -714,7 +712,6 @@ class RyzomInstaller(KyssModule):
 			shard = "Atys"
 
 		ryzom_path = self.config.get(shard, "location")
-		print("ùùùùù", ryzom_path, shard)
 		if not ryzom_path:
 			ryzom_path = self.config.get("Atys", "location")
 		if not ryzom_path or not p.isdir(ryzom_path):

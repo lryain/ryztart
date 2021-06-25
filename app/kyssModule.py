@@ -109,7 +109,6 @@ class KyssModule:
 		self.http = urllib3.PoolManager(cert_reqs="CERT_REQUIRED",  ca_certs=certifi.where())
 		if KyssModule.config == None:
 			KyssModule.config = KyssConfigIni(self._getConfigPath()+"/prefs.cfg")
-		print(self.id)
 		self.getTranslations(self.id)
 		self._init()
 
@@ -120,7 +119,7 @@ class KyssModule:
 		return "even"
 	
 	def infos(self):
-		print("infos")
+		pass
 	
 	def printMessagesFromQueue(self):
 		self.k.log("Starting Messages Event Displayer")
