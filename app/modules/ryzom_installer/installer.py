@@ -194,9 +194,13 @@ class RyzomClientInstaller(KyssModule):
 		self.log("Patch Version : {}".format(self.patch_version))
 		self.log("Downloading version xml...")
 		xml = self.downloadFile(patch_live_url+"%05d/ryzom_%05d_debug.xml" % (self.patch_version, self.patch_version))
+		if not xml:
+			return ({}, [])
 		self.log("Downloading idx...")
-		with open(destination+"/unpack/ryzom_%05d.idx" % self.patch_version, "wb") as f:
-			f.write(self.downloadFile(patch_live_url+"%05d/ryzom_%05d.idx" % (self.patch_version, self.patch_version)))
+		patch_version = self.downloadFile(patch_live_url+"%05d/ryzom_%05d.idx" % (self.patch_version, self.patch_version))
+		if patch_version:
+			with open(destination+"/unpack/ryzom_%05d.idx" % self.patch_version, "wb") as f:
+				f.write(patch_version)
 
 		self.log("Getting bnp versions from xml...")
 		root = ET.fromstring(xml)
@@ -222,7 +226,7 @@ class RyzomClientInstaller(KyssModule):
 			for v in x.findall("_UnpackTo"):
 				unpack_files[bnp_name] = v.get("value") #Unpack .ref files, not the bnps
 		self.log("All done!")
-		return (files, total_files, unpack_files)
+		return (files, unpack_files)
 
 	def _checkDownloadedFileContent(self, filename, downloaded):
 		self.total_downloaded += downloaded
@@ -356,7 +360,8 @@ class RyzomClientInstaller(KyssModule):
 			self._setReadyToPlay()
 			return
 				
-		files, total_files, unpack_files = self._getPatchList(domain, destination)
+		files, unpack_files = self._getPatchList(domain, destination)
+
 		patch_live_url = self._getPatchLiveUrl(domain)
 
 		self.workers = []
@@ -479,6 +484,9 @@ class RyzomClientInstaller(KyssModule):
 
 		self.patch_destination = destination
 		if patches_to_do:
+			with open(self.patch_destination+os.sep+"show_eula", "w") as f:
+				f.write("1")
+			
 			self.patches_to_do = patches_to_do
 			self.setE("#-button", self._("update"))
 			self.setE("#-tooltip", self._("need_update"))
@@ -659,7 +667,7 @@ class RyzomInstaller(KyssModule):
 		self.selected_shortcut = shortcut
 
 	
-	def call_Setup(self, args=""):
+	def call_Setup(self):
 		self.setup()
 
 	def call_Update(self, domain):
@@ -670,17 +678,17 @@ class RyzomInstaller(KyssModule):
 		self.state = "updating"
 		self.clientInstaller.udpateFiles(domain)
 
-	def call_CheckNeedUpdate(self, arg=""):
+	def call_CheckNeedUpdate(self):
 		self.clientInstaller.checkNeedUpdate(self.server_location, self.domain, True)
 
-	def call_OpenLoginPopup(self, args):
+	def call_OpenLoginPopup(self):
 		self.switchE("#-menu-content")
 
-	def call_LogOut(self, token=""):
+	def call_LogOut(self, token):
 		self.logoutWindow = KyssModule.webview.create_window("Ryzom "+self._("logout"), url="https://me.ryzom.com/api/oauth/logout?access_token="+token)
 		self.logoutWindow.loaded += self.onLoadedLogoutWindow
 
-	def call_LogIn(self, arg=""):
+	def call_LogIn(self):
 		try:
 			self.authWindow = KyssModule.webview.create_window("Ryzom "+self._("login"),  width=1024, height=650, icon="data/icon", url="https://me.ryzom.com/api/oauth/authorize?response_type=code&client_id=ryztart&redirect_uri=https%3A%2F%2Fme.ryzom.com%2Fapi%2Foauth%2Fcallback&scope=ryztart&state=ryztart&lang="+self.getLang())
 		except:
@@ -690,7 +698,7 @@ class RyzomInstaller(KyssModule):
 		self.authWindow.loaded += self.onLoadedAuthWindow
 
 	
-	def call_Play(self, args=""):
+	def call_Play(self):
 		cfg_ini = self.getModule("ryzom_config_ini")
 		
 		self.log("Selected [{}] [{}] [{}]".format(self.selected_shard, self.selected_profile, self.selected_shortcut))
@@ -754,9 +762,12 @@ class RyzomInstaller(KyssModule):
 		elif platform.system() == "Darwin":
 			shell = False
 
-		if self.selected_shard == "Yubo":
-			client_args.append("--nopatch")
-			client_args.append("1")
+		client_args.append("--nopatch")
+		client_args.append("1")
+
+		# Check if require EULA and move it to profile folder
+		if ryzom_path+os.sep+"show_eula":
+			shutil.move(ryzom_path+os.sep+"show_eula", self.ryzom_roaming_path+os.sep+folder+os.sep+"show_eula")
 
 		self.log("Run in {}: {}".format(ryzom_path, " ".join(client_args)))
 		self.state = "running"

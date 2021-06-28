@@ -30,6 +30,7 @@ import sys
 import re
 import html
 import json
+import time
 import queue
 import string
 import locale
@@ -124,7 +125,7 @@ class KyssModule:
 	def printMessagesFromQueue(self):
 		self.k.log("Starting Messages Event Displayer")
 		while True:
-			scope, module, text, function, tb = self.messagesQueue.get()
+			scope, module, text, function, tb = KyssModule.messagesQueue.get()
 			if scope == "stop":
 				break
 			elif scope == "error":
@@ -178,7 +179,9 @@ class KyssModule:
 		func = getattr(KyssModule.modules[self.id], "call_"+method, None)
 		if func:
 			try:
-				if type(args) == str:
+				if not args:
+					func()
+				elif type(args) == str:
 					func(args)
 				else:
 					func(*args)
@@ -479,7 +482,7 @@ class KyssModule:
 	def htmlEncode(self, text):
 		return html.escape(text)
 
-	def call_ClosePopup(self, args):
+	def call_ClosePopup(self):
 		self.hideE("popup")
 
 	def openFileDialog(self, file_types, allow_multiple=False):
@@ -490,9 +493,14 @@ class KyssModule:
 
 	def downloadFile(self, url, method="GET", callback=None):
 		# Todo manage fails
-		response = self.http.request(method, url, preload_content=False)
+		try:
+			response = self.http.request(method, url, preload_content=False)
+		except:
+			self.error("Max retry error: {}".format(url), False)
+			return None
+		
 		if not response.status == 200:
-			self.error("Downloading %s" % url)
+			self.error("Downloading {}".format(url))
 			return None
 		if callback:
 			final = b""
@@ -511,13 +519,16 @@ class KyssModule:
 		self.k.c(name)
 	
 	def log(self, text):
-		self.messagesQueue.put(("log", self.id, text, traceback.format_stack()[-2].strip().split("\n")[0].split(" ")[-1], traceback.format_exc()))
+		KyssModule.messagesQueue.put(("log", self.id, text, traceback.format_stack()[-2].strip().split("\n")[0].split(" ")[-1], traceback.format_exc()))
 	
-	def error(self, text):
-		self.messagesQueue.put(("error", self.id, text, traceback.format_stack()[-2].strip().split("\n")[0].split(" ")[-1], traceback.format_exc()))
+	def error(self, text, with_tb=True):
+		if with_tb:
+			KyssModule.messagesQueue.put(("error", self.id, text, traceback.format_stack()[-2].strip().split("\n")[0].split(" ")[-1], traceback.format_exc()))
+		else:
+			KyssModule.messagesQueue.put(("error", self.id, text, "", ""))
 
 	def warning(self, text):
-		self.messagesQueue.put(("warning", self.id, text, traceback.format_stack()[-2].strip().split("\n")[0].split(" ")[-1], traceback.format_exc()))
+		KyssModule.messagesQueue.put(("warning", self.id, text, traceback.format_stack()[-2].strip().split("\n")[0].split(" ")[-1], traceback.format_exc()))
 	
 	def tb(self):
-		self.messagesQueue.put(("log", self.id, "\n".join(traceback.format_stack()), traceback.format_stack()[-2].strip().split("\n")[0].split(" ")[-1], traceback.format_exc()))
+		KyssModule.messagesQueue.put(("log", self.id, "\n".join(traceback.format_stack()), traceback.format_stack()[-2].strip().split("\n")[0].split(" ")[-1], traceback.format_exc()))

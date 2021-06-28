@@ -47,17 +47,17 @@ class RyzomContentManager(KyssModule):
 		
 		KyssModule.setup(self)
 
-	def call_ShowRyzomPlay(self, args=""):
+	def call_ShowRyzomPlay(self):
 		self.hideModulesInZone("main")
 		self.showModulesInZone("main", ("ryzom_news", "ryzom_installer"))
 		self.getModule("ryzom_installer").setup()
 		self.selectMenu("ryzomplay")
 
-	def call_ShowConfig(self, args=""):
+	def call_ShowConfig(self):
 		self.hideModulesInZone("main")
 		self.showModulesInZone("main", ("ryzom_config_ini",))
-		self.getModule("ryzom_config_ini").setup(args)
+		self.getModule("ryzom_config_ini").setup()
 		self.selectMenu("config")
 
-	def call_ShowRyzomChat(self, args=""):
+	def call_ShowRyzomChat(self):
 		KyssModule.webview.create_window("Ryzom Chat", url="https://chat.ryzom.com/channel/pub-general")

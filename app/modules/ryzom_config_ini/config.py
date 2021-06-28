@@ -37,11 +37,12 @@ class RyzomConfigIni(KyssModule):
 		userInfos = {}
 		if token:
 			infos = self.downloadFile("https://me.ryzom.com/api/oauth/user?access_token="+token)
-			try:
-				userInfos = json.loads(infos)
-			except Exception as e:
-				self.error(e)
-				pass
+			if infos:
+				try:
+					userInfos = json.loads(infos)
+				except Exception as e:
+					self.error(e)
+					pass
 		return userInfos
 	
 	def getUsedZones(self):
@@ -69,14 +70,17 @@ class RyzomConfigIni(KyssModule):
 			return versions
 		return None
 
-	def getDomainFromClientCfg(self, filename, default="ryzom_live"):
+	def getDomainFromClientCfg(self, filename, default="ryzom_default"):
 		RyzomCfg = self.getModule("ryzom_cfg")
-		cfg = RyzomCfg.getCfg(filename).content
-		if not cfg:
+		cfg = RyzomCfg.getCfg(filename)
+		if cfg.empty():
 			return None
-		if "Application" in cfg:
-			return cfg["Application"][0].replace("\"", "")
-		return default
+		try:
+			domain = cfg.get("Application")[0]
+		except:
+			domain = default
+		self.log("Getting domain from client cfg : {} = {}".format(filename, domain))
+		return domain
 
 	def updatePathInformations(self, shard, selected_path, versions):
 		if versions != None and p.isdir(selected_path):
@@ -312,6 +316,7 @@ class RyzomConfigIni(KyssModule):
 			os.makedirs(self.ryzom_roaming_path+os.sep+folder)
 
 	def updateShardInProfile(self, shard, folder):
+		self.log("Update {}".format(shard))
 		servers = self.getServersFromIni()
 		if shard in servers:
 			root_location = servers[shard]
@@ -320,10 +325,10 @@ class RyzomConfigIni(KyssModule):
 
 		RyzomCfg = self.getModule("ryzom_cfg")
 		cfg = RyzomCfg.getCfg(self.ryzom_roaming_path+os.sep+folder+os.sep+"client.cfg", root_location)
-		cfg.update("Application", ["\""+self.getDomainName(shard)+"\"", "\"./client_ryzom_r.exe\"", "\"./\""])
+		cfg.set("Application", [self.getDomainName(shard), "./client_ryzom_r.exe", "."])
 		cfg.save()
 
-	def call_Close(self, none):
+	def call_Close(self):
 		self.hideE("popup")
 
 	def call_SelectRyzomPath(self, shard):
@@ -339,7 +344,7 @@ class RyzomConfigIni(KyssModule):
 		versions = self.getDomainVersionsFromPath(selected_path)
 		self.updatePathInformations(shard, selected_path, versions)
 	
-	def call_ValidateRyzomPaths(self, args):
+	def call_ValidateRyzomPaths(self):
 		for server in ("Atys", "Yubo", "Gingo"):
 			server_path = self.getE("#-"+server.lower()+"-path")
 			if server_path and "value" in server_path:
@@ -351,7 +356,7 @@ class RyzomConfigIni(KyssModule):
 		self.getModule("ryzom_content_manager").call_ShowRyzomPlay()
 		self.getModule("ryzom_installer").setup()
 
-	def call_ValidateRyzomProfiles(self, args):
+	def call_ValidateRyzomProfiles(self):
 		for name, profile in self.selected_profiles.items():
 			if profile["name"][0] != "/" or not profile["disabled"]:
 				self.config.set(name, "id", profile["id"])
@@ -362,7 +367,7 @@ class RyzomConfigIni(KyssModule):
 		self.config.save()
 		self.setup()
 	
-	def call_DisplayConfigServers(self, arg=""):
+	def call_DisplayConfigServers(self):
 		userInfos = self._getUserInfos()
 		ryzom_team = False
 		if userInfos:
@@ -457,7 +462,7 @@ class RyzomConfigIni(KyssModule):
 		self.setZone("main", self.getTemplateV2("configuration", {"selected_profiles": "selected", "content": content}))
 		self.setMessage(message)
 
-	def call_DisplayConfigShortcuts(self, arg=""):
+	def call_DisplayConfigShortcuts(self):
 		self.need_setup_main = True
 		self.selected_shortcuts = {}
 
@@ -597,7 +602,7 @@ class RyzomConfigIni(KyssModule):
 				self.config.set(profile_id, "folder", folder)
 			
 			folder = self.config.get(profile_id, "folder")
-			shard = self.config.get(profile_id, "shard")
+			#profile_shard = self.config.get(profile_id, "shard")
 			servers = self.getServersFromIni()
 			if shard in servers:
 				root_location = servers[shard]
@@ -610,7 +615,8 @@ class RyzomConfigIni(KyssModule):
 				ryzomCfg.printAll()
 			else:
 				self.createProfileFolder(folder)
-				self.updateShardInProfile(shard, folder);
+			
+			self.updateShardInProfile(shard, folder);
 
 			self.config.set(profile_id, "name", name)
 			self.config.save()
@@ -626,7 +632,7 @@ class RyzomConfigIni(KyssModule):
 		else:
 			self.config.set(shortcut_id, "disabled", "1" if disable else "0")
 		self.config.save()
-		self.call_DisplayConfigShortcuts("")
+		self.call_DisplayConfigShortcuts()
 
 
 	def call_AskRemoveShortcut(self, args):
@@ -648,7 +654,7 @@ class RyzomConfigIni(KyssModule):
 			self.config.remove(shortcut_id)
 			self.config.save()
 		self.hideE("popup")
-		self.call_DisplayConfigShortcuts("")
+		self.call_DisplayConfigShortcuts()
 
 
 	def call_AddShortcutToDesktop(self, args):
@@ -679,11 +685,9 @@ class RyzomConfigIni(KyssModule):
 		else:
 			shortcut = {"profile": "", "shard": ""}
 
-		if shortcut["shard"]:
-			profiles = self.getProfilesFromIni(shortcut["shard"])
-		else:
-			profiles = {}
-			for shard, profiles_list in self.getProfilesFromIni().items():
+		profiles = {}
+		for shard, profiles_list in self.getProfilesFromIni().items():
+			if not shortcut["shard"] or shard == shortcut["shard"]:
 				for pid, infos in profiles_list.items():
 					if not "@" in infos[0]:
 						profiles[pid] = [shard+" / "+infos[0], infos[1]]

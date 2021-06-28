@@ -49,5 +49,8 @@ class KyssUtils:
 	def error(self, log, module=None, function="", tb=""):
 		if not module:
 			module = self.id
-		print(self.c("red"), "="*74, "\n", "[{}:{}]".format(module, function), "\n", self.c("white"), tb, self.c("red"), "="*74, self.c("reset"))
+		if tb.strip():
+			print(self.c("red"), "="*74, "\n", "[{}:{}]".format(module, function), log, "\n", self.c("white"), tb, self.c("red"), "\n", "="*74, self.c("reset"))
+		else:
+			print(self.c("red"), "="*74, "\n", "[{}:{}]".format(module, function), log, "\n", "="*74, self.c("reset"))
 

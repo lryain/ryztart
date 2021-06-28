@@ -115,7 +115,10 @@ class KyssSelfUpdate:
 			i18n_sentences = {}
 		if src[:8] == "https://": # downloadable file
 			http = urllib3.PoolManager(cert_reqs="CERT_REQUIRED", ca_certs=certifi.where())
-			response = http.request("GET", src, preload_content=False)
+			try:
+				response = http.request("GET", src, preload_content=False)
+			except:
+				return
 			if response.status == 200:
 				mode = "single"
 				for line in response.read().decode("utf-8").replace("\r", "").split("\n"):

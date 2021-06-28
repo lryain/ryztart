@@ -139,7 +139,7 @@ class kyssApp(KyssModule):
 		else:
 			self.addToE(zone, "<div class=\"zone\" data-display=\"block\" style=\"display: none\" id=\"{}-{}\"></div>".format(zone, module))
 
-	def call_Refresh(self, args=""):
+	def call_Refresh(self):
 		if KyssModule.window._is_http_server:
 			KyssModule.base_url = KyssModule.webview.window.resolve_url("file://", should_serve=True)+"/"
 		else:
@@ -202,10 +202,10 @@ class kyssApp(KyssModule):
 				self.log("Call {} {}...".format(name, callback))
 				KyssModule.modules[name].call(callback, args)
 
-	def call_OpenMenu(self, args=""):
+	def call_OpenMenu(self):
 		self.showE("menu")
 
-	def call_SwitchMenu(self, args=""):
+	def call_SwitchMenu(self):
 		self.switchE("menu")
 
 	def call_OpenFolder(self, path):

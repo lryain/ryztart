@@ -4,8 +4,7 @@ import sys
 from kyssModule import KyssModule
 
 class RyzomCfgFile(KyssModule):
-	_instance = None
-	
+
 	def __init__(self, filename, rootConfigFilename=""):
 		KyssModule.__init__(self)
 		if os.path.isfile(filename):
@@ -52,7 +51,8 @@ class RyzomCfgFile(KyssModule):
 						var = value.strip()
 						value = ""
 					elif c == "/": #start of comment?
-						first_slash = True
+						#first_slash = True
+						value += c
 					elif c == "\"": #start of string
 						start_of_string = True
 						value += c
@@ -82,14 +82,15 @@ class RyzomCfgFile(KyssModule):
 			if value.strip():
 				values.append(value.strip())
 
-			if values or var:
+			if var:
 				parameters[var] = values
+
 		if not "rootConfigFilename" in parameters and rootConfigFilename:
 				if rootConfigFilename[0] != "\"":
 					rootConfigFilename = "\""+rootConfigFilename
 				if rootConfigFilename[-1] != "\"":
 					rootConfigFilename = rootConfigFilename+"\""
-				parameters["rootConfigFilename"] = [rootConfigFilename]
+				parameters["rootConfigFilename"] = rootConfigFilename
 		return parameters
 
 	def printvar(self, var):
@@ -97,10 +98,10 @@ class RyzomCfgFile(KyssModule):
 
 	def save(self):
 		final = []
-		if not "rootConfigFilename" in self.content or type(self.content["rootConfigFilename"]) == str:
-			self.content["rootConfigFilename"] = (self.rootconfig,)
+		if not "rootConfigFilename" in self.content:
+			self.set("rootConfigFilename", self.rootconfig)
 
-		final.append("rootConfigFilename   = "+self.content["rootConfigFilename"][0]) # Very important and first line
+		final.append("rootConfigFilename   = \""+self.get("rootConfigFilename")+"\"") # Very important and first line
 		for var, value in self.content.items():
 			if var != "rootConfigFilename":
 				if len(value) == 1:
@@ -119,9 +120,44 @@ class RyzomCfgFile(KyssModule):
 					final.append(self.printvar(var)+" = {\n"+finalval+"\n}")
 		with open(self.filename, "w") as f:
 			f.write(";\n".join(final)+";")
+
+	def empty(self):
+		return len(self.content) == 0
+
+	def get(self, var, default=None):
+		if not var in self.content:
+			return default
 		
-	def update(self, var, value):
-		self.content[var] = value
+		value = self.content[var]
+		if len(value) == 1:
+			value = value[0]
+			if value[0] == "\"":
+				return value[1:-1]
+			else:
+				return float(value)
+		final = []
+		for val in value:
+			if val[0] == "\"":
+				final.append(val[1:-1])
+			else:
+				final.append(float(val))
+		return final
+
+	def set(self, var, value):
+		self.log("Set {} = {}".format(var, value))
+		if type(value) == str:
+			if not value or value[0] != "\"":
+				self.content[var] = ["\""+value+"\""]
+			else:
+				self.content[var] = [value]
+		else:
+			final = []
+			for val in value:
+				if not val or val[0] != "\"":
+					final.append("\""+val+"\"")
+				else:
+					final.append(val)
+			self.content[var] = final
 
 	def remove(self, var):
 		del(self.content[var])

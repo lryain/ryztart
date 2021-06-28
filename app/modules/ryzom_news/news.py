@@ -10,8 +10,13 @@ class RyzomNews(KyssModule):
 	
 	def setup(self):
 		self.log("Setup News")
-		html = pq("https://app.ryzom.com/app_releasenotes/index.php?lang="+self.getLang())
-		body = html(".ryzom-ui-body")
-		self.setZone("main", body.html())
-		
+		try:
+			html = pq("https://app.ryzom.com/app_releasenotes/index.php?lang="+self.getLang())
+		except:
+			html = ""
+		else:
+			body = html(".ryzom-ui-body")
+			html = body.html()
+
+		self.setZone("main", html)
 		KyssModule.setup(self)

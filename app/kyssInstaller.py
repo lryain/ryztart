@@ -171,9 +171,7 @@ class KyssInstaller(KyssModule):
 					local_packages[package] = "0"
 				 
 				pos += 1
-				print(package, package_vesion, local_packages[package])
 				if int(package_vesion.replace(".", "")) > int(local_packages[package].replace(".", "")):
-					print(package,  package_vesion, local_packages[package], uninstall_before, package_url)
 					progress.setValue(pos, "Installing/Updating {} into {}. Please wait...".format(package[0].upper()+package[1:], install_dir))
 					
 					install_package = package+"=="+package_vesion
@@ -189,7 +187,6 @@ class KyssInstaller(KyssModule):
 			if install_packages or custom_url_packages:
 				self._installWithPip(uninstall_packages, install_packages, custom_url_packages, install_dir)
 		else:
-			print("no check")
 			progress.setValue(100, "-- no check --")
 		progress.setValue(100, "OK")
 

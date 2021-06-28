@@ -62,7 +62,7 @@ class KyssInit:
 						f.write(response.read())
 					k.log("Updated!")
 				else:
-					k.error("Can't update")
+					k.error("Can't update", None, "updateKyssPy")
 	def startKyssPy(self):
 		try:
 			if "kyss" in sys.modules:
