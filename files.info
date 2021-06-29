@@ -1,4 +1,4 @@
-data/app.ini 1182 1624871351
+data/app.ini 1182 1624959038
 data/arrow_left.png 8336 1623961016
 data/arrow_right.png 8375 1623961016
 data/ask.html 439 1623961016
@@ -86,7 +86,6 @@ kyssSelfUpdate.py 5941 1624867564
 kyssTkProgress.py 3357 1624006419
 kyssUtils.py 2338 1624868131
 kyssZenityProgress.py 2096 1623961016
-log.log 359 1624870884
 modules/__init__.py 1265 1623961016
 modules/ryzom_cfg/__init__.py 53 1623961016
 modules/ryzom_cfg/ryzomcfg.py 4344 1624868959

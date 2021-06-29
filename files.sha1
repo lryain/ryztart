@@ -1,4 +1,4 @@
-95d787c6d3b3fae5e3366d130b1efd11f682d07b data/app.ini
+9b5a662d0adfc91a4445222e5ab14d0f29ede81e data/app.ini
 9fc920392d9036b0638b918ba1211e9214c16258 data/arrow_left.png
 01e97cf772add939285750f2e9671d1e35cc132d data/arrow_right.png
 e58a5dc1e3c61539f8fb2b127fab9212a22d1409 data/ask.html
@@ -86,7 +86,6 @@ ab919f971e84d562493a3154bae272f03c2e59e7 kyssSelfUpdate.py
 c4476b8e2946574bc033bff0a4b8e821e7164151 kyssTkProgress.py
 c508e0309689f5a18fd1d8174f5f05cf84333f1f kyssUtils.py
 7ae0fbf48a07c511008c5700bbf08639c9846c84 kyssZenityProgress.py
-e16cd8a456061894073e792aa87884c0d09b6457 log.log
 6d0e1a40b58e3fb425a94d32a8cb3e0746c13e4a modules/__init__.py
 272b8535638598fd46163be1121999eb88ec0d1e modules/ryzom_cfg/__init__.py
 c5f4cba2566a2df2fa716174c6c7c726a24b8fee modules/ryzom_cfg/ryzomcfg.py

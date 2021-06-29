@@ -13,6 +13,7 @@ BRANCH=$(git branch --show-current)
 
 cd app
 rm -rf .cache/
+rm -f *.log
 FILES=$(find . | sort)
 for file in $FILES
 do
