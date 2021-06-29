@@ -766,7 +766,7 @@ class RyzomInstaller(KyssModule):
 		client_args.append("1")
 
 		# Check if require EULA and move it to profile folder
-		if ryzom_path+os.sep+"show_eula":
+		if p.isfile(ryzom_path+os.sep+"show_eula"):
 			shutil.move(ryzom_path+os.sep+"show_eula", self.ryzom_roaming_path+os.sep+folder+os.sep+"show_eula")
 
 		self.log("Run in {}: {}".format(ryzom_path, " ".join(client_args)))
