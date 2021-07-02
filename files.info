@@ -1,4 +1,4 @@
-data/app.ini 1182 1625243911
+data/app.ini 1182 1625244082
 data/arrow_left.png 8336 1623961016
 data/arrow_right.png 8375 1623961016
 data/ask.html 439 1623961016
@@ -88,7 +88,7 @@ kyssUtils.py 2338 1624868131
 kyssZenityProgress.py 2096 1623961016
 modules/__init__.py 1265 1623961016
 modules/ryzom_cfg/__init__.py 53 1623961016
-modules/ryzom_cfg/ryzomcfg.py 4344 1624868959
+modules/ryzom_cfg/ryzomcfg.py 4413 1625244056
 modules/ryzom_config_ini/config.py 28012 1625243893
 modules/ryzom_config_ini/configuration.html 948 1623961016
 modules/ryzom_config_ini/edit_profile.html 1089 1624870291

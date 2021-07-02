@@ -140,7 +140,10 @@ class RyzomCfgFile(KyssModule):
 			if val[0] == "\"":
 				final.append(val[1:-1])
 			else:
-				final.append(float(val))
+				try:
+					final.append(float(val))
+				except:
+					self.error("Cant convert {}".format(val))
 		return final
 
 	def set(self, var, value):
