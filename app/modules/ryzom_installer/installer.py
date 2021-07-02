@@ -59,6 +59,12 @@ def getPatcherName():
 	
 	return "ryzom_client_patcher.exe"
 
+def getShardName(name, default="Atys"):
+		domains = {"ryzom_live" : "Atys", "ryzom_dev" : "Yubo", "ryzom_test" : "Gingo"}
+		if name in domains:
+			return domains[name]
+		return default
+
 
 class RyzomClientInstaller(KyssModule):
 
@@ -152,11 +158,11 @@ class RyzomClientInstaller(KyssModule):
 			self.setupE("#-status_%d" % eid, "style.backgroundColor", "\"green\"")
 			self.writedisk_queue.task_done()
 
-	def _setReadyToPlay(self):
+	def _setReadyToPlay(self, domain):
 		self.setE("#-button", self._("play"))
 		self.setE("#-tooltip", self._("start_play_ryzom"))
 		self.setupE("#-button", "onclick", "function() { pywebview.api.run('"+self.html_id+"', 'Play'); return false }")
-		self.setE("#-infos", self._("ryzom_uptodate")+" {}".format(self.patch_version))
+		self.setE("#-infos", "{} - ".format(getShardName(domain))+self._("ryzom_uptodate")+" {}".format(self.patch_version))
 		self.state = "waiting"
 
 	def _getPatchLiveUrl(self, domain):
@@ -357,7 +363,7 @@ class RyzomClientInstaller(KyssModule):
 		
 		self.log("Remote patch version: {}, Local patch version: {}".format(self.patch_version, self.local_version))
 		if self.patch_version == self.local_version and not force:
-			self._setReadyToPlay()
+			self._setReadyToPlay(domain)
 			return
 				
 		files, unpack_files = self._getPatchList(domain, destination)
@@ -499,7 +505,7 @@ class RyzomClientInstaller(KyssModule):
 			if self.patch_version != self.local_version:
 				with open(destination+"/unpack/%s.version" % domain, "wb") as f:
 					f.write("{} {}".format(self.patch_version, self.patch_version).encode("utf-8"))
-			self._setReadyToPlay()
+			self._setReadyToPlay(domain)
 	
 	def udpateFiles(self, domain):
 		if not p.isdir(self.patch_destination+os.sep+"data"):
@@ -523,7 +529,7 @@ class RyzomClientInstaller(KyssModule):
 		self.log("Update finished !")
 		with open(self.patch_destination+"/unpack/%s.version" % domain, "w") as f:
 			f.write("{} {}".format(self.patch_version, self.patch_version))
-		self._setReadyToPlay()
+		self._setReadyToPlay(domain)
 
 
 class RyzomInstaller(KyssModule):
@@ -559,34 +565,14 @@ class RyzomInstaller(KyssModule):
 				pass
 		return clients
 
-	def selectServer(self, shard):
+	def start(self):
 		self.config.refresh()
-		self.log("Selecting shard {}".format(shard))
-		cfg_ini = self.getModule("ryzom_config_ini")
-		domain = cfg_ini.getDomainName(shard)
-		servers = cfg_ini.getServersFromIni()
 
-		self.selected_shard = shard
 		self.selected_profile = ""
 		self.setE("#-select-profiles", "")
 		self.hideE("#-select-profiles")
 
-		if shard in servers and type(servers[shard]) == str:
-			server_location = servers[shard]
-		else:
-			server_location = ""
-		
-
-		if not p.isdir(server_location):
-			time.sleep(1)
-			self.getModule("ryzom_content_manager").call_ShowConfig("servers")
-			return
-
-		#if len(servers) > 1:
-		#	self.setupE("#-selected-server", "value", "\"{}\"".format(shard))
-		#	self.showE("#-select-server")
-		#else:
-		self.hideE("#-select-server")
+		cfg_ini = self.getModule("ryzom_config_ini")
 
 		all_profiles = cfg_ini.getProfilesFromIni(True)
 		self.log("profiles={}".format(all_profiles))
@@ -611,7 +597,25 @@ class RyzomInstaller(KyssModule):
 			self.showE("#-select-profiles")
 
 		self.call_SelectProfile(selected_profile)
-	
+
+
+
+	def call_SelectShard(self, shard):
+		cfg_ini = self.getModule("ryzom_config_ini")
+		self.log("Selecting shard {}".format(shard))
+		domain = cfg_ini.getDomainName(shard)
+		servers = cfg_ini.getServersFromIni()
+
+		if shard in servers and type(servers[shard]) == str:
+			server_location = servers[shard]
+		else:
+			server_location = ""
+
+		if not p.isdir(server_location):
+			time.sleep(1)
+			self.getModule("ryzom_content_manager").call_ShowConfig("servers")
+			return
+
 		if domain == "ryzom_live" and self.config.get("beta", "enabled") == "1":
 			domain = "ryzom_beta"
 
@@ -623,25 +627,27 @@ class RyzomInstaller(KyssModule):
 			self.server_location = server_location+"/Ryzom.app/Contents/Resources"
 		else:
 			self.server_location = server_location
-		
+
+		self.selected_shard = shard
 		self.domain = domain
 		self.log(self.server_location)
 		self.clientInstaller.checkNeedUpdate(self.server_location, self.domain)
 		self.state = "waiting"
-		
-	def call_SelectServer(self, shard):
-		self.log("Select shard {}".format(shard))
-		self.selectServer(shard)
 
 	def call_SelectProfile(self, profile):
 		self.log("Select profile {}".format(profile))
 		self.selected_shortcut = ""
 		self.setE("#-select-shortcuts", "")
 		self.hideE("#-select-shortcuts")
-
+		selected_shard = "Atys"
 		cfg_ini = self.getModule("ryzom_config_ini")
 		self.selected_profile = profile
-		shortcuts = cfg_ini.getShortcutsFromIni(profile, self.selected_shard, skip_disabled=True)
+		all_profiles = cfg_ini.getProfilesFromIni(True)
+		for shard_name, shard_profiles in all_profiles.items():
+			if profile in shard_profiles:
+				selected_shard = shard_name
+
+		shortcuts = cfg_ini.getShortcutsFromIni(profile, selected_shard, skip_disabled=True)
 		
 		if profile and shortcuts:
 			shortcuts = self.templatize(shortcuts, ("name", "args"))
@@ -661,7 +667,8 @@ class RyzomInstaller(KyssModule):
 			if len(shortcuts) > 0:
 				self.setE("#-select-shortcuts", self.getTemplateV2("shortcuts", {"shortcuts": shortcuts}))
 				self.showE("#-select-shortcuts")
-
+		
+		self.call_SelectShard(selected_shard)
 
 	def call_SelectShortcut(self, shortcut):
 		self.selected_shortcut = shortcut
@@ -895,4 +902,4 @@ class RyzomInstaller(KyssModule):
 		#self.setE("#-select-servers", servers_tmpl)
 	
 		KyssModule.setup(self)
-		return self.selectServer("Atys")
+		return self.start()
