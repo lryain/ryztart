@@ -861,9 +861,6 @@ class RyzomInstaller(KyssModule):
 			return
 		
 		rci = self.getModule("ryzom_config_ini")
-		self.log("Waiting ryzom_config_ini")
-		while not rci.setuped:
-			time.sleep(1)
 
 		rci.config.refresh()
 		## Load saved servers and profiles from ryzom.ini
