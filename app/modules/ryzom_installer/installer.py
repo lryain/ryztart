@@ -583,7 +583,7 @@ class RyzomInstaller(KyssModule):
 		self.log("profiles={}".format(profiles))
 
 		if not profiles:
-			name, profile = cfg_ini.addDefaultProfile(shard)
+			name, profile = cfg_ini.addDefaultProfile("Atys")
 			profiles = {name: profile}
 		
 		profiles = self.templatize(profiles, ("name", "shard", "folder"))
