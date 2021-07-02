@@ -178,7 +178,7 @@ class Kyss:
 				KyssProgress(lambda progress, params: ksu.run(progress, params, packages, installer, os.path.abspath(os.getcwd()+os.sep+"..")), self.params)
 			except Exception as e:
 				k.error("{}".format(e))
-				KyssPrintProgress(lambda progress, params: ksu.run(progress, params, packages, installer, os.path.abspath(os.getcwd()+os.sep+"..")), self.params)
+				KyssPrintProgress(lambda progress, params: ksu.run(progress, params, packages, installer, os.path.abspath(os.getcwd()+os.sep+"..")), self.params, k)
 			k.log("Check finished")
 
 	def start(self):
