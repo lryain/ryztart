@@ -140,6 +140,8 @@ class RyzomConfigIni(KyssModule):
 			if section[:8] == "profile_":
 				profile = dict(self.config.get(section))
 				if not "folder" in profile or not "name" in profile:
+					self.config.remove(section)
+					self.config.save()
 					continue
 					
 				domain = self.getDomainFromClientCfg(self.ryzom_roaming_path+os.sep+profile["folder"]+os.sep+"client.cfg")
@@ -159,7 +161,7 @@ class RyzomConfigIni(KyssModule):
 				if not shard in self.profiles:
 					self.profiles[shard] = {}
 				
-				self.profiles[shard][section] = (profile["name"], profile["folder"], profile["shard"])
+				self.profiles[shard][section] = (profile["name"], profile["folder"], shard)
 
 		for shard in ("Atys", "Yubo", "Gingo"):
 			if shard.lower() in self.userInfos and "name" in self.userInfos:

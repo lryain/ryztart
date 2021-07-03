@@ -574,7 +574,7 @@ class RyzomInstaller(KyssModule):
 
 		cfg_ini = self.getModule("ryzom_config_ini")
 
-		all_profiles = cfg_ini.getProfilesFromIni(True)
+		all_profiles = cfg_ini.getProfilesFromIni()
 		self.log("profiles={}".format(all_profiles))
 		profiles = {}
 		for shard_name, shard_profiles in all_profiles.items():
@@ -688,7 +688,7 @@ class RyzomInstaller(KyssModule):
 	def call_CheckNeedUpdate(self):
 		self.clientInstaller.checkNeedUpdate(self.server_location, self.domain, True)
 
-	def call_OpenLoginPopup(self):
+	def call_OpenLoginPopup(self, token):
 		self.switchE("#-menu-content")
 
 	def call_LogOut(self, token):

@@ -16,7 +16,18 @@ class RyzomCfgFile(KyssModule):
 		self.filename = filename
 		self.raw_content = content
 		self.content = self.parse(content, rootConfigFilename)
-		
+	
+	def appendValue(self, value, values):
+		value = value.strip()
+		if value:
+			if value[0] == "\"":
+				values.append(value[1:-1])
+			else:
+				try:
+					values.append(float(value))
+				except:
+					values.append(value)
+	
 	def parse(self, lines, rootConfigFilename=""):
 		parameters = {}
 		for line in lines:
@@ -24,10 +35,11 @@ class RyzomCfgFile(KyssModule):
 			values = []
 			value = ""
 			var = ""
-			start_of_list = False
 			first_slash = False
 			start_of_string = False
 			end_of_line = False
+			append_list = False
+
 			for c in line:
 				append = False
 				if end_of_line:
@@ -57,40 +69,35 @@ class RyzomCfgFile(KyssModule):
 						start_of_string = True
 						value += c
 					elif c == "{": #start of list
-						start_of_list = True
+						append_list = True
 					elif c == "}":
-						start_of_list = False
 						append = True
 					elif c == ",": #separator of list
 						pass
 					elif c == ";":
 						end_of_line = True
 						append = True
+						append_list = False
 					else:
 						value += c
 			
 				if append:
-					value = value.strip()
-					if value:
-						values.append(value)
-						value = ""
-				
+					self.appendValue(value, values)
+					value = ""
+
 				if end_of_line and c == "\n":
 					end_of_line = False
 
-		
-			if value.strip():
-				values.append(value.strip())
-
+			self.appendValue(value, values)
 			if var:
-				parameters[var] = values
+				if append_list:
+					parameters[var] = values
+				else:
+					parameters[var] = values[0]
 
 		if not "rootConfigFilename" in parameters and rootConfigFilename:
-				if rootConfigFilename[0] != "\"":
-					rootConfigFilename = "\""+rootConfigFilename
-				if rootConfigFilename[-1] != "\"":
-					rootConfigFilename = rootConfigFilename+"\""
-				parameters["rootConfigFilename"] = rootConfigFilename
+			parameters["rootConfigFilename"] = rootConfigFilename
+
 		return parameters
 
 	def printvar(self, var):
@@ -104,17 +111,17 @@ class RyzomCfgFile(KyssModule):
 		final.append("rootConfigFilename   = \""+self.get("rootConfigFilename")+"\"") # Very important and first line
 		for var, value in self.content.items():
 			if var != "rootConfigFilename":
-				if len(value) == 1:
-					final.append(self.printvar(var)+" = "+value[0])
+				if type(value) == str:
+					final.append(self.printvar(var)+" = \""+value+"\"")
+				elif type(value) == float:
+					final.append(self.printvar(var)+" = {}".format(value))
 				else:
-					values = []
-					last_i = 0
 					finalval = "\t"
 					for i in range(len(value)):
 						if i == len(value)-1:
-							finalval += value[i]+" "
+							finalval += "\""+value[i]+"\" "
 						else:
-							finalval += value[i]+", "
+							finalval += "\""+value[i]+"\", "
 						if (i+1) % 6 == 0:
 							finalval += "\n\t"
 					final.append(self.printvar(var)+" = {\n"+finalval+"\n}")
@@ -128,39 +135,11 @@ class RyzomCfgFile(KyssModule):
 		if not var in self.content:
 			return default
 		
-		value = self.content[var]
-		if len(value) == 1:
-			value = value[0]
-			if value[0] == "\"":
-				return value[1:-1]
-			else:
-				return float(value)
-		final = []
-		for val in value:
-			if val[0] == "\"":
-				final.append(val[1:-1])
-			else:
-				try:
-					final.append(float(val))
-				except:
-					self.error("Cant convert {}".format(val))
-		return final
+		return self.content[var]
 
 	def set(self, var, value):
 		self.log("Set {} = {}".format(var, value))
-		if type(value) == str:
-			if not value or value[0] != "\"":
-				self.content[var] = ["\""+value+"\""]
-			else:
-				self.content[var] = [value]
-		else:
-			final = []
-			for val in value:
-				if not val or val[0] != "\"":
-					final.append("\""+val+"\"")
-				else:
-					final.append(val)
-			self.content[var] = final
+		self.content[var] = value
 
 	def remove(self, var):
 		del(self.content[var])
