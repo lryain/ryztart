@@ -75,10 +75,12 @@ class KyssInstaller(KyssModule):
 	def _getPipList(self, install_dir):
 		if platform.system() == "Windows":
 			call = ["..\\python\\python.exe", "-m", "pip", "list"]
+			process = subprocess.Popen(call, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
 		elif platform.system() == "Linux":
-			# Manage better the version of Python. Maybe getting it from listdir() or app.ini
+			my_env = os.environ.copy()
+			my_env["LD_LIBRARY_PATH"] = my_env["LD_LIBRARY_PATH"]+":"+install_dir+"/python/usr/lib"
 			call = [install_dir+"/python/opt/python"+python_version+"/bin/pip"+python_version, "list"]
-		process = subprocess.Popen(call, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+			process = subprocess.Popen(call, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=myenv)
 		out, err = process.communicate()
 		return out.decode("utf-8").replace("\r", "")
 
