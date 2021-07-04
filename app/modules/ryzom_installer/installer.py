@@ -576,25 +576,28 @@ class RyzomInstaller(KyssModule):
 
 		all_profiles = cfg_ini.getProfilesFromIni()
 		self.log("profiles={}".format(all_profiles))
-		profiles = {}
-		for shard_name, shard_profiles in all_profiles.items():
-			for profile_name, profile in shard_profiles.items():
-				profiles[profile_name] = profile
-		self.log("profiles={}".format(profiles))
-
-		if not profiles:
-			name, profile = cfg_ini.addDefaultProfile("Atys")
-			profiles = {name: profile}
 		
-		profiles = self.templatize(profiles, ("name", "shard", "folder"))
-		if profiles:
-			selected_profile = profiles[0]["_id_"]
+		profiles_atys = profiles_yubo = profiles_gingo = []
+		if "Atys" in all_profiles:
+			profiles_atys = self.templatize(all_profiles["Atys"], ("name", "shard", "folder"))
+		if "Yubo" in all_profiles:
+			profiles_yubo = self.templatize(all_profiles["Yubo"], ("name", "shard", "folder"))
+		if "Gingo" in all_profiles:
+			profiles_gingo = self.templatize(all_profiles["Gingo"], ("name", "shard", "folder"))
+		
+		if profiles_atys:
+			selected_profile = profiles_atys[0]["_id_"]
 		else:
 			selected_profile = ""
 			
-		if len(profiles) > 0:
-			self.setE("#-select-profiles", self.getTemplateV2("profiles", {"profiles": profiles}))
-			self.showE("#-select-profiles")
+		self.setE("#-select-profiles", self.getTemplateV2("profiles", {
+			"profiles_atys": profiles_atys,
+			"profiles_yubo": profiles_yubo,
+			"profiles_gingo": profiles_gingo,
+			"profiles_yubo?": len(profiles_yubo) > 0,
+			"profiles_gingo?": len(profiles_gingo) > 0,
+			}))
+		self.showE("#-select-profiles")
 
 		self.call_SelectProfile(selected_profile)
 

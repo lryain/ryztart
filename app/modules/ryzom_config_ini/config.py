@@ -79,7 +79,6 @@ class RyzomConfigIni(KyssModule):
 			domain = cfg.get("Application")[0]
 		except:
 			domain = default
-		self.log("Getting domain from client cfg : {} = {}".format(filename, domain))
 		return domain
 
 	def updatePathInformations(self, shard, selected_path, versions):
@@ -146,9 +145,12 @@ class RyzomConfigIni(KyssModule):
 					
 				domain = self.getDomainFromClientCfg(self.ryzom_roaming_path+os.sep+profile["folder"]+os.sep+"client.cfg")
 				if not domain:
+					if "shard" in profile:
+						shard = profile["shard"]
+					else:
+						shard = "Atys"
 					self.createProfileFolder(profile["folder"])
-					self.updateShardInProfile("Atys", profile["folder"])
-					shard = "Atys"
+					self.updateShardInProfile(shard, profile["folder"])
 					domain = self.getDomainName(shard)
 				else:
 					shard = self.getShardName(domain)
@@ -164,32 +166,35 @@ class RyzomConfigIni(KyssModule):
 				self.profiles[shard][section] = (profile["name"], profile["folder"], shard)
 
 		for shard in ("Atys", "Yubo", "Gingo"):
+			self.log("USER INFOS : {}".format(self.userInfos))
 			if shard.lower() in self.userInfos and "name" in self.userInfos:
-				add_default = True
+				name = "profile_"+shard+"_"+self.userInfos["name"]
+				add_profile = True
 				use_profile = ""
+				self.log("PROFILES = {}".format(self.profiles))
 				if shard in self.profiles:
-					for profile_name, profile  in self.profiles[shard].items():
-						if profile[0] == shard:
-							add_default = False
-							use_profile = profile_name
+					for pid, profile in self.profiles[shard].items():
+						if len(profile) > 2 and profile[2] == shard:
+							use_profile = pid
+						self.log("Check {} == {}".format(pid, name))
+						if pid == name:
+							add_profile = False
 				else:
 					self.profiles[shard] = {}
-
-				if add_default:
-					name, profile = self.addDefaultProfile(shard)
-					profile = profile[2]
-				else:
-					name, profile, shard = self.profiles[shard][use_profile]
 				
-				name = "profile_"+shard+"_"+self.userInfos["name"]
-				if not name in self.profiles[shard]:
-					
-					self.config.set(name, "name", self.userInfos["name"]+"@"+shard)
-					self.config.set(name, "shard", shard)
-					self.config.set(name, "folder", profile)
-					self.config.save()
-
-				self.profiles[shard][name] = (self.userInfos["name"]+"@"+shard, profile, shard)
+				if add_profile:
+					self.log("ADD PROFILES = {}".format(self.profiles))
+					self.log("------------------------ ADD PROFILE --------------------- "+name+" "+shard)
+					if shard == "Atys":
+						folder = self.addDefaultProfile(name, self.userInfos["name"], shard)
+					else:
+						folder = self.addDefaultProfile(name, self.userInfos["name"]+" ("+shard+")", shard)
+					self.profiles[shard][name] = (self.userInfos["name"]+" ("+shard+")", folder, shard)
+			elif shard == "Atys":
+				if not shard in self.profiles:
+					self.profiles[shard] = {}
+				folder = self.addDefaultProfile("atys", "Atys", shard)
+				self.profiles[shard]["atys"] = ("Atys", folder, shard)
 
 		return self.profiles
 
@@ -286,33 +291,34 @@ class RyzomConfigIni(KyssModule):
 			self.config.save()
 		return self.shortcuts
 
-	def addDefaultProfile(self, shard, folder=""):
+	def addDefaultProfile(self, pi, name, shard):
 		i = 0
-		profile_shard = ""
+		correct_profile_shard = False
 		folder = "{}".format(i)
 		while True:
 			if p.isdir(self.ryzom_roaming_path+os.sep+folder):
 				domain = self.getDomainFromClientCfg(self.ryzom_roaming_path+os.sep+folder+os.sep+"client.cfg")
+				self.log("Have folder with domain "+domain)
 				if domain:
-					profile_shard = self.getShardName(domain)
-					if profile_shard == shard:
+					if shard == self.getShardName(domain):
+						correct_profile_shard = True
 						break
 			else:
 				break
 			i += 1
 			folder = "{}".format(i)
 
-		pi = "profile_{}".format(folder)
-		self.config.set(pi, "name", shard[0].upper()+shard[1:].lower())
+		self.config.set(pi, "name", name)
 		self.config.set(pi, "shard", shard)
 		self.config.set(pi, "folder", folder)
+		self.log("********** SAVE ************** "+folder+" "+shard)
 		self.config.save()
 
-		if not profile_shard:
+		if not correct_profile_shard:
 			self.createProfileFolder(folder)
 			self.updateShardInProfile(shard, folder);
 
-		return pi, (shard, shard, folder)
+		return folder
 
 	def createProfileFolder(self, folder):
 		if not p.isdir(self.ryzom_roaming_path+os.sep+folder):
@@ -375,6 +381,10 @@ class RyzomConfigIni(KyssModule):
 		ryzom_team = False
 		if userInfos:
 			ryzom_team = "yubo" in userInfos and userInfos["yubo"] != None
+			
+		profiles = self.getProfilesFromIni()
+		if "Yubo" in profiles:
+			ryzom_team = "yubo"
 
 		content = self.getTemplateV2("found_servers", {"ryzom_team?": ryzom_team})
 		
@@ -388,7 +398,9 @@ class RyzomConfigIni(KyssModule):
 			if p.isfile(ryzom_default_path+os.sep+"ryzom_installer.ini"):
 				self.log("ryzom_installer.ini found at {}".format(ryzom_default_path))
 				config = KyssConfigIni(ryzom_default_path+os.sep+"ryzom_installer.ini")
-				ryzom_intallation_path = config.get("common", "installation_directory").replace("\\", os.sep).replace("/", os.sep)
+				ryzom_intallation_path = config.get("common", "installation_directory")
+				if ryzom_intallation_path:
+					ryzom_intallation_path = ryzom_intallation_path.replace("\\", os.sep).replace("/", os.sep)
 		
 			if ryzom_intallation_path:
 				self.setMessage(self._("installation_found_in", (ryzom_intallation_path.replace("\\", "\\\\")))+"<br />")
@@ -402,8 +414,6 @@ class RyzomConfigIni(KyssModule):
 		
 		used_servers = ["Atys", "Yubo", "Gingo"]
 		for server in used_servers:
-			if server != "Atys" and not server.lower() in self.userInfos:
-				continue
 			if servers and server in servers and servers[server]:
 				path = servers[server]
 			else:
@@ -615,7 +625,6 @@ class RyzomConfigIni(KyssModule):
 			cfgname = self.ryzom_roaming_path+os.sep+folder+os.sep+"client.cfg"
 			if os.path.isfile(cfgname):
 				ryzomCfg = self.getModule("ryzom_cfg").getCfg(cfgname, root_location)
-				ryzomCfg.printAll()
 			else:
 				self.createProfileFolder(folder)
 			
@@ -741,6 +750,7 @@ class RyzomConfigIni(KyssModule):
 		if p.isfile(self.ryzom_roaming_path+os.sep+"ryzom_installer.ini"):
 			self.log("ryzom_installer.ini found at {}".format(self.ryzom_roaming_path))
 			config = KyssConfigIni(self.ryzom_roaming_path+os.sep+"ryzom_installer.ini")
+			self.log("Config = {}".format(config))
 			if config.get("profiles", "size"):
 				profiles_size = int(config.get("profiles", "size"))
 			else:
@@ -753,23 +763,32 @@ class RyzomConfigIni(KyssModule):
 				profile_args = config.get(profile_id, "arguments")
 				new_id = "profile_"+profile_folder
 				config_file = p.join(self.ryzom_roaming_path, profile_folder, "client.cfg")
-				domain = self.getDomainFromClientCfg(config_file)
+				domain = self.getDomainFromClientCfg(config_file, None)
+				if domain == None:
+					domain = config.get(profile_id, "server")
+
 				shard = self.getShardName(domain)
 
 				if not new_id in profiles:
-					self.profiles[new_id] = profile_id
+					profiles[new_id] = profile_id
 					self.config.set(new_id, "name", profile_name)
 					self.config.set(new_id, "shard", shard)
 					self.config.set(new_id, "folder", profile_folder)
+					self.createProfileFolder(profile_folder)
+					self.updateShardInProfile(shard, profile_folder)
+					
 				
 				self.config.set("shortcut_{}".format(i), "name", profile_name)
 				self.config.set("shortcut_{}".format(i), "profile", new_id)
 				self.config.set("shortcut_{}".format(i), "args", profile_args)
 				self.config.set("shortcut_{}".format(i), "disabled", "0")
-		
+
 		self.config.save()
 
 	def setup(self, display=""):
+		if not self.config.fileExists:
+			self.importProfilesAndShortcuts()
+			
 		## Load saved servers and profiles from ryzom.ini
 		self.log("Getting servers...")
 		servers = self.getServersFromIni()
@@ -779,9 +798,6 @@ class RyzomConfigIni(KyssModule):
 		shortcuts = self.getShortcutsFromIni()
 		self.log("We have {} servers:\n{} {}".format(len(servers), self.color("cyan"), servers))
 		self.log("We have {} profiles:\n{} {}".format(len(profiles), self.color("cyan"), profiles))
-
-		if not profiles:
-			self.importProfilesAndShortcuts()
 		
 		if display == "servers":
 			self.call_DisplayConfigServers()

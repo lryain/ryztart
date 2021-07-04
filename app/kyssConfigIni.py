@@ -26,6 +26,7 @@
 
 import os
 import configparser
+from kyssUtils import KyssUtils
 
 class KyssConfigIni:
 	
@@ -33,15 +34,21 @@ class KyssConfigIni:
 		self.file = filename
 		self.config = configparser.ConfigParser()
 		self.refresh()
+		self.k = KyssUtils("KyssConfigIni")
+		self.fileExists = False
 	
 	def refresh(self):
 		if os.path.isfile(self.file):
+			self.fileExists = True
 			try:
 				self.config.read(self.file)
-			except Exception as e:
-				print("ERROR: ini file {} contains errors:".format(self.file))
-				print(e)
-				print("-"*40)
+			except:
+				try:
+					self.config.read(self.file, encoding="utf-8-sig")
+				except Exception as e:
+					print("ERROR: ini file {} contains errors:".format(self.file))
+					print(e)
+					print("-"*40)
 
 	def hasSection(self, section):
 		return self.config.has_section(section)

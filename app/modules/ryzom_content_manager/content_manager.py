@@ -53,10 +53,10 @@ class RyzomContentManager(KyssModule):
 		self.getModule("ryzom_installer").setup()
 		self.selectMenu("ryzomplay")
 
-	def call_ShowConfig(self):
+	def call_ShowConfig(self, menu="shortcut"):
 		self.hideModulesInZone("main")
 		self.showModulesInZone("main", ("ryzom_config_ini",))
-		self.getModule("ryzom_config_ini").setup()
+		self.getModule("ryzom_config_ini").setup(menu)
 		self.selectMenu("config")
 
 	def call_ShowRyzomChat(self):
