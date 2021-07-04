@@ -80,7 +80,7 @@ class KyssInstaller(KyssModule):
 			my_env = os.environ.copy()
 			my_env["LD_LIBRARY_PATH"] = my_env["LD_LIBRARY_PATH"]+":"+install_dir+"/python/usr/lib"
 			call = [install_dir+"/python/opt/python"+python_version+"/bin/pip"+python_version, "list"]
-			process = subprocess.Popen(call, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=myenv)
+			process = subprocess.Popen(call, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=my_env)
 		out, err = process.communicate()
 		return out.decode("utf-8").replace("\r", "")
 
