@@ -165,7 +165,7 @@ class Kyss:
 			ksu.updateI18n(self)
 		else:
 			install_dir = os.path.abspath(os.getcwd()+os.sep+"..")
-			print(k.c("cyan"), "-=== CHECK INSTALLATION at {}".format(install_dir), k.c("reset"))
+			print(k.c("cyan"), "-=== CHECK INSTALLATION at {} ===-".format(install_dir), k.c("reset"))
 			import kyssTkProgress
 			if kyssTkProgress.tkAvailable:
 				KyssProgress = kyssTkProgress.KyssTkProgress
