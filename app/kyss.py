@@ -164,7 +164,8 @@ class Kyss:
 			k.log("DEV MODE : NO SELF PATCH")
 			ksu.updateI18n(self)
 		else:
-			print(k.c("cyan"), "-=== CHECK INSTALLATION", k.c("reset"))
+			install_dir = os.path.abspath(os.getcwd()+os.sep+"..")
+			print(k.c("cyan"), "-=== CHECK INSTALLATION at {}".format(install_dir), k.c("reset"))
 			import kyssTkProgress
 			if kyssTkProgress.tkAvailable:
 				KyssProgress = kyssTkProgress.KyssTkProgress
@@ -175,10 +176,10 @@ class Kyss:
 				else:
 					KyssProgress = KyssPrintProgress
 			try:
-				KyssProgress(lambda progress, params: ksu.run(progress, params, packages, installer, os.path.abspath(os.getcwd()+os.sep+"..")), self.params)
+				KyssProgress(lambda progress, params: ksu.run(progress, params, packages, installer, install_dir), self.params)
 			except Exception as e:
 				k.error("{}".format(e))
-				KyssPrintProgress(lambda progress, params: ksu.run(progress, params, packages, installer, os.path.abspath(os.getcwd()+os.sep+"..")), self.params, k)
+				KyssPrintProgress(lambda progress, params: ksu.run(progress, params, packages, installer, install_dir)), self.params, k)
 			k.log("Check finished")
 
 	def start(self):
