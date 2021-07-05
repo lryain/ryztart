@@ -23,10 +23,16 @@ class RyzomCfgFile(KyssModule):
 			if value[0] == "\"":
 				values.append(value[1:-1])
 			else:
-				try:
-					values.append(float(value))
-				except:
-					values.append(value)
+				if "." in value:
+					try:
+						values.append(float(value))
+					except:
+						values.append(value)
+				else:
+					try:
+						values.append(int(value))
+					except:
+						values.append(value)
 	
 	def parse(self, lines, rootConfigFilename=""):
 		parameters = {}
@@ -95,8 +101,8 @@ class RyzomCfgFile(KyssModule):
 				else:
 					parameters[var] = values[0]
 
-		if not "rootConfigFilename" in parameters and rootConfigFilename:
-			parameters["rootConfigFilename"] = rootConfigFilename
+		if not "RootConfigFilename" in parameters and rootConfigFilename:
+			parameters["RootConfigFilename"] = rootConfigFilename
 
 		return parameters
 
@@ -105,16 +111,18 @@ class RyzomCfgFile(KyssModule):
 
 	def save(self):
 		final = []
-		if not "rootConfigFilename" in self.content:
-			self.set("rootConfigFilename", self.rootconfig)
+		if not "RootConfigFilename" in self.content:
+			self.set("RootConfigFilename", self.rootconfig)
 
-		final.append("rootConfigFilename   = \""+self.get("rootConfigFilename")+"\"") # Very important and first line
+		final.append("RootConfigFilename   = \""+self.get("RootConfigFilename")+"\"") # Very important and first line
 		for var, value in self.content.items():
-			if var != "rootConfigFilename":
+			if var != "RootConfigFilename":
 				if type(value) == str:
 					final.append(self.printvar(var)+" = \""+value+"\"")
-				elif type(value) == float:
+				elif type(value) == int:
 					final.append(self.printvar(var)+" = {}".format(value))
+				elif type(value) == float:
+					final.append(self.printvar(var)+" = {}".format(value, ".10f"))
 				else:
 					finalval = "\t"
 					for i in range(len(value)):

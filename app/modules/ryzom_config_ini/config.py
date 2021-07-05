@@ -333,7 +333,7 @@ class RyzomConfigIni(KyssModule):
 			root_location = self.ryzom_roaming_path+os.sep+"Ryzom"+os.sep+"ryzom_live"
 
 		RyzomCfg = self.getModule("ryzom_cfg")
-		cfg = RyzomCfg.getCfg(self.ryzom_roaming_path+os.sep+folder+os.sep+"client.cfg", root_location)
+		cfg = RyzomCfg.getCfg(self.ryzom_roaming_path+os.sep+folder+os.sep+"client.cfg", root_location+os.sep+"client_default.cfg")
 		cfg.set("Application", [self.getDomainName(shard), "./client_ryzom_r.exe", "."])
 		cfg.save()
 
@@ -624,7 +624,7 @@ class RyzomConfigIni(KyssModule):
 			
 			cfgname = self.ryzom_roaming_path+os.sep+folder+os.sep+"client.cfg"
 			if os.path.isfile(cfgname):
-				ryzomCfg = self.getModule("ryzom_cfg").getCfg(cfgname, root_location)
+				ryzomCfg = self.getModule("ryzom_cfg").getCfg(cfgname, root_location+os.sep+"client_default.cfg")
 			else:
 				self.createProfileFolder(folder)
 			
