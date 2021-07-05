@@ -80,7 +80,7 @@ class KyssInstaller(KyssModule):
 			my_env = os.environ.copy()
 			my_env["LD_LIBRARY_PATH"] = install_dir+"/python/usr/lib"
 			my_env["PYTHONHOME"] = install_dir+"/python/opt/python"+python_version
-			call = [install_dir+"/usr/bin/python",  "-m", "pip", "list"]
+			call = [install_dir+"/python/usr/bin/python",  "-m", "pip", "list"]
 			process = subprocess.Popen(call, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=my_env)
 		out, err = process.communicate()
 		return out.decode("utf-8").replace("\r", "")
@@ -98,12 +98,12 @@ class KyssInstaller(KyssModule):
 			my_env["LD_LIBRARY_PATH"] = install_dir+"/python/usr/lib"
 			my_env["PYTHONHOME"] = install_dir+"/python/opt/python"+python_version
 			if uninstall_packages:
-				subprocess.call([install_dir+"/usr/bin/python", "-m", "pip", "uninstall", "-y"]+uninstall_packages, env=my_env)
+				subprocess.call([install_dir+"/python/usr/bin/python", "-m", "pip", "uninstall", "-y"]+uninstall_packages, env=my_env)
 			if install_packages:
-				subprocess.call([install_dir+"/usr/bin/python",  "-m", "pip", "install", "--upgrade", "--target", install_dir+self._pythonPath()]+install_packages, env=my_env)
+				subprocess.call([install_dir+"/python/usr/bin/python",  "-m", "pip", "install", "--upgrade", "--target", install_dir+self._pythonPath()]+install_packages, env=my_env)
 			if custom_url_packages:
 				for package, url in custom_url_packages:
-					subprocess.call([install_dir+"/usr/bin/python"+python_version,  "-m", "pip", "install", "-i", url, "--upgrade", "--target", install_dir+self._pythonPath(), package], env=my_env)
+					subprocess.call([install_dir+"/python/usr/bin/python", "-m", "pip", "install", "-i", url, "--upgrade", "--target", install_dir+self._pythonPath(), package], env=my_env)
 	
 	def _fullCopyOrCurDir(self, progress, install_dir):
 		self.files_to_copy = []
