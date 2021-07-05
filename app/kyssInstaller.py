@@ -95,6 +95,7 @@ class KyssInstaller(KyssModule):
 				for package, url in custom_url_packages:
 					subprocess.call(["..\\python\\python.exe", "-m", "pip", "install", "-i", url, "--upgrade", package], shell=True)
 		elif platform.system() == "Linux":
+			my_env = os.environ.copy()
 			my_env["LD_LIBRARY_PATH"] = install_dir+"/python/usr/lib"
 			my_env["PYTHONHOME"] = install_dir+"/python/opt/python"+python_version
 			if uninstall_packages:
