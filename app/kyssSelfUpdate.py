@@ -38,6 +38,7 @@ k = KyssUtils("KyssSelfUpdate")
 class KyssSelfUpdate:
 	
 	def run(self, progress, params, packages, installer, install_dir):
+		self.log("Selfupdating in folder : {}", install_dir)
 		files_infos = []
 		files_hashes = []
 		if params["update_url"] == "https://gitlab.com":
