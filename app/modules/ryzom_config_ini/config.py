@@ -144,6 +144,7 @@ class RyzomConfigIni(KyssModule):
 					continue
 					
 				domain = self.getDomainFromClientCfg(self.ryzom_roaming_path+os.sep+profile["folder"]+os.sep+"client.cfg")
+				self.log("Domain found at {} = {}".format(profile["folder", domain))
 				if not domain:
 					if "shard" in profile:
 						shard = profile["shard"]
