@@ -28,7 +28,7 @@ import subprocess
 
 from kyssUtils import KyssUtils
 k = KyssUtils("KyssZenityProgress")
-self.log("Trying zenity...")
+k.log("Trying zenity...")
 try:
 	result = subprocess.run(["zenity", "--help"], capture_output=True)
 	k.log("Zenity available")
