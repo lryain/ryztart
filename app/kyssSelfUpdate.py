@@ -108,6 +108,7 @@ class KyssSelfUpdate:
 				stats = os.stat(infos[0])
 				os.utime(infos[0], (int(infos[2]), int(infos[2])))
 				stats = os.stat(infos[0])
+		self.log("Starting Installer '{}' checking...".format(installer))
 		installer.check(packages, progress, install_dir)
 
 
