@@ -158,16 +158,16 @@ class RyzomConfigIni(KyssModule):
 					if "shard" in profile and shard != profile["shard"]:
 						self.updateShardInProfile(shard, profile["folder"]);
 
-				if skip_no_shortcuts and (not section in shortcuts or shortcuts[section] == 0):
-					continue
+				#if skip_no_shortcuts and (not section in shortcuts or shortcuts[section] == 0):
+				#	continue
 
 				if not shard in self.profiles:
 					self.profiles[shard] = {}
 				
 				self.profiles[shard][section] = (profile["name"], profile["folder"], shard)
 		self.log("Found profiles: {}".format(self.profiles))
+		self.log("USER INFOS : {}".format(self.userInfos))
 		for shard in ("Atys", "Yubo", "Gingo"):
-			self.log("USER INFOS : {}".format(self.userInfos))
 			if shard.lower() in self.userInfos and "name" in self.userInfos:
 				name = "profile_"+shard+"_"+self.userInfos["name"]
 				add_profile = True
