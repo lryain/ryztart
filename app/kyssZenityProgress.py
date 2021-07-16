@@ -48,7 +48,8 @@ if zenityAvailable:
 				self.p.stdin.flush()
 			except:
 				pass
-			print(self.k.c("green")+"{}%".format(value)+self.k.c("green"), message, self.k.c("reset"))
+			if self.k:
+				print(self.k.c("green")+"{}%".format(value)+self.k.c("green"), message, self.k.c("reset"))
 		
 		def finish(self):
 			pass
