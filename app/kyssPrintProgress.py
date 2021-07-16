@@ -24,13 +24,15 @@
 # along with this program. If not, see <http://www.gnu.org/licenses/>.
 #
 
+from kyssUtils import KyssUtils
+k = KyssUtils("KyssPrintProgress")
+
 class KyssPrintProgress:
 	def __init__(self, callback, params, k=None):
-		self.k = k
 		callback(self, params)
 	
 	def setValue(self, value, message=""):
-		print(self.k.c("green")+"{}%".format(value)+self.k.c("green"), message, self.k.c("reset"))
+		print(k.c("green")+"{}%".format(value)+k.c("green"), message, k.c("reset"))
 
 	def finish(self):
 		pass
