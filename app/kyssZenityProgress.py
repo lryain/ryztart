@@ -30,7 +30,7 @@ from kyssUtils import KyssUtils
 k = KyssUtils("KyssZenityProgress")
 k.log("Trying zenity...")
 try:
-	result = subprocess.run(["zenity", "--help"], capture_output=True)
+	result = subprocess.run(["../zenity", "--help"], capture_output=True)
 	k.log("Zenity available")
 	zenityAvailable = True
 except:
@@ -40,7 +40,7 @@ except:
 if zenityAvailable:
 	class KyssZenityProgress():
 		def __init__(self, callback, params):
-			self.p = subprocess.Popen(["zenity", "--progress", "--percentage=0", "--text=Updating...", "--auto-close=1", "--title=Kyss Self Updater"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+			self.p = subprocess.Popen(["../zenity", "--progress", "--percentage=0", "--text=Updating...", "--auto-close=1", "--title=Kyss Self Updater"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
 			callback(self, params)
 		
 		def setValue(self, value, message=""):
