@@ -73,7 +73,7 @@ class KyssSelfUpdate:
 					stats = os.stat(infos[0])
 					if int(infos[1]) != stats.st_size or int(infos[2]) != stats.st_mtime:
 						if int(infos[1]) != stats.st_size:
-							k.warning("{} size diff: {} vs {}...".format(infos[0], stats.st_size, infos[1]))
+							k.log("{} size diff: {} vs {}...".format(infos[0], stats.st_size, infos[1]))
 							update_it = True
 				else:
 					update_it = True
@@ -108,7 +108,7 @@ class KyssSelfUpdate:
 				stats = os.stat(infos[0])
 				os.utime(infos[0], (int(infos[2]), int(infos[2])))
 				stats = os.stat(infos[0])
-		self.log("Starting Installer '{}' checking...".format(installer))
+		k.log("Starting Installer '{}' checking...".format(installer))
 		installer.check(packages, progress, install_dir)
 
 
