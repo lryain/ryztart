@@ -73,7 +73,7 @@ class KyssSelfUpdate:
 					stats = os.stat(infos[0])
 					if int(infos[1]) != stats.st_size or int(infos[2]) != stats.st_mtime:
 						if int(infos[1]) != stats.st_size:
-							k.log("{} size diff: {} vs {}...".format(infos[0], stats.st_size, infos[1]))
+							k.warning("{} size diff: {} vs {}...".format(infos[0], stats.st_size, infos[1]))
 							update_it = True
 				else:
 					update_it = True
