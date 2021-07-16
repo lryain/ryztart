@@ -1,4 +1,4 @@
-data/app.ini 1182 1626442388
+data/app.ini 1182 1626442665
 data/arrow_left.png 8336 1623961016
 data/arrow_right.png 8375 1623961016
 data/ask.html 439 1623961016
@@ -78,14 +78,14 @@ kyssConfigIni.py 2803 1625430095
 kyssException.py 2655 1624642315
 kyssInit.py 3016 1624867741
 kyssInstallerLinux.py 7114 1625583208
-kyssInstaller.py 8187 1625502861
+kyssInstaller.py 8216 1626442534
 kyssModule.py 14683 1624869248
 kyssPrintProgress.py 1535 1623961016
 kyss.py 6276 1625480625
 kyssSelfUpdate.py 6140 1626442381
 kyssTkProgress.py 3357 1624006419
 kyssUtils.py 2338 1624868131
-kyssZenityProgress.py 2134 1626440249
+kyssZenityProgress.py 2201 1626442651
 modules/__init__.py 1265 1623961016
 modules/ryzom_cfg/__init__.py 53 1623961016
 modules/ryzom_cfg/ryzomcfg.py 4131 1625490410

@@ -27,17 +27,19 @@
 import subprocess
 
 from kyssUtils import KyssUtils
-
+k = KyssUtils("KyssZenityProgress")
+self.log("Trying zenity...")
 try:
 	result = subprocess.run(["zenity", "--help"], capture_output=True)
+	k.log("Zenity available")
 	zenityAvailable = True
 except:
+	k.warning("Zenity not available")
 	zenityAvailable = False
 	
 if zenityAvailable:
 	class KyssZenityProgress():
 		def __init__(self, callback, params):
-			self.k = KyssUtils("KyssZenityProgress")
 			self.p = subprocess.Popen(["zenity", "--progress", "--percentage=0", "--text=Updating...", "--auto-close=1", "--title=Kyss Self Updater"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
 			callback(self, params)
 		
@@ -49,7 +51,7 @@ if zenityAvailable:
 			except:
 				pass
 			if self.k:
-				print(self.k.c("green")+"{}%".format(value)+self.k.c("green"), message, self.k.c("reset"))
+				print(k.c("green")+"{}%".format(value)+k.c("green"), message, k.c("reset"))
 		
 		def finish(self):
 			pass

@@ -194,6 +194,7 @@ class KyssInstaller(KyssModule):
 				self._installWithPip(uninstall_packages, install_packages, custom_url_packages, install_dir)
 		else:
 			progress.setValue(100, "-- no check --")
+		self.log("Check finished")
 		progress.setValue(100, "OK")
 
 
