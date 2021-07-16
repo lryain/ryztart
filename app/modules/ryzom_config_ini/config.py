@@ -165,7 +165,7 @@ class RyzomConfigIni(KyssModule):
 					self.profiles[shard] = {}
 				
 				self.profiles[shard][section] = (profile["name"], profile["folder"], shard)
-
+		self.log("Found profiles: {}".format(self.profiles))
 		for shard in ("Atys", "Yubo", "Gingo"):
 			self.log("USER INFOS : {}".format(self.userInfos))
 			if shard.lower() in self.userInfos and "name" in self.userInfos:
@@ -196,7 +196,7 @@ class RyzomConfigIni(KyssModule):
 					self.profiles[shard] = {}
 				folder = self.addDefaultProfile("atys", "Atys", shard)
 				self.profiles[shard]["atys"] = ("Atys", folder, shard)
-
+		self.log("Found profiles: {}".format(self.profiles))
 		return self.profiles
 
 	def getShortcutsFromIni(self, filter_profile="", filter_shard="", skip_disabled=False):
