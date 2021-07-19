@@ -53,6 +53,7 @@ class KyssSelfUpdate:
 		k.log("SelfUpdating in folder : {}".format(install_dir))
 		files_infos = []
 		files_hashes = []
+		files_rm = []
 		if params["update_url"] == "https://gitlab.com":
 			k.log("Getting files from gitlab {}/{}".format(project_name, branch_name))
 			import gitlab
