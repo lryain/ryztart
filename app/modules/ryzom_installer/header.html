@@ -1,4 +1,5 @@
 <div id="ryzom_installer-header">
+	<div class="flex1"></div>
 {{#logged?}}
 	{{#premium?}}
 	<a href="https://me.ryzom.com" target="_blank">
@@ -6,10 +7,10 @@
 			<img src="file:data/icons/star.png" /> 
 			<div style="display: inline-block">
 				{{#sub?}}
-					Remaning premium time : {{subtime}}
+					{{>remaning_premium_time}} {{subtime}}
 				{{/sub?}}
 				{{#nosub?}}
-					{{>remaning_premium_time}} : {{subtime}}<br />
+					{{>remaning_premium_time}} {{subtime}}<br />
 					<span style="color: #982F35">{{>click_to_buy_more}}</span>
 				{{/nosub?}}
 			</div>
@@ -26,21 +27,22 @@
 	{{/f2p?}}
 	
 	<div class="flex1"></div>
-	<a id="ryzom_installer-username-box" href="#" onclick="pywebview.api.run('ryzom_installer', 'OpenLoginPopup', '{{token}}'); return false">
-	<div style="height:100%">
-		<div id="ryzom_installer-username">
-			{{username}}
-		</div>
-		<div id="ryzom_installer-menu">
-			<img src="file:data/icons/menu.png"/>
+	<div class="vbox">
+		<div class="hbox" id="ryzom_installer-username-box" onclick="pywebview.api.run('ryzom_installer', 'OpenLoginPopup', '{{token}}'); return false">
+			<div id="ryzom_installer-username">
+				{{username}}
+			</div>
+			<div id="ryzom_installer-menu">
+				<img src="file:data/icons/menu.png"/>
+			</div>
 		</div>
 		<div id="ryzom_installer-menu-content" style="display: none">
 			<a id="ryzom_installer-logout" href="#" onclick="pywebview.api.run('ryzom_installer', 'LogOut', '{{token}}'); return false">
-				<img src="file:data/sign-out-alt-solid.svg"> {{>logout}}
+				<img src="file:data/icons/signout.svg"> {{>logout}}
 			</a>
 		</div>
+
 	</div>
-	</a>
 
 {{/logged?}}
 {{#notlogged?}}
