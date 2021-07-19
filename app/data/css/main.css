@@ -20,7 +20,6 @@ body {
 	font-family: Ubuntu Mono;
 	margin: 0;
 	color: #ffffff;
-	background-image: url("bg.jpg");
 	background-position: center;
 }
 
@@ -31,8 +30,9 @@ body {
 	width: 100%;
 	margin: 0;
 	padding-bottom: 10px;
-	height: 32px;
-	background-image: url("header.jpg")
+	height: 30px;
+	background-color: #000e;
+	border-bottom: 2px solid orange;
 }
 
 #title {
@@ -74,9 +74,7 @@ body {
 #menu {
 	float: left;
 	display: flex;
-	border-radius: 0 0 5px 0;
-	background-color: #222;
-	background-image: url("menu.jpg")
+	background-color: #000b;
 }
 
 #menu-open-icon {
@@ -96,7 +94,7 @@ body {
 .menu-icon {
 	padding: 15px;
 	margin: 0;
-	width: 48px;
+	width: 32px;
 }
 
 .menu-icon:hover {
@@ -132,6 +130,7 @@ body {
 	background-color: #111;
 	font-family: "Share Tech Mono";
 	color: lightgreen;
+	border-top: 1px solid orange;
 	padding: 3px;
 	height: 16px;
 }

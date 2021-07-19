@@ -224,7 +224,7 @@ class KyssModule:
 			module = self.id
 
 		if name[0] == "/":
-			filename = os.path.join("data", name[1:]+".html")
+			filename = os.path.join("data", "html", name[1:]+".html")
 		else:
 			filename = os.path.join("modules", module, name+".html")
 

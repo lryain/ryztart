@@ -1,7 +1,9 @@
 #main-ryzom_installer {
 	padding: 4px 8px 4px 8px;
 	font-family: 'Prosto One';
-	background-image: url("../../data/bottom.jpg")
+	background-color: #000d;
+	margin: 0 0 0 10px; 
+	border-radius: 5px 0 0 0;
 }
 
 #main-ryzom_ryzom_installer ul {
@@ -54,14 +56,13 @@
 
 #ryzom_installer-infos-box {
 	color: orange;
-	background-color: #000b;
 	border-radius: 5px;
-	width: 500px;
 	padding: 5px;
 	font-size: 11pt;
 	margin-right: 10px;
 	min-height: 50px;
 	justify-content: center;
+	cursor: pointer;
 }
 
 #ryzom_installer-button {
@@ -120,7 +121,6 @@
 
 #ryzom_installer-username {
 	flex: 1;
-	margin: 0 10px;
 	text-align: right;
 }
 
@@ -129,23 +129,22 @@
 	align-items: center;
 	margin: 0;
 	font-size: 12pt;
-	color: black;
-	text-align: right;
-	background-color: #A6DBFF;
+	color: orange;
+	cursor: pointer;
 }
 
 #ryzom_installer-username-box:hover {
-	background-color: #3FB1FF;
+	color: #3FB1FF;
 }
 
 
 #ryzom_installer-menu {
-	padding: 10px 10px 10px 0;
 }
 
 #ryzom_installer-menu-content {
-	position: relative;
-	width: 150px;
+	position: absolute;
+	top: 41px;
+	right: 0px;
 }
 
 #ryzom_installer-premium {
@@ -164,11 +163,14 @@
 #ryzom-installer-f2p {
 	font-size: 11pt;
 	font-family: Arial;
-	padding: 10px;
+	padding: 6px;
 	background-color: #A6DBFF;
+	padding: 5px;
+	background-color: #a6dbff;
 	color: black;
+	border: 2px solid #0098ff;
+	border-radius: 5px;
 }
-
 
 #ryzom-installer-f2p:hover {
 	background-color: #3FB1FF;
@@ -179,28 +181,30 @@
 	vertical-align: bottom;
 }
 
+
 #ryzom_installer-logout {
 	display: block;
-	color: black;
+	color: orange;
 	text-align: center;
 	padding: 10px;
 	margin: -1px 0;
-	width: 130px;
-	border-radius: 0 0 7px 7px;
-	background-color: #7993AD;
+	width: 182px;
+	border-radius: 0 0 0 7px;
+	background-color: #000e;
+	border-left: 2px solid orange;
+	border-bottom: 2px solid orange;
 }
 
 #ryzom_installer-logout:hover {
-	background-color: #FFA6AC;
+	color: #3FB1FF;
 }
 
 #ryzom_installer-login {
 	font-size: 10pt;
-	color: black;
+	color: orange;
 	padding: 5px;
 	margin: 2px;
 	border-radius: 4px;
-	background-color: #A6DBFF;
 }
 
 #ryzom_installer-login img {
@@ -208,7 +212,7 @@
 }
 
 #ryzom_installer-login:hover {
-	background-color: #3FB1FF;
+	color: #3FB1FF;
 }
 
 #ryzom_installer-check-button {

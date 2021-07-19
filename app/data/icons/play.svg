@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   aria-hidden="true"
+   focusable="false"
+   data-prefix="fas"
+   data-icon="play"
+   class="svg-inline--fa fa-play fa-w-14"
+   role="img"
+   viewBox="0 0 447.98751 512.0208"
+   version="1.1"
+   id="svg4"
+   sodipodi:docname="play.svg"
+   inkscape:version="1.1 (c4e8f9ed74, 2021-05-24)"
+   width="118.53003mm"
+   height="135.47217mm"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs8" />
+  <sodipodi:namedview
+     id="namedview6"
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1.0"
+     inkscape:pageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     showgrid="false"
+     inkscape:zoom="0.39941406"
+     inkscape:cx="61.339853"
+     inkscape:cy="16.273839"
+     inkscape:window-width="1920"
+     inkscape:window-height="1015"
+     inkscape:window-x="1920"
+     inkscape:window-y="0"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg4"
+     units="mm"
+     inkscape:document-units="mm" />
+  <path
+     id="path2"
+     style="fill:#ffc700;fill-opacity:1"
+     d="M 49.021484 0.013671875 C 24.637109 -0.54414061 3.5527137e-15 16.517187 0 47.867188 L 0 463.96875 C 0 501.46875 40.700391 524.06758 72.400391 505.26758 L 424.40039 297.26758 C 455.80039 278.76758 455.90039 233.16797 424.40039 214.66797 L 72.400391 6.5683594 C 65.250391 2.3433594 57.149609 0.19960937 49.021484 0.013671875 z M 85.548828 74.283203 C 91.265644 74.41398 96.961371 75.920977 101.99023 78.892578 L 349.56641 225.25781 C 371.72155 238.26956 371.65122 270.34179 349.56641 283.35352 L 101.99023 429.64648 C 79.694433 442.86923 51.070312 426.97477 51.070312 400.59961 L 51.070312 107.94141 C 51.070312 85.891775 68.398379 73.890872 85.548828 74.283203 z " />
+</svg>

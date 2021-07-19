@@ -61,3 +61,6 @@ class RyzomContentManager(KyssModule):
 
 	def call_ShowRyzomChat(self):
 		KyssModule.webview.create_window("Ryzom Chat", url="https://chat.ryzom.com/channel/pub-general")
+
+	def call_ShowMe(self):
+		KyssModule.webview.create_window("Ryzom Me", url="https://me.ryzom.com")
