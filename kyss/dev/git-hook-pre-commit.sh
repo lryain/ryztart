@@ -9,7 +9,6 @@ find . -name "__pycache__" -exec rm -rf {} \;
 
 mv files.info files.info.last
 mv files.sha1 files.sha1.last
-mv files.rm files.rm.last
 
 BRANCH=$(git branch --show-current)
 
@@ -41,7 +40,7 @@ do
 	echo "${CHECK:2} - ${CHECK:0:2}" 
 	if [[ ${CHECK:0:2} == "D " ]]
 	then
-		echo ${CHECK:2}>> ../files.rm
+		echo ${CHECK:2} >> ../files.rm
 	fi
 done
 
@@ -52,7 +51,6 @@ sed -i "s/ \.\///g" files.sha1
 
 rm files.info.last
 rm files.sha1.last
-rm files.rm.last
 
 git add files.info
 git add files.sha1
