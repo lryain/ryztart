@@ -65,9 +65,11 @@ class KyssSelfUpdate:
 			except:
 				k.error("Gitlab not available")
 
+		print(files_rm)
 		for filename in files_rm:
 			if os.path.isfile("app"+os.sep+filename):
 				progress.setValue(10, "Removing File {}...".format(filename))
+				k.log("Removing {}...".format(infos[0]))
 				os.remove("app"+os.sep+filename)
 
 		files_sha1 = {}
