@@ -10,3 +10,5 @@ data/play.png
 data/quit.png
 data/ryzomchat.png
 data/server.png
+../files.info.last
+../files.sha1.last
