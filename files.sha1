@@ -1,4 +1,4 @@
-af3ce80663cb2e9754cf336ad2d77611be549c21 data/app.ini
+55a6a108a499e9d32cfaf3bece32db25a7857b5e data/app.ini
 2b06c9567509513e4c849e13abc22d76450ef602 data/bg/1.jpg
 f431229597d670c104bc38d5fee1cdb0ac1c6453 data/bg/2.jpg
 f2c5bd04ed420817dd7c1f3d4419c13c9f4a3e9f data/bg/3.jpg
@@ -8,7 +8,7 @@ f2c5bd04ed420817dd7c1f3d4419c13c9f4a3e9f data/bg/3.jpg
 e58a5dc1e3c61539f8fb2b127fab9212a22d1409 data/html/ask.html
 1efe186f7f1541bf7b0830b2ab70affb4a491cc0 data/html/footer.html
 1ae978bdbd995dd598dd99dd49ad681f0a22964d data/html/header.html
-7493e7700c6e3ce8341022b57d028ad75218223f data/html/index.html
+45fdfdd8db554ad2913a038f1fcc72a93ede830b data/html/index.html
 d9d2eada81c63a7140d646c7a49307f9bacb5052 data/i18n/de/app.data
 394ba4448d328b45541be586de4a47f67d6d765d data/i18n/de/kyss_installer_linux.data
 6a537a568227fdfec394f029affe5f4088450a6a data/i18n/de/ryzom_client_installer.data
@@ -69,7 +69,7 @@ ab0d89db7227417a1c15135708c5954ed9f1bc1b data/icons/tick_off.png
 22d71cd3a11a466b3aa31e621c9b09e8a11cc8e4 data/template.desktop
 3587b6541ac6f2c3c20f33e751d5d1840861b9ff data/Uninstall.ico
 da39a3ee5e6b4b0d3255bfef95601890afd80709 __init__.py
-613875d2f6ab14d3ddbf976482dea8a03b68a3d1 kyssApp.py
+47fb159cbd8e8d4818fafa073ba77dc405d5685d kyssApp.py
 672e21042f1710840505b002f712768738d322da kyssConfigIni.py
 d943e77344a73cf75ce079ec503a94450581e0df kyssException.py
 40ba0be84fec26c0d26c25c72f37e9ba63e3abcc kyssInit.py

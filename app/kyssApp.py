@@ -179,7 +179,7 @@ class kyssApp(KyssModule):
 		self.log("Dom ready !")
 		self.hideE("popup")
 		self._onDomReady()
-		self.setupE("body", "style.backgroundImage", "\"url('data/bg/{}.jpg')\"".format(random.choice([1, 2, 3, 4])))
+		self.setupE("body", "style.backgroundImage", "\"url('{}/data/bg/{}.jpg')\"".format(KyssModule.base_url, random.choice([1, 2, 3, 4])))
 		
 		self.modules_threads = {}
 		for module in KyssModule.modules:
