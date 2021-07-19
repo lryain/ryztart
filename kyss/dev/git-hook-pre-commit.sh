@@ -4,8 +4,9 @@ REVISION=$(git rev-list HEAD --count)
 sed -i "s/version_minor = .*/version_minor = $REVISION/" app/data/app.ini
 git add app/data/app.ini
 
-rm -rf app/__pycache__
-rm -rf app/modules/*/__pycache__
+find . -name ".directory" -exec rm -rf {} \;
+find . -name "__pycache__" -exec rm -rf {} \;
+
 mv files.info files.info.last
 mv files.sha1 files.sha1.last
 mv files.rm files.rm.last

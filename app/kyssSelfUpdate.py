@@ -89,8 +89,8 @@ class KyssSelfUpdate:
 					k.log("Updating {}...".format(infos[0])) 
 					
 					dirname = os.path.dirname(infos[0])
-
 					if dirname and not os.path.isdir(dirname):
+						k.log("Creating folder {}".format(dirname))
 						os.makedirs(dirname)
 
 					with open(infos[0]+".tmp","wb") as f:
