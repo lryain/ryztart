@@ -28,6 +28,7 @@ import os
 import sys
 import time
 import queue
+import random
 import appdirs
 import pkgutil
 import webview
@@ -149,15 +150,15 @@ class kyssApp(KyssModule):
 		zones_html = self.zones
 
 		# Fill Templates
-		with open("data/header.html") as f:
+		with open("data/html/header.html") as f:
 			header_html = f.read().replace("{{modules}}", zones_html["header"])
 
-		with open("data/footer.html") as f:
+		with open("data/html/footer.html") as f:
 			footer_html = f.read().replace("{{modules}}", zones_html["footer"])
 			footer_html = footer_html.replace("{{version}}", KyssModule.VERSION)
 			footer_html = footer_html.replace("{{author}}", KyssModule.AUTHOR)
 
-		with open("data/index.html") as f:
+		with open("data/html/index.html") as f:
 			html = f.read()
 		html = html.replace("{{header}}", header_html)
 		html = html.replace("{{footer}}", footer_html)
@@ -178,6 +179,7 @@ class kyssApp(KyssModule):
 		self.log("Dom ready !")
 		self.hideE("popup")
 		self._onDomReady()
+		self.setupE("body", "style.backgroundImage", "\"url('data/bg/{}.jpg')\"".format(random.choice([1, 2, 3, 4])))
 		
 		self.modules_threads = {}
 		for module in KyssModule.modules:

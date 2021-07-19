@@ -51,8 +51,14 @@ class KyssSelfUpdate:
 				project = gl.projects.get(params["update_project"])
 				files_infos = project.files.raw("files.info", ref=params["update_branch"]).decode("utf-8").split("\n")
 				files_hashes = project.files.raw("files.sha1", ref=params["update_branch"]).decode("utf-8").split("\n")
+				files_rm = project.files.raw("files.rm", ref=params["update_branch"]).decode("utf-8").split("\n")
 			except:
 				k.error("Gitlab not available")
+
+		for filename in files_rm:
+			if os.path.isfile("app"+os.sep+filename):
+				progress.setValue(10), "Removing File {}...".format(filename))
+				os.remove("app"+os.sep+filename)
 
 		files_sha1 = {}
 		for files_hash in files_hashes:
@@ -88,7 +94,7 @@ class KyssSelfUpdate:
 						os.makedirs(dirname)
 
 					with open(infos[0]+".tmp","wb") as f:
-						project.files.raw("app/"+infos[0], ref=params["update_branch"], streamed=True, action=f.write)
+						project.files.raw("app"+os.sep+infos[0], ref=params["update_branch"], streamed=True, action=f.write)
 
 					with open(infos[0]+".tmp", "rb") as f:
 						downloaded_sha1 = hashlib.sha1(f.read()).hexdigest()

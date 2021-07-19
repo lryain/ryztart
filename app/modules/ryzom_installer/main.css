@@ -1,7 +1,9 @@
 #main-ryzom_installer {
 	padding: 4px 8px 4px 8px;
 	font-family: 'Prosto One';
-	background-image: url("../../data/bottom.jpg")
+	background-color: #000d;
+	margin: 0 0 0 10px;
+	border-radius: 5px 0 0 0;
 }
 
 #main-ryzom_ryzom_installer ul {
@@ -54,7 +56,6 @@
 
 #ryzom_installer-infos-box {
 	color: orange;
-	background-color: #000b;
 	border-radius: 5px;
 	width: 500px;
 	padding: 5px;
