@@ -67,10 +67,10 @@ class KyssSelfUpdate:
 
 		print(files_rm)
 		for filename in files_rm:
-			if os.path.isfile("app"+os.sep+filename):
+			if os.path.isfile(filename):
 				progress.setValue(10, "Removing File {}...".format(filename))
 				k.log("Removing {}...".format(infos[0]))
-				os.remove("app"+os.sep+filename)
+				os.remove(filename)
 
 		files_sha1 = {}
 		for files_hash in files_hashes:

@@ -1,4 +1,4 @@
-data/app.ini 1182 1626710314
+data/app.ini 1182 1626710403
 data/bg/1.jpg 284878 1626699149
 data/bg/2.jpg 287015 1626699149
 data/bg/3.jpg 143503 1626699149
@@ -78,7 +78,7 @@ kyssInstaller.py 8216 1626707300
 kyssModule.py 14691 1626707480
 kyssPrintProgress.py 1575 1626707300
 kyss.py 6276 1626707300
-kyssSelfUpdate.py 6806 1626710305
+kyssSelfUpdate.py 6780 1626710373
 kyssTkProgress.py 3357 1626707300
 kyssUtils.py 2338 1626707300
 kyssZenityProgress.py 2193 1626707300
