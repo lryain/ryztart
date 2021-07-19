@@ -50,9 +50,12 @@ cd ..
 sed -i "s/^\.\///g" files.info 
 sed -i "s/ \.\///g" files.sha1
 
+rm files.info.last
+rm files.sha1.last
+rm files.rm.last
+
 git add files.info
 git add files.sha1
 git add files.rm
-rm files.info.last
-rm files.sha1.last
+
 

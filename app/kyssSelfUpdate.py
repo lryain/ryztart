@@ -38,20 +38,30 @@ k = KyssUtils("KyssSelfUpdate")
 class KyssSelfUpdate:
 	
 	def run(self, progress, params, packages, installer, install_dir):
+		if not "update_project" in params:
+			self.error("No project for update system")
+			return
+		project_name = params["update_project"]
+	
+		if not "update_branch" in params:
+			branch_name = "main"
+		else:
+			branch_name = params["update_branch"]
+			
 		if not install_dir:
 			install_dir = os.path.abspath(os.getcwd()+os.sep+"..")
 		k.log("SelfUpdating in folder : {}".format(install_dir))
 		files_infos = []
 		files_hashes = []
 		if params["update_url"] == "https://gitlab.com":
-			k.log("Getting files from gitlab {}/{}".format(params["update_project"], params["update_branch"]))
+			k.log("Getting files from gitlab {}/{}".format(project_name, branch_name))
 			import gitlab
 			try:
 				gl = gitlab.Gitlab("https://gitlab.com")
-				project = gl.projects.get(params["update_project"])
-				files_infos = project.files.raw("files.info", ref=params["update_branch"]).decode("utf-8").split("\n")
-				files_hashes = project.files.raw("files.sha1", ref=params["update_branch"]).decode("utf-8").split("\n")
-				files_rm = project.files.raw("files.rm", ref=params["update_branch"]).decode("utf-8").split("\n")
+				project = gl.projects.get(project_name)
+				files_infos = project.files.raw("files.info", ref=branch_name).decode("utf-8").split("\n")
+				files_hashes = project.files.raw("files.sha1", ref=branch_name).decode("utf-8").split("\n")
+				files_rm = project.files.raw("files.rm", ref=branch_name).decode("utf-8").split("\n")
 			except:
 				k.error("Gitlab not available")
 
@@ -86,15 +96,19 @@ class KyssSelfUpdate:
 
 				if update_it and infos and infos[0] in files_sha1:
 					progress.setValue(round((90*processed)/total), "Updating File {}...".format(infos[0]))
-					k.log("Updating {}...".format(infos[0])) 
+					k.log("Updating {}...".format(infos[0]))
 					
 					dirname = os.path.dirname(infos[0])
 					if dirname and not os.path.isdir(dirname):
 						k.log("Creating folder {}".format(dirname))
 						os.makedirs(dirname)
 
-					with open(infos[0]+".tmp","wb") as f:
-						project.files.raw("app"+os.sep+infos[0], ref=params["update_branch"], streamed=True, action=f.write)
+					try:
+						with open(infos[0]+".tmp","wb") as f:
+							# It's gitlab path, please keep "/" and don't use os.sep
+							project.files.raw("app/"+infos[0], ref=branch_name, streamed=True, action=f.write)
+					except:
+						continue
 
 					with open(infos[0]+".tmp", "rb") as f:
 						downloaded_sha1 = hashlib.sha1(f.read()).hexdigest()
@@ -105,6 +119,7 @@ class KyssSelfUpdate:
 					else:
 						#Todo: manage this error better
 						k.error("Patched corrumpted...")
+					
 					try:
 						os.remove(infos[0]+".tmp")
 					except:
