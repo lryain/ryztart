@@ -2,7 +2,7 @@
 	padding: 4px 8px 4px 8px;
 	font-family: 'Prosto One';
 	background-color: #000d;
-	margin: 0 0 0 10px;
+	margin: 0 0 0 10px; 
 	border-radius: 5px 0 0 0;
 }
 
@@ -57,7 +57,6 @@
 #ryzom_installer-infos-box {
 	color: orange;
 	border-radius: 5px;
-	width: 500px;
 	padding: 5px;
 	font-size: 11pt;
 	margin-right: 10px;
