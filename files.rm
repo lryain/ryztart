@@ -14,6 +14,7 @@ data/webfonts/fa-solid-900.svg
 data/webfonts/fa-solid-900.ttf
 data/webfonts/fa-solid-900.woff
 data/webfonts/fa-solid-900.woff2
+data/webfonts/
 data/bg.jpg
 data/bottom.jpg
 data/config.png
@@ -25,5 +26,5 @@ data/play.png
 data/quit.png
 data/ryzomchat.png
 data/server.png
+data/.comments/
 
-../files.rm.last
