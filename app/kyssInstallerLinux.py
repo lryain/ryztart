@@ -37,7 +37,8 @@ class KyssInstallerLinux(tk.Tk, KyssModule):
 	def __init__(self, params=None):
 		KyssModule.__init__(self)
 		tk.Tk.__init__(self)
-		tk.Tk.option_add(self, "*TkChooseDir*foreground", "gray")
+		tk.Tk.option_add(self, "*TkChooseDir*foreground", "#ffffff")
+		tk.Tk.option_add(self, "*TkChooseDir*background", "#222222")
 		self.progress = None
 		default_params = {
 			"geometry": "600x580",
