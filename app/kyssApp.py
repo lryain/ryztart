@@ -51,9 +51,8 @@ class kyssApp(KyssModule):
 	def _init(self):
 		self.threadQueue = queue.Queue()
 
-	def initWebview(self, webview, window, kyss=None):
+	def initWebview(self, webview, window):
 		self.log("Init WebView...")
-		KyssModule.kyss = kyss
 		self.links = {}
 		KyssModule.webview = webview
 		KyssModule.window = window
