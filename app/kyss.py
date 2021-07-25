@@ -125,7 +125,10 @@ class Kyss:
 		from kyssModule import KyssModule
 
 		k.log("Init Module with app infos")
-		KyssModule.setKyss(self)
+		try:
+			KyssModule.setKyss(self)
+		except:
+			pass
 		KyssModule.setAppInfos(self.params["name"], self.params["author"], self.params["version_major"]+"."+self.params["version_minor"])
 
 		self.argparser.add_argument("--install", type=int, choices=[0, 1], help="start installation process if enabled", default=0)
