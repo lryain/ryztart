@@ -82,7 +82,6 @@ class TemplateFormatter(string.Formatter):
 
 class KyssModule:
 	modules = {}
-	kyss = None
 	config = None
 	args = None
 	window = None
@@ -154,13 +153,16 @@ class KyssModule:
 	@staticmethod
 	def setApp(app, webview):
 		KyssModule.app = app
-		KyssModule.kyss = app.kyss
 		KyssModule.webview = webview
-	
+
+	@staticmethod
+	def setKyss(kyss):
+		KyssModule.kyss = kyss
 
 	def getLang(self):
 		lang = locale.getdefaultlocale()[0].split("_")[0]
-		if KyssModule.kyss and not lang in KyssModule.kyss.langs:
+		print(KyssModule.kyss)
+		if not lang in KyssModule.kyss.langs:
 			lang = KyssModule.kyss.langs["default"]
 		return lang
 

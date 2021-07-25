@@ -34,6 +34,7 @@ import traceback
 ### Init console output in color (needed for windows) 
 colorama.init()
 
+from kyssModule import KyssModule
 from kyssUtils import KyssUtils
 k = KyssUtils("KyssInit")
 
