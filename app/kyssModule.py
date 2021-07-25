@@ -207,7 +207,7 @@ class KyssModule:
 		
 	def getTranslations(self, module):
 		if not module in KyssModule.translations:
-			self.log("Loading i18n for module : {}".format(module))
+			self.log("Loading i18n ({}) for module : {}".format(self.getLang(), module))
 			tr_file = "data/i18n/{}/{}.data".format(self.getLang(), module)
 			if os.path.isfile(tr_file):
 				with open(tr_file) as f:
