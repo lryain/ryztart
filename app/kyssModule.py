@@ -161,8 +161,7 @@ class KyssModule:
 	def getLang(self):
 		lang = locale.getdefaultlocale()[0].split("_")[0]
 		if KyssModule.kyss and not lang in KyssModule.kyss.langs:
-			return KyssModule.kyss.langs["default"]
-
+			lang = KyssModule.kyss.langs["default"]
 		return lang
 
 	def setup(self):
@@ -207,7 +206,7 @@ class KyssModule:
 		
 	def getTranslations(self, module):
 		if not module in KyssModule.translations:
-			self.log("Loading i18n for module : {}".format(module))
+			self.log("Loading i18n ({}) for module : {}".format(self.getLang(), module))
 			tr_file = "data/i18n/{}/{}.data".format(self.getLang(), module)
 			if os.path.isfile(tr_file):
 				with open(tr_file) as f:
