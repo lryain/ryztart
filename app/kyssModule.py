@@ -161,8 +161,8 @@ class KyssModule:
 	def getLang(self):
 		lang = locale.getdefaultlocale()[0].split("_")[0]
 		if KyssModule.kyss and not lang in KyssModule.kyss.langs:
-			return KyssModule.kyss.langs["default"]
-
+			lang = KyssModule.kyss.langs["default"]
+		print("----", lang, "----")
 		return lang
 
 	def setup(self):
