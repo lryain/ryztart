@@ -1,0 +1,8 @@
+wheel
+appdirs
+python-gitlab
+colorama
+chevron
+python-dateutil
+urllib3
+https://github.com/ulukyn/pywebview/archive/master.tar.gz
