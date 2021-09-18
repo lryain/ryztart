@@ -49,6 +49,15 @@ def getClientName():
 	
 	return "ryzom_client_r.exe"
 
+def getConfiguratorName():
+	if platform.system() == "Darwin":
+		return "Ryzom.app/Contents/MacOS/Ryzom"
+	
+	if platform.system() == "Linux":
+		return "ryzom_configuration_qt"
+	
+	return "ryzom_configuration_qt_r.exe"
+
 
 def getPatcherName():
 	if platform.system() == "Darwin":
@@ -354,8 +363,7 @@ class RyzomClientInstaller(KyssModule):
 
 		self.log("Cheking update in folder {} for {}".format(destination, domain))
 		if not p.isdir(destination):
-			self.error("No destination !")
-			return
+			os.makedirs(destination)
 		
 		# Check if need patch or not
 		self.patch_version = self._getPatchVersion(domain, destination)
@@ -791,6 +799,56 @@ class RyzomInstaller(KyssModule):
 			self.setE("#-infos", self._("ready_to_play")+"<br />")
 		else:
 			self.setE("#-infos", self._("running_clients", running_clients+1)+"<br />")
+
+	def call_Configure(self):
+		cfg_ini = self.getModule("ryzom_config_ini")
+		
+		self.log("Selected [{}] [{}] [{}]".format(self.selected_shard, self.selected_profile, self.selected_shortcut))
+		
+		all_profiles = cfg_ini.getProfilesFromIni()
+		profiles = {}
+		for shard_name, shard_profiles in all_profiles.items():
+			for profile_name, profile in shard_profiles.items():
+				profiles[profile_name] = profile
+		shortcuts = cfg_ini.getShortcutsFromIni(self.selected_profile)
+
+		if self.selected_profile in profiles:
+			self.config.set(self.selected_profile, "last_shortcut", self.selected_shortcut)
+			self.config.save()
+			folder = profiles[self.selected_profile][1]
+			shard = profiles[self.selected_profile][2]
+		else:
+			folder = ""
+			shard = "Atys"
+
+		ryzom_path = self.config.get(shard, "location")
+		if not ryzom_path:
+			ryzom_path = self.config.get("Atys", "location")
+		if not ryzom_path or not p.isdir(ryzom_path):
+			time.sleep(1)
+			self.getModule("ryzom_content_manager").call_ShowConfig("servers")
+			return
+
+
+		client_cfg = self.ryzom_roaming_path+os.sep+folder+os.sep+"client.cfg"
+		client_name = getConfiguratorName()
+		client_args = [client_name]
+		
+		if folder != "":
+			client_args.append("--profile")
+			client_args.append(folder)
+				
+		shell = True
+		if platform.system() == "Linux":
+			# made client exectuable
+			client_args[0] = ryzom_path+os.sep+client_args[0]
+			st = os.stat(ryzom_path+"/"+client_name)
+			os.chmod(ryzom_path+"/"+client_name, st.st_mode | stat.S_IEXEC)
+			shell = False
+		elif platform.system() == "Darwin":
+			shell = False
+
+		subprocess.run(client_args, cwd=ryzom_path, shell=shell)
 
 	def onCloseAuthWindow(self):
 		self.setup()

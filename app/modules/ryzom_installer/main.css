@@ -220,3 +220,12 @@
 	font-size: smaller;
 	text-decoration: underline;
 }
+
+#ryzom_installer-configure {
+	float: right;
+}
+
+#ryzom_installer-configure-button {
+	padding: 7px 7px 7px 7px;
+	margin-right: 10px;
+}

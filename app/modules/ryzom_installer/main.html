@@ -1,9 +1,13 @@
 <div id="ryzom_installer-content" class="hbox flex1">
 	<div class="vbox flex1" id="ryzom_installer-infos-vbox">
-		<div id="ryzom_installer-infos-box" class="vbox flex1">
-			<div id="ryzom_installer-infos"></div>
-			<a id="ryzom_installer-check-button" href="#" onclick="pywebview.api.run('ryzom_installer', 'CheckNeedUpdate'); return false">{{>check_installation}}</a>
-		</div>
+		<div id="ryzom_installer-infos"></div>
+		<a id="ryzom_installer-check-button" href="#" onclick="pywebview.api.run('ryzom_installer', 'CheckNeedUpdate'); return false">{{>check_installation}}</a>
+	</div>
+	<div id="ryzom_installer-configure" class="vbox">
+		<span class="tooltip-hover">
+			<a id="ryzom_installer-configure-button" href="#" onclick="pywebview.api.run('ryzom_installer', 'Configure'); return false"><img style="width: 40px" src="file:data/icons/configurator.png" /></a>
+			<span class="tooltip">{{>configure_client}}</span>
+		</span>
 	</div>
 	<div id="ryzom_installer-bar" class="hbox">
 		<div class="vbox"  style="justify-content: center">
