@@ -829,7 +829,6 @@ class RyzomInstaller(KyssModule):
 			self.getModule("ryzom_content_manager").call_ShowConfig("servers")
 			return
 
-
 		client_cfg = self.ryzom_roaming_path+os.sep+folder+os.sep+"client.cfg"
 		client_name = getConfiguratorName()
 		client_args = [client_name]
