@@ -159,10 +159,11 @@ class KyssModule:
 	def setKyss(kyss):
 		KyssModule.kyss = kyss
 
-	def getLang(self):
+	@staticmethod
+	def getLang():
 		lang = locale.getdefaultlocale()[0].split("_")[0]
-		if not lang in KyssModule.kyss.langs:
-			lang = KyssModule.kyss.langs["default"]
+		if not lang in KyssModule.langs:
+			lang = KyssModule.langs["default"]
 		return lang
 
 	def setup(self):
@@ -205,10 +206,10 @@ class KyssModule:
 			return "{"+module+"."+name+"}"
 		
 		
-	def getTranslations(self, module):
-		if not module in KyssModule.translations:
-			self.log("Loading i18n ({}) for module : {}".format(self.getLang(), module))
-			tr_file = "data/i18n/{}/{}.data".format(self.getLang(), module)
+	def getTranslations(self, module, force=False):
+		if force or not module in KyssModule.translations:
+			self.log("Loading i18n ({}) for module : {}".format(KyssModule.lang, module))
+			tr_file = "data/i18n/{}/{}.data".format(KyssModule.lang, module)
 			if os.path.isfile(tr_file):
 				with open(tr_file) as f:
 					KyssModule.translations[module] = json.loads(f.read())
@@ -216,6 +217,11 @@ class KyssModule:
 		else:
 			return KyssModule.translations[module]
 		return {}
+
+	def reloadTranslations(self):
+		self.getTranslations("app", True)
+		for module in KyssModule.translations:
+			self.getTranslations(module, True)
 
 	def getTemplateV2(self, name, values={}, partials={}):
 		if ":" in name:

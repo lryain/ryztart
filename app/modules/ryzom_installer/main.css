@@ -67,7 +67,6 @@
 
 #ryzom_installer-button {
 	display: inline-block;
-	padding: 20px;
 	margin-left: 10px;
 	font-weight: bold;
 	border: 1px solid black;
@@ -156,7 +155,7 @@
 	padding: 3px 5px;
 	border-radius: 4px;
 	background-color: #91C9FF;
-	font-family: fantasy;
+	font-family: 'Serif';
 	line-height: normal;
 }
 
@@ -228,4 +227,8 @@
 #ryzom_installer-configure-button {
 	padding: 7px 7px 7px 7px;
 	margin-right: 10px;
+}
+
+#header-ryzom_installer {
+	flex: 1;
 }
