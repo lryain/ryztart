@@ -38,6 +38,7 @@ colorama.init()
 
 from kyssModule import KyssModule
 from kyssUtils import KyssUtils
+
 k = KyssUtils("KyssInit")
 
 class KyssInit:
@@ -48,14 +49,17 @@ class KyssInit:
 		self.local_updater_count = kyss.KYSS_VERSION
 
 	def updateKyssPy(self):
-		if os.path.isdir(".."+os.sep+".git"):
+		if k.isdir("..", ".git"):
 			k.log("DEV MODE : no kyss.py update")
 		else:
 			### Update Kyss ###
-			shutil.copyfile("kyss.py", ".."+os.sep+"kyss.py.bak")
+			shutil.copyfile("kyss.py", k.join("..", "kyss.py.bak"))
 			k.log("Force update of kyss.py v{}...".format(self.local_updater_count))
 			config = configparser.ConfigParser()
-			config.read("data/app.ini")
+			if k.isfile("..", "app.ini"):
+				config.read(k.join("..", "app.ini"))
+			else:
+				config.read(k.join("data", "app.ini"))
 			update_url = config.get("kyss", "update_url")
 			update_project_name = config.get("kyss", "update_project_name")
 			update_branch = config.get("kyss", "update_branch")
@@ -81,7 +85,7 @@ class KyssInit:
 		except Exception as e:
 			k.error(e)
 			k.error("Invalid new kyss file, back to previous version")
-			shutil.copyfile(".."+os.sep+"kyss.py.bak", "kyss.py")
+			shutil.copyfile(k.join("..", "kyss.py.bak"), "kyss.py")
 			if "kyss" in sys.modules:
 				del(sys.modules["kyss"])
 			import kyss
