@@ -31,6 +31,8 @@ import urllib3
 import certifi
 import colorama
 import traceback
+import configparser
+
 ### Init console output in color (needed for windows) 
 colorama.init()
 
@@ -52,9 +54,15 @@ class KyssInit:
 			### Update Kyss ###
 			shutil.copyfile("kyss.py", ".."+os.sep+"kyss.py.bak")
 			k.log("Force update of kyss.py v{}...".format(self.local_updater_count))
+			config = configparser.ConfigParser()
+			config.read("data/app.ini")
+			update_url = config.get("kyss", "report_errors")
+			update_project_name = config.get("kyss", "ryzom/ryztart")
+			update_branch = config.get("kyss", "main")
+			filename = "{}/{}/-/raw/{}/app/kyss.py".format(update_url, update_project_name, update_branch)
 			try:
-				http = urllib3.PoolManager(cert_reqs="CERT_REQUIRED",  ca_certs=certifi.where())
-				response = http.request("GET", "https://gitlab.com/ulukyn/kyss/-/raw/main/kyss.py", timeout=0.5, preload_content=False)
+				http = urllib3.PoolManager(cert_reqs="CERT_REQUIRED", ca_certs=certifi.where())
+				response = http.request("GET", filename, timeout=0.5, preload_content=False)
 			except:
 				k.error("Can't update")
 			else:
@@ -64,6 +72,7 @@ class KyssInit:
 					k.log("Updated!")
 				else:
 					k.error("Can't update", None, "updateKyssPy")
+
 	def startKyssPy(self):
 		try:
 			if "kyss" in sys.modules:
