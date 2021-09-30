@@ -56,9 +56,9 @@ class KyssInit:
 			k.log("Force update of kyss.py v{}...".format(self.local_updater_count))
 			config = configparser.ConfigParser()
 			config.read("data/app.ini")
-			update_url = config.get("kyss", "report_errors")
-			update_project_name = config.get("kyss", "ryzom/ryztart")
-			update_branch = config.get("kyss", "main")
+			update_url = config.get("kyss", "update_url")
+			update_project_name = config.get("kyss", "update_project_name")
+			update_branch = config.get("kyss", "update_branch")
 			filename = "{}/{}/-/raw/{}/app/kyss.py".format(update_url, update_project_name, update_branch)
 			try:
 				http = urllib3.PoolManager(cert_reqs="CERT_REQUIRED", ca_certs=certifi.where())
