@@ -36,7 +36,7 @@ from subprocess import Popen, PIPE
 from contextlib import redirect_stdout
 from kyssPrintProgress import KyssPrintProgress
 
-KYSS_VERSION=52
+KYSS_VERSION=53
 
 # Clear logs
 open(".."+os.sep+"stdout.log", "w")
