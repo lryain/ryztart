@@ -28,18 +28,18 @@
 	
 	<div class="flex1"></div>
 	<div class="vbox">
-		<div class="hbox" id="ryzom_installer-username-box" onclick="pywebview.api.run('ryzom_installer', 'OpenLoginPopup', '{{token}}'); return false">
-			<div id="ryzom_installer-username">
+
+		 <div class="dropdown">
+			<button id="ryzom_installer-username" class="dropbtn" onclick="pywebview.api.run('ryzom_installer', 'OpenLoginPopup', '{{token}}'); return false">
 				{{username}}
-			</div>
-			<div id="ryzom_installer-menu">
 				<img src="file:data/icons/menu.png"/>
+			</button>
+			  
+			<div class="dropdown-content">
+				<a href="#" onclick="pywebview.api.run('ryzom_installer', 'LogOut', '{{token}}'); return false">
+					<img src="file:data/icons/signout.svg"> {{>logout}}
+				</a>
 			</div>
-		</div>
-		<div id="ryzom_installer-menu-content" style="display: none">
-			<a id="ryzom_installer-logout" href="#" onclick="pywebview.api.run('ryzom_installer', 'LogOut', '{{token}}'); return false">
-				<img src="file:data/icons/signout.svg"> {{>logout}}
-			</a>
 		</div>
 
 	</div>

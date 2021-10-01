@@ -31,30 +31,43 @@ import urllib3
 import certifi
 import colorama
 import traceback
+import configparser
 ### Init console output in color (needed for windows) 
 colorama.init()
 
-from kyssModule import KyssModule
 from kyssUtils import KyssUtils
 k = KyssUtils("KyssInit")
 
 class KyssInit:
 	
 	def __init__(self, argparser):
-		import kyss
-		self.argparser = argparser
-		self.local_updater_count = kyss.KYSS_VERSION
+		self.argparser = argparser 
+		self.local_updater_count = 0
+		with open("kyss.py", "r", encoding="utf-8") as f:
+			for line in f.read().split("\n"):
+				if line[:13] == "KYSS_VERSION=":
+					print(line)
+					self.local_updater_count = int(line[13:])
 
 	def updateKyssPy(self):
 		if os.path.isdir(".."+os.sep+".git"):
 			k.log("DEV MODE : no kyss.py update")
 		else:
-			### Update Kyss ###
-			shutil.copyfile("kyss.py", ".."+os.sep+"kyss.py.bak")
+			### Update Kyss ### 
+			shutil.copyfile("kyss.py", k.join("..", "kyss.py.bak")) 
 			k.log("Force update of kyss.py v{}...".format(self.local_updater_count))
+			config = configparser.ConfigParser()
+			if k.isfile("..", "app.ini"):
+				config.read(k.join("..", "app.ini"))
+			else:
+				config.read(k.join("data", "app.ini"))
+			update_url = config.get("kyss", "update_url")
+			update_project_name = config.get("kyss", "update_project_name")
+			update_branch = config.get("kyss", "update_branch")
+			filename = "{}/{}/-/raw/{}/app/kyss.py".format(update_url, update_project_name, update_branch)
 			try:
 				http = urllib3.PoolManager(cert_reqs="CERT_REQUIRED",  ca_certs=certifi.where())
-				response = http.request("GET", "https://gitlab.com/ulukyn/kyss/-/raw/main/kyss.py", timeout=0.5, preload_content=False)
+				response = http.request("GET", filename, timeout=0.5, preload_content=False)
 			except:
 				k.error("Can't update")
 			else:
@@ -64,10 +77,9 @@ class KyssInit:
 					k.log("Updated!")
 				else:
 					k.error("Can't update", None, "updateKyssPy")
+
 	def startKyssPy(self):
 		try:
-			if "kyss" in sys.modules:
-				del(sys.modules["kyss"])
 			import kyss
 		except Exception as e:
 			k.error(e)
@@ -80,11 +92,11 @@ class KyssInit:
 		kysspy = kyss.Kyss(self.argparser)
 		k.log("Init kyss v{}...".format(kyss.KYSS_VERSION))
 		kysspy.init(self.local_updater_count)
-		k.log("Update kyss v{}...".format(kyss.KYSS_VERSION))
+		k.log("Update kyss packages v{}...".format(kyss.KYSS_VERSION))
 		try:
 			kysspy.update()
 		except Exception as e:
 			k.log(e)
 			k.error("Error on kyss update")
-		k.log("Start kyss...")
+		k.log("Start kyss {}...".format(kyss.KYSS_VERSION))
 		kysspy.start()

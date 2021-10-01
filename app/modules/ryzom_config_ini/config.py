@@ -12,6 +12,8 @@ import traceback
 from os import path as p
 
 from kyssModule import KyssModule, KyssConfigIni
+from kyssUtils import KyssUtils
+k = KyssUtils("RyzomConfigIni")
 
 INI_LAST_VERSION = 3
 
@@ -334,8 +336,21 @@ class RyzomConfigIni(KyssModule):
 			root_location = self.ryzom_roaming_path+os.sep+"Ryzom"+os.sep+"ryzom_live"
 
 		RyzomCfg = self.getModule("ryzom_cfg")
-		cfg = RyzomCfg.getCfg(self.ryzom_roaming_path+os.sep+folder+os.sep+"client.cfg", root_location+os.sep+"client_default.cfg")
+		cfg = RyzomCfg.getCfg(k.join(self.ryzom_roaming_path, folder, "client.cfg"), k.join(root_location, "client_default.cfg"))
 		cfg.set("Application", [self.getDomainName(shard), "./client_ryzom_r.exe", "."])
+		cfg.save()
+	
+	def updateLangInProfile(self, shard, lang, folder):
+		self.log("Update {}".format(lang))
+		servers = self.getServersFromIni()
+		if shard in servers:
+			root_location = servers[shard]
+		else:
+			root_location = self.ryzom_roaming_path+os.sep+"Ryzom"+os.sep+"ryzom_live"
+			
+		RyzomCfg = self.getModule("ryzom_cfg")
+		cfg = RyzomCfg.getCfg(k.join(self.ryzom_roaming_path, folder, "client.cfg"), k.join(root_location, "client_default.cfg"))
+		cfg.set("LanguageCode", lang)
 		cfg.save()
 
 	def call_Close(self):

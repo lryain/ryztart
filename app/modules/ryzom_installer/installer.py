@@ -168,7 +168,7 @@ class RyzomClientInstaller(KyssModule):
 			self.writedisk_queue.task_done()
 
 	def _setReadyToPlay(self, domain):
-		self.setE("#-button", self._("play"))
+		self.setE("#-button", "<img style='margin:0;width:32px' src='file:data/icons/play_black.svg' /><span style='line-height: 15px'>"+self._("play")+"</span>")
 		self.setE("#-tooltip", self._("start_play_ryzom"))
 		self.setupE("#-button", "onclick", "function() { pywebview.api.run('"+self.html_id+"', 'Play'); return false }")
 		self.setE("#-infos", "{} - ".format(getShardName(domain))+self._("ryzom_uptodate")+" {}".format(self.patch_version))
@@ -708,9 +708,9 @@ class RyzomInstaller(KyssModule):
 
 	def call_LogIn(self):
 		try:
-			self.authWindow = KyssModule.webview.create_window("Ryzom "+self._("login"),  width=1024, height=650, icon="data/icon", url="https://me.ryzom.com/api/oauth/authorize?response_type=code&client_id=ryztart&redirect_uri=https%3A%2F%2Fme.ryzom.com%2Fapi%2Foauth%2Fcallback&scope=ryztart&state=ryztart&lang="+self.getLang())
+			self.authWindow = KyssModule.webview.create_window("Ryzom "+self._("login"),  width=1024, height=650, icon="data/icon", url="https://me.ryzom.com/api/oauth/authorize?response_type=code&client_id=ryztart&redirect_uri=https%3A%2F%2Fme.ryzom.com%2Fapi%2Foauth%2Fcallback&scope=ryztart&state=ryztart&lang="+KyssModule.lang)
 		except:
-			self.authWindow = KyssModule.webview.create_window("Ryzom "+self._("login"),  width=1024, height=650,  url="https://me.ryzom.com/api/oauth/authorize?response_type=code&client_id=ryztart&redirect_uri=https%3A%2F%2Fme.ryzom.com%2Fapi%2Foauth%2Fcallback&scope=ryztart&state=ryztart&lang="+self.getLang())
+			self.authWindow = KyssModule.webview.create_window("Ryzom "+self._("login"),  width=1024, height=650,  url="https://me.ryzom.com/api/oauth/authorize?response_type=code&client_id=ryztart&redirect_uri=https%3A%2F%2Fme.ryzom.com%2Fapi%2Foauth%2Fcallback&scope=ryztart&state=ryztart&lang="+KyssModule.lang)
 
 		self.authWindow.closed += self.onCloseAuthWindow
 		self.authWindow.loaded += self.onLoadedAuthWindow
@@ -750,11 +750,10 @@ class RyzomInstaller(KyssModule):
 			args = shortcuts[self.selected_shortcut][1]
 		else:
 			args = ""
-		
-		client_cfg = self.ryzom_roaming_path+os.sep+folder+os.sep+"client.cfg"
-
+	
+		cfg_ini.updateLangInProfile(shard, KyssModule.lang, folder)
+	
 		client_name = getClientName()
-		
 		client_args = [client_name]
 		
 		if folder != "":
@@ -829,7 +828,6 @@ class RyzomInstaller(KyssModule):
 			self.getModule("ryzom_content_manager").call_ShowConfig("servers")
 			return
 
-		client_cfg = self.ryzom_roaming_path+os.sep+folder+os.sep+"client.cfg"
 		client_name = getConfiguratorName()
 		client_args = [client_name]
 		

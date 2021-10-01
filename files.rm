@@ -47,3 +47,4 @@ data/.comments/header.jpg.xml
 data/.comments/
 
 ../kyss/dist/windows/bin/MicrosoftEdgeWebview2Setup.exe
+../start.sh

@@ -93,7 +93,10 @@ class kyssApp(KyssModule):
 	def getHtmlZonesAndCss(self):
 		modules_zones = {}
 		final_zones = {"header": {}, "main": {}, "popup": {}, "footer": {}, "menu": {}}
-		css = ""
+		if KyssModule.base_url:
+			css = "<link href=\"{}data/css/fonts.css\" rel=\"stylesheet\">\n".format(KyssModule.base_url)
+		else:
+			css = "<link href=\"file:data/css/fonts.css\" rel=\"stylesheet\">\n"
 		for name, module in KyssModule.modules.items():
 			self.log("Setup HTML for %s" % name)
 			css_module = self.modules[name].getCssFile()
@@ -148,9 +151,19 @@ class kyssApp(KyssModule):
 		self.getHtmlZonesAndCss()
 		zones_html = self.zones
 
+		langs = ""
+		if hasattr(KyssModule, "lang") and  hasattr(KyssModule, "langs"):
+			langs = "<div class=\"dropdown\"><button class=\"dropbtn\"><img src=\"{}data/icons/{}.svg\" width=\"35px\" height=\"19px\" /></button><div class=\"dropdown-content\">".format(KyssModule.base_url, KyssModule.lang)
+			for lang in KyssModule.langs:
+				if lang != "wk" and lang != "default":
+					langs += "<a href=\"#\" onclick=\"pywebview.api.run('app', 'SetLang', '{}');\"><img src=\"{}data/icons/{}.svg\" width=\"35px\" height=\"19px\" /></a>".format(lang, KyssModule.base_url, lang)
+			langs += "</div></div>"
+
 		# Fill Templates
 		with open("data/html/header.html") as f:
 			header_html = f.read().replace("{{modules}}", zones_html["header"])
+		header_html = header_html.replace("{{langs}}", langs)
+
 
 		with open("data/html/footer.html") as f:
 			footer_html = f.read().replace("{{modules}}", zones_html["footer"])
@@ -216,6 +229,12 @@ class kyssApp(KyssModule):
 			subprocess.run(["xdg-open", path])
 		else:
 			subprocess.run(["explorer", path])
+	
+	def call_SetLang(self, lang):
+		KyssModule.lang = lang
+		self.reloadTranslations()
+		self.exit()
+		self.call_Refresh()
 
 	def onLoaded(self):
 		self.dom_ready = True
