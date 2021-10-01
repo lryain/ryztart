@@ -11,7 +11,7 @@ class RyzomNews(KyssModule):
 	def setup(self):
 		self.log("Setup News")
 		try:
-			html = pq("https://app.ryzom.com/app_releasenotes/index.php?lang="+self.getLang()+"&ryztart_version="+KyssModule.VERSION, headers={"user-agent": "Ryztart"})
+			html = pq("https://app.ryzom.com/app_releasenotes/index.php?lang="+KyssModule.lang+"&ryztart_version="+KyssModule.VERSION, headers={"user-agent": "Ryztart"})
 		except:
 			html = ""
 		else:

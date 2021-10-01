@@ -82,7 +82,7 @@ class TemplateFormatter(string.Formatter):
 
 class KyssModule:
 	modules = {}
-	lang = "en"
+	lang = None
 	langs = []
 	config = None
 	args = None
@@ -109,8 +109,6 @@ class KyssModule:
 		self.links = {}
 		self.tf = TemplateFormatter()
 		self.http = urllib3.PoolManager(cert_reqs="CERT_REQUIRED",  ca_certs=certifi.where())
-		if KyssModule.config == None:
-			KyssModule.config = KyssConfigIni(self._getConfigPath()+"/prefs.cfg")
 		self.getTranslations(self.id)
 		self._init()
 
@@ -137,11 +135,17 @@ class KyssModule:
 				self.k.log(text, module, function, tb)
 
 ### Config Management
-	def _getConfigPath(self):
+	@staticmethod
+	def _getConfigPath():
 		path = appdirs.user_data_dir(KyssModule.APPNAME, "", roaming=True)
 		if not os.path.isdir(path):
 			os.makedirs(path)
 		return path
+
+	@staticmethod
+	def loadConfig():
+		if KyssModule.config == None:
+			KyssModule.config = KyssConfigIni(os.path.join(KyssModule._getConfigPath(), "prefs.cfg"))
 	
 	def getConfig(self, section, name):
 		return KyssModule.config.get(section, name)
@@ -163,10 +167,19 @@ class KyssModule:
 
 	@staticmethod
 	def getLang():
-		lang = locale.getdefaultlocale()[0].split("_")[0]
-		if not lang in KyssModule.langs:
-			lang = KyssModule.langs["default"]
-		return lang
+		KyssModule.loadConfig()
+		if KyssModule.lang:
+			return KyssModule.lang
+		lang = KyssModule.config.get("app", "lang")
+		if lang:
+			KyssModule.lang = lang
+		else:
+			KyssModule.lang = locale.getdefaultlocale()[0].split("_")[0]
+
+		if not KyssModule.lang in KyssModule.langs:
+			KyssModule.lang = KyssModule.langs["default"]
+		print(KyssModule.lang)
+		return KyssModule.lang
 
 	def setup(self):
 		self.setuped = True
@@ -209,6 +222,8 @@ class KyssModule:
 		
 		
 	def getTranslations(self, module, force=False):
+		KyssModule.loadConfig()
+		KyssModule.getLang()
 		if force or not module in KyssModule.translations:
 			self.log("Loading i18n ({}) for module : {}".format(KyssModule.lang, module))
 			tr_file = "data/i18n/{}/{}.data".format(KyssModule.lang, module)

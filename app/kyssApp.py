@@ -242,6 +242,7 @@ class kyssApp(KyssModule):
 	
 	def onClosing(self):
 		self.setConfig("app", "size", "{}x{}".format(KyssModule.window.width, KyssModule.window.height))
+		self.setConfig("app", "lang", KyssModule.lang)
 		self.saveConfig()
 	
 	def onClosed(self):

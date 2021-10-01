@@ -118,6 +118,13 @@ class Kyss:
 				self.params[n] = v
 
 		from kyssModule import KyssModule
+	
+		k.log("Init Module with app infos")
+		try:
+			KyssModule.setKyss(self)
+		except:
+			pass
+		KyssModule.setAppInfos(self.params["name"], self.params["author"], self.params["version_major"]+"."+self.params["version_minor"])
 
 		try:
 			KyssModule.langs = dict(self.config.items("langs"))
@@ -128,14 +135,7 @@ class Kyss:
 		if local_updater_count < 52:
 			KyssModule.lang = "en"
 		else:
-			KyssModule.lang = KyssModule.getLang()
-		
-		k.log("Init Module with app infos")
-		try:
-			KyssModule.setKyss(self)
-		except:
-			pass
-		KyssModule.setAppInfos(self.params["name"], self.params["author"], self.params["version_major"]+"."+self.params["version_minor"])
+			KyssModule.getLang()
 
 		self.argparser.add_argument("--install", type=int, choices=[0, 1], help="start installation process if enabled", default=0)
 
