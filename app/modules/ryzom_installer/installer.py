@@ -754,7 +754,6 @@ class RyzomInstaller(KyssModule):
 		cfg_ini.updateLangInProfile(shard, KyssModule.lang, folder)
 	
 		client_name = getClientName()
-		
 		client_args = [client_name]
 		
 		if folder != "":

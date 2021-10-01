@@ -1,4 +1,4 @@
-55957a13c1e46da0294bf1cbf48af05fd75e539b data/app.ini
+ed055afb13466e9471cc5a7621a104522dc96307 data/app.ini
 2b06c9567509513e4c849e13abc22d76450ef602 data/bg/1.jpg
 f431229597d670c104bc38d5fee1cdb0ac1c6453 data/bg/2.jpg
 f2c5bd04ed420817dd7c1f3d4419c13c9f4a3e9f data/bg/3.jpg
@@ -50,13 +50,19 @@ e843db7e95985514e13ed2cce66e0dc54e234b27 data/icon_install.png
 9fc920392d9036b0638b918ba1211e9214c16258 data/icons/arrow_left.png
 01e97cf772add939285750f2e9671d1e35cc132d data/icons/arrow_right.png
 986597f699399f4bf7179b6fc682765a94dcc798 data/icons/configurator.png
+c336302fbf88cc05eadadc6e6a58acfa1ca811de data/icons/de.svg
 990942dd0d48e16aa3477a2fbfdc90303e7b845f data/icons/edit.png
+e093ff70adce154398898f3f212095be5801e12f data/icons/en.svg
+e904141c267ba0cdb379f04b11ab603ce0eab8d0 data/icons/es.svg
 9e10e27466be612ce5a857fae4a1f1426ef0c56f data/icons/f2p.png
+6bf13226168e573bff7673385352b787f8881cb1 data/icons/fr.svg
 48f191ef98df6da5e8fac1bcfecb0a2bb2617d2f data/icons/menu.png
 c752b5361a7ad75cf3541c367b670baa28a50f00 data/icons/options.svg
+2d8680a5fe8a1658ad74abac22fb48e52ca5c474 data/icons/play_black.svg
 99ac623c2d667849a185439827e8dec2448063e4 data/icons/play.svg
 99ff54fe245ac1da84937265d1c980775196577e data/icons/remove.png
 cf5a4b3c9bcc9099844e3d734c5f828ddba085e3 data/icons/rocketchat.svg
+2cb2aaa590e28b59f04359bb526cb3198f287500 data/icons/ru.svg
 56a5870a57c601a9e7023bd3ddf7135060f2d4d2 data/icons/signout.svg
 11b9b5ba63d1a13b6216ba0c252b302e70a456c6 data/icons/star.png
 ab0d89db7227417a1c15135708c5954ed9f1bc1b data/icons/tick_off.png
@@ -103,7 +109,7 @@ be9c45dd6c16d971142143cb5ee158905d55e3b9 modules/ryzom_content_manager/main.css
 6f9089f3eb1da0b04a8920088a04683d4ed5a69a modules/ryzom_content_manager/menu.html
 417eb149cc4d85763339038f454ec828bf3cb88b modules/ryzom_installer/header.html
 91258013da872719fb4a69f7bdfb7cde61d4afc9 modules/ryzom_installer/__init__.py
-24e8347945694201e4500fdf031d3a29de134ea6 modules/ryzom_installer/installer.py
+c5f30dbb2c5cf62099d8e4a9dfeac7745aab3238 modules/ryzom_installer/installer.py
 51e60dd132620ad64138983df8d8c22994ae107f modules/ryzom_installer/libopenal.so.1.i386
 ef1761c8a56829777b74d201e82dc83b5f608461 modules/ryzom_installer/libopenal.so.1.x86_64
 68d6bd499f193b45872a14c3aceb6645b401b318 modules/ryzom_installer/main.css
