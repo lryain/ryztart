@@ -124,8 +124,11 @@ class Kyss:
 		except AttributeError:
 			KyssModule.langs = {"en" : "🇬🇧|"}
 
-		self.langs = KyssModule
-		KyssModule.lang = KyssModule.getLang()
+		self.langs = KyssModule.langs
+		if local_updater_count < 52:
+			KyssModule.lang = "en"
+		else:
+			KyssModule.lang = KyssModule.getLang()
 		
 		k.log("Init Module with app infos")
 		try:
