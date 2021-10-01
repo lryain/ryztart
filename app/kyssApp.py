@@ -151,11 +151,13 @@ class kyssApp(KyssModule):
 		self.getHtmlZonesAndCss()
 		zones_html = self.zones
 
-		langs = "<div class=\"dropdown\"><button class=\"dropbtn\"><img src=\"{}data/icons/{}.svg\" width=\"35px\" height=\"19px\" /></button><div class=\"dropdown-content\">".format(KyssModule.base_url, KyssModule.lang)
-		for lang in KyssModule.langs:
-			if lang != "wk" and lang != "default":
-				langs += "<a href=\"#\" onclick=\"pywebview.api.run('app', 'SetLang', '{}');\"><img src=\"{}data/icons/{}.svg\" width=\"35px\" height=\"19px\" /></a>".format(lang, KyssModule.base_url, lang)
-		langs += "</div></div>"
+		langs = ""
+		if hasattr(KyssModule, "lang") and  hasattr(KyssModule, "langs"):
+			langs = "<div class=\"dropdown\"><button class=\"dropbtn\"><img src=\"{}data/icons/{}.svg\" width=\"35px\" height=\"19px\" /></button><div class=\"dropdown-content\">".format(KyssModule.base_url, KyssModule.lang)
+			for lang in KyssModule.langs:
+				if lang != "wk" and lang != "default":
+					langs += "<a href=\"#\" onclick=\"pywebview.api.run('app', 'SetLang', '{}');\"><img src=\"{}data/icons/{}.svg\" width=\"35px\" height=\"19px\" /></a>".format(lang, KyssModule.base_url, lang)
+			langs += "</div></div>"
 
 		# Fill Templates
 		with open("data/html/header.html") as f:

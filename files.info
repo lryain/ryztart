@@ -1,4 +1,4 @@
-data/app.ini 1112 1633084035
+data/app.ini 1112 1633084406
 data/bg/1.jpg 284878 1631094102
 data/bg/2.jpg 287015 1631094102
 data/bg/3.jpg 143503 1631094102
@@ -76,7 +76,7 @@ data/Ryztart.ico 16958 1631094102
 data/template.desktop 273 1631094102
 data/Uninstall.ico 22630 1631094102
 __init__.py 0 1631094102
-kyssApp.py 9671 1633051334
+kyssApp.py 9757 1633084395
 kyssConfigIni.py 2803 1631094102
 kyssException.py 2655 1631094102
 kyssInit.py 3574 1633083911
