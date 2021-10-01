@@ -82,6 +82,7 @@ class TemplateFormatter(string.Formatter):
 
 class KyssModule:
 	modules = {}
+	langs = []
 	config = None
 	args = None
 	window = None
