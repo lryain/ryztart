@@ -301,7 +301,7 @@ class RyzomConfigIni(KyssModule):
 		while True:
 			if p.isdir(self.ryzom_roaming_path+os.sep+folder):
 				domain = self.getDomainFromClientCfg(self.ryzom_roaming_path+os.sep+folder+os.sep+"client.cfg")
-				self.log("Have folder with domain "+domain)
+				self.log("Have folder with domain: {}".format(domain))
 				if domain:
 					if shard == self.getShardName(domain):
 						correct_profile_shard = True
