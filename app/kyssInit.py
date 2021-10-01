@@ -44,7 +44,7 @@ class KyssInit:
 	def __init__(self, argparser):
 		self.argparser = argparser 
 		self.local_updater_count = 0
-		with open("kyss.py", "r") as f:
+		with open("kyss.py", "r", encoding="utf-8") as f:
 			for line in f.read().split("\n"):
 				if line[:13] == "KYSS_VERSION=":
 					print(line)

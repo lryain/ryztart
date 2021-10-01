@@ -121,23 +121,12 @@
 #ryzom_installer-username {
 	flex: 1;
 	text-align: right;
-}
-
-#ryzom_installer-username-box {
-	display: flex;
-	align-items: center;
-	margin: 0;
-	font-size: 12pt;
-	color: orange;
-	cursor: pointer;
+	padding: 8px;
+	width: 124px;
 }
 
 #ryzom_installer-username-box:hover {
 	color: #3FB1FF;
-}
-
-
-#ryzom_installer-menu {
 }
 
 #ryzom_installer-menu-content {

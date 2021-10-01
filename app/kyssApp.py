@@ -151,14 +151,11 @@ class kyssApp(KyssModule):
 		self.getHtmlZonesAndCss()
 		zones_html = self.zones
 
-		langs = "<select id=\"langs\" onchange=\"pywebview.api.run('app', 'SetLang');\">\n"
-		for lang, attrs in KyssModule.langs.items():
+		langs = "<div class=\"dropdown\"><button class=\"dropbtn\"><img src=\"{}data/icons/{}.svg\" width=\"35px\" height=\"19px\" /></button><div class=\"dropdown-content\">".format(KyssModule.base_url, KyssModule.lang)
+		for lang in KyssModule.langs:
 			if lang != "wk" and lang != "default":
-				if lang == KyssModule.lang:
-					langs += "<option selected=\"selected\" value=\"{}\">{}</option>\n".format(lang, attrs.split("|")[0])
-				else:
-					langs += "<option value=\"{}\">{}</option>\n".format(lang, attrs.split("|")[0])
-		langs += "</select>\n"
+				langs += "<a href=\"#\" onclick=\"pywebview.api.run('app', 'SetLang', '{}');\"><img src=\"{}data/icons/{}.svg\" width=\"35px\" height=\"19px\" /></a>".format(lang, KyssModule.base_url, lang)
+		langs += "</div></div>"
 
 		# Fill Templates
 		with open("data/html/header.html") as f:
@@ -231,8 +228,8 @@ class kyssApp(KyssModule):
 		else:
 			subprocess.run(["explorer", path])
 	
-	def call_SetLang(self):
-		KyssModule.lang = KyssModule.window.get_elements("#langs")[0]["value"]
+	def call_SetLang(self, lang):
+		KyssModule.lang = lang
 		self.reloadTranslations()
 		self.exit()
 		self.call_Refresh()

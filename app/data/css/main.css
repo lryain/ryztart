@@ -389,3 +389,43 @@ background-color: #000000ff;
 	background-color: #91C9FF;
 }
 
+.dropbtn {
+	background-color: #08c;
+	color: white;
+	padding: 8px;
+	font-size: 21px;
+	border: none;
+	cursor: pointer;
+}
+
+.dropdown {
+	position: relative;
+	display: inline-block;
+}
+
+.dropdown-content {
+	display: none;
+	position: absolute;
+	background-color: #aaa;
+	min-width: 35px;
+	z-index: 1;
+}
+
+.dropdown-content a {
+	color: black;
+	padding: 8px;
+	text-decoration: none;
+	display: block;
+}
+
+.dropdown-content a:hover {
+	background-color: orange
+}
+
+.dropdown:hover .dropdown-content {
+	display: block;
+}
+
+.dropdown:hover .dropbtn {
+	background-color: #5af;
+}
