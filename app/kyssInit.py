@@ -58,7 +58,10 @@ class KyssInit:
 			shutil.copyfile("kyss.py", k.join("..", "kyss.py.bak")) 
 			k.log("Force update of kyss.py v{}...".format(self.local_updater_count))
 			config = configparser.ConfigParser()
-			config.read(k.join("..", "app.ini"))
+			if k.isfile("..", "app.ini"):
+				config.read(k.join("..", "app.ini"))
+			else:
+				config.read(k.join("data", "app.ini"))
 			update_url = config.get("kyss", "update_url")
 			update_project_name = config.get("kyss", "update_project_name")
 			update_branch = config.get("kyss", "update_branch")
