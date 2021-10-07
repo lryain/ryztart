@@ -74,10 +74,10 @@ OnICyan='\e[0;106m\e[K'    # Cyan
 OnIWhite='\e[0;107m\e[K'   # White
 
 function c {
-	echo -e "$*${ColorOff}"
+	printf "$*${ColorOff}\n"
 }
 function cn {
-	echo -e -n "$*${ColorOff}"
+	printf "$*${ColorOff}"
 }
 
 function display_center() {
