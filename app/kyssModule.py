@@ -174,7 +174,10 @@ class KyssModule:
 		if lang:
 			KyssModule.lang = lang
 		else:
-			KyssModule.lang = locale.getdefaultlocale()[0].split("_")[0]
+			try: #Todo: This code on macos fail... need check why
+				KyssModule.lang = locale.getdefaultlocale()[0]
+			except:
+				KyssModule.lang = KyssModule.langs["default"]
 
 		if not KyssModule.lang in KyssModule.langs:
 			KyssModule.lang = KyssModule.langs["default"]
