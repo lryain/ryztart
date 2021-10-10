@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 source kyss/dev/linux/utils.sh
 
@@ -32,7 +32,7 @@ if [[ $action == "run" ]]
 then
 	source env/bin/activate
 	shift
-	python -X pycache_prefix=.cache ${APPNAME}.py $*
+	python -OO -X pycache_prefix=.cache ${APPNAME}.py $*
 
 elif [[ $action == "build" ]]
 then

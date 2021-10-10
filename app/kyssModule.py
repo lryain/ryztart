@@ -85,8 +85,9 @@ class KyssModule:
 	lang = None
 	langs = []
 	config = None
-	args = None
 	window = None
+	windows = []
+	args = None
 	js_in_queue = []
 	StopAsked = False
 	translations = {}
@@ -184,6 +185,14 @@ class KyssModule:
 		print(KyssModule.lang)
 		return KyssModule.lang
 
+	def setWindow(self, window):
+		self.windows.append(window)
+		self.window = window
+
+	def removeWindow(self, window):
+		self.windows.remove(window)
+		self.window = self.windows[-1]
+	
 	def setup(self):
 		self.setuped = True
 
@@ -329,8 +338,7 @@ class KyssModule:
 		self.module["app"].threadQueue.put((name, callback, args, False,))
 
 	def eval(self, js):
-		if not KyssModule.window:
-			self.log("Queuing...")
+		if not self.window:
 			KyssModule.js_in_queue.append(js)
 			return
 		
@@ -339,11 +347,16 @@ class KyssModule:
 		
 		if self.StopAsked:
 			return
-		
-		try:
-			KyssModule.window.evaluate_js(js)
-		except Exception as e:
-			self.error(e)
+
+		for i in range(len(self.windows)):
+			window = self.windows[i]
+			try:
+				window.evaluate_js(js)
+			except KeyError as e:
+				# Window dont exists anymore
+				del(self.windows[i])
+			except Exception as e:
+				self.error(e)
 	
 	def getModule(self, name):
 		if name in KyssModule.modules:
@@ -353,7 +366,10 @@ class KyssModule:
 		return None
 
 	def getElements(self, search):
-		return KyssModule.window.get_elements(search)
+		for window in self.windows:
+			if window.evaluate_js("document.hasFocus()"):
+				self.warning(window.uid)
+				return window.get_elements(search)
 
 	def getElementName(self, element):
 		if element[0] == "#":
@@ -361,7 +377,7 @@ class KyssModule:
 		return element
 
 	def getE(self, name, value=""):
-		e = KyssModule.window.get_elements("#"+self.getElementName(name))
+		e = self.getElements("#"+self.getElementName(name))
 		if e:
 			if value:
 				if value in e[0]:
@@ -475,6 +491,13 @@ class KyssModule:
 		 """ % (zone, self.id)
 		self.eval(js)
 
+	def removeZone(self, zone):
+		js = r"""let div = document.getElementById("%s")
+		if (div != undefined) {
+			div.parentNode.removeChild(div);
+		}
+		 """ % zone
+		self.eval(js)
 
 	def setZone(self, zone, html):
 		if zone != "popup-content":
@@ -512,10 +535,10 @@ class KyssModule:
 		self.hideE("popup")
 
 	def openFileDialog(self, file_types, allow_multiple=False):
-		return KyssModule.window.create_file_dialog(self.webview.OPEN_DIALOG, allow_multiple=allow_multiple, file_types=file_types)
+		return self.window.create_file_dialog(self.webview.OPEN_DIALOG, allow_multiple=allow_multiple, file_types=file_types)
 
 	def openFolderDialog(self):
-		return KyssModule.window.create_file_dialog(self.webview.FOLDER_DIALOG)
+		return self.window.create_file_dialog(self.webview.FOLDER_DIALOG)
 
 	def downloadFile(self, url, method="GET", callback=None):
 		# Todo manage fails
