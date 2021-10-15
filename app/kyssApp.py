@@ -255,12 +255,17 @@ class kyssApp(KyssModule):
 			width, height = size.split("x")
 		else:
 			width, height = min_width, min_height
+		
+		width = round(float(width))
+		height = round(float(width))
+		min_width = round(float(min_width))
+		min_height = round(float(min_width))
 
 		self.log("Create WebView...")
 		try:
-			window = webview.create_window(params["name"], icon="data"+os.sep+"icon", js_api=self, width=int(width), height=int(height), min_size=(int(min_width), int(min_height)))
+			window = webview.create_window(params["name"], icon="data"+os.sep+"icon", js_api=self, width=width, height=height, min_size=(min_width, min_height))
 		except:
-			window = webview.create_window(params["name"], js_api=self, width=int(width), height=int(height), min_size=(int(min_width), int(min_height)))
+			window = webview.create_window(params["name"], js_api=self, width=width, height=height, min_size=(min_width, min_height))
 
 		self.initWebview(webview, window)
 		messageThread = threading.Thread(target=self.printMessagesFromQueue)
