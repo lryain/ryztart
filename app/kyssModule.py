@@ -175,14 +175,14 @@ class KyssModule:
 		if lang:
 			KyssModule.lang = lang
 		else:
-			try: #Todo: This code on macos fail... need check why
+			try: #This code can fail in some unixes or if locale are not correctly set in profile
 				KyssModule.lang = locale.getdefaultlocale()[0]
 			except:
 				KyssModule.lang = KyssModule.langs["default"]
 
 		if not KyssModule.lang in KyssModule.langs:
 			KyssModule.lang = KyssModule.langs["default"]
-		print(KyssModule.lang)
+		self.log("Selected lang: "+KyssModule.lang)
 		return KyssModule.lang
 
 	def setWindow(self, window):
