@@ -263,9 +263,9 @@ class kyssApp(KyssModule):
 			width, height = min_width, min_height
 		
 		width = round(float(width))
-		height = round(float(width))
+		height = round(float(height))
 		min_width = round(float(min_width))
-		min_height = round(float(min_width))
+		min_height = round(float(min_height))
 
 		self.log("Create WebView...")
 		try:
