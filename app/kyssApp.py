@@ -144,9 +144,15 @@ class kyssApp(KyssModule):
 
 	def call_Refresh(self):
 		if KyssModule.window._is_http_server:
-			KyssModule.base_url = KyssModule.webview.window.resolve_url("file://", should_serve=True)+"/"
+			if platform.system() ==  "Darwin":
+				KyssModule.base_url = KyssModule.webview.window.resolve_url("file://", should_serve=True)+"app/"
+			else:
+				KyssModule.base_url = KyssModule.webview.window.resolve_url("file://", should_serve=True)+"/"
 		else:
-			KyssModule.base_url = ""
+			if platform.system() ==  "Darwin":
+				KyssModule.base_url = "app/"
+			else:
+				KyssModule.base_url = ""
 		
 		self.getHtmlZonesAndCss()
 		zones_html = self.zones
