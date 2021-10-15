@@ -192,10 +192,16 @@ class kyssApp(KyssModule):
 		self.callE("menu-"+self.selectedMenu, "classList.add(\"selected\")")
 
 	def call_Refresh(self):
-		if KyssModule.main_window._is_http_server:
-			KyssModule.base_url = KyssModule.webview.window.resolve_url("file://", should_serve=True)+"/"
+		if KyssModule.window._is_http_server:
+			if platform.system() ==  "Darwin":
+				KyssModule.base_url = KyssModule.webview.window.resolve_url("file://", should_serve=True)+"app/"
+			else:
+				KyssModule.base_url = KyssModule.webview.window.resolve_url("file://", should_serve=True)+"/"
 		else:
-			KyssModule.base_url = ""
+			if platform.system() ==  "Darwin":
+				KyssModule.base_url = "app/"
+			else:
+				KyssModule.base_url = ""
 		
 		self.getHtmlZonesAndCss()
 		zones_html = self.zones
@@ -341,12 +347,17 @@ class kyssApp(KyssModule):
 			width, height = size.split("x")
 		else:
 			width, height = min_width, min_height
+		
+		width = round(float(width))
+		height = round(float(width))
+		min_width = round(float(min_width))
+		min_height = round(float(min_width))
 
 		self.log("Create WebView...")
 		try:
-			self.window = webview.create_window(params["name"], icon="data"+os.sep+"icon", js_api=self, width=int(width), height=int(height), min_size=(int(min_width), int(min_height)))
+			window = webview.create_window(params["name"], icon="data"+os.sep+"icon", js_api=self, width=width, height=height, min_size=(min_width, min_height))
 		except:
-			self.window = webview.create_window(params["name"], js_api=self, width=int(width), height=int(height), min_size=(int(min_width), int(min_height)))
+			window = webview.create_window(params["name"], js_api=self, width=width, height=height, min_size=(min_width, min_height))
 
 		self.initWebview(webview, self.window)
 		messageThread = threading.Thread(target=self.printMessagesFromQueue)
