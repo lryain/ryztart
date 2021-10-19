@@ -15,7 +15,7 @@ cn $Cyan "Updating pip..."
 pip install -U pip > /dev/null
 c $Green "OK"
 
-c $Cyan "Installaing generic dev packages..."
+c $Cyan "Installing generic dev packages..."
 
 for package in $(cat kyss/dist/requirements-dev.txt)
 do
@@ -32,7 +32,6 @@ then
 		c $Green "  $package"
 		pip install -U $package > /dev/null
 	done
-fi
 else
 	c $Cyan "Installing linux dev packages..."
 
