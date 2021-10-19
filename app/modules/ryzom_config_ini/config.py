@@ -462,7 +462,7 @@ class RyzomConfigIni(KyssModule):
 		for found_profile in found_profiles:
 			self.selected_profiles[found_profile["__id__"]] = found_profile
 			if p.isdir(self.ryzom_roaming_path+os.sep+found_profile["folder"]):
-				found_profile["folder_link?"] = {"folder": self.esc(self.ryzom_roaming_path+os.sep+found_profile["folder"]), "name": found_profile["folder"]}
+				found_profile["folder_link?"] = {"folder": self.posixPath(self.ryzom_roaming_path)+"/"+found_profile["folder"], "name": found_profile["folder"]}
 				found_profile["domain"] = self.getDomainFromClientCfg(self.ryzom_roaming_path+os.sep+found_profile["folder"]+os.sep+"client.cfg")
 			else:
 				found_profile["folder_break?"] = {"name": found_profile["folder"]}
@@ -485,7 +485,7 @@ class RyzomConfigIni(KyssModule):
 
 		content = self.getTemplateV2(
 			"found_profiles",
-			{	"profiles_location": self.esc(self.ryzom_roaming_path),
+			{	"profiles_location": self.posixPath(self.ryzom_roaming_path),
 				"profiles": profiles_html,
 				"profiles_infos" : self._("profiles_infos").replace("\n", "<br />")})
 		self.setZone("main", self.getTemplateV2("configuration", {"selected_profiles": "selected", "content": content}))
@@ -533,7 +533,7 @@ class RyzomConfigIni(KyssModule):
 				continue
 			found_shortcut["shard"] = profile_shard
 			if p.isdir(self.ryzom_roaming_path+os.sep+profile_folder):
-				found_shortcut["folder_link?"] = {"folder": self.esc(self.ryzom_roaming_path+os.sep+profile_folder), "name": profile_name}
+				found_shortcut["folder_link?"] = {"folder": self.posixPath(self.ryzom_roaming_path)+"/"+profile_folder, "name": profile_name}
 				found_shortcut["domain"] = self.getDomainFromClientCfg(self.ryzom_roaming_path+os.sep+profile_folder+os.sep+"client.cfg")
 			else:
 				found_shortcut["folder_break?"] = {"name": profile_name}

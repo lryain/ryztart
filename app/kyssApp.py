@@ -35,9 +35,10 @@ import webview
 import platform
 import threading
 import subprocess
-from pathlib import Path
-from kyssModule import KyssModule
 from importlib import import_module
+from pathlib import Path, PurePosixPath, PureWindowsPath
+
+from kyssModule import KyssModule
 
 class kyssApp(KyssModule):
 	dom_ready = False
@@ -234,7 +235,7 @@ class kyssApp(KyssModule):
 		elif platform.system() == "Linux":
 			subprocess.run(["xdg-open", path])
 		else:
-			subprocess.run(["explorer", path])
+			subprocess.run(["explorer", str(Path(path))])
 	
 	def call_SetLang(self, lang):
 		KyssModule.lang = lang

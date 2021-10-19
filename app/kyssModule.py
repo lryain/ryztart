@@ -39,7 +39,9 @@ import appdirs
 import urllib3
 import certifi
 import chevron
+import platform
 import traceback
+from pathlib import Path, PureWindowsPath, PurePosixPath
 
 from kyssUtils import KyssUtils
 from kyssConfigIni import KyssConfigIni
@@ -290,6 +292,11 @@ class KyssModule:
 
 	def esc(self, string):
 		return string.replace("\\", "\\\\")
+
+	def posixPath(self, path):
+		if platform.system() == "Windows":
+			return PureWindowsPath(path).as_posix()
+		return path
 
 	def getUsedZones(self):
 		return ()
