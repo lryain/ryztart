@@ -1,6 +1,31 @@
 #!/usr/bin/env bash
+########################################################################
+#     ┏┓┏━┓━━━━━━━━━━━━━
+#     ┃┃┃┏┛━━━━━━━━━━━━━
+#     ┃┗┛┛━┏┓━┏┓┏━━┓┏━━┓
+#     ┃┏┓┃━┃┃━┃┃┃━━┫┃━━┫
+#     ┃┃┃┗┓┃┗━┛┃┣━━┃┣━━┃
+#     ┗┛┗━┛┗━┓┏┛┗━━┛┗━━┛
+#     ━━━━━┏━┛┃━━━━━━━━━
+#     ━━━━━┗━━┛━━━━━━━━━
+#     
+# This file is part of the Kyss project (https://gitlab.com/ulukyn/kyss).
+# Copyright (c) 2020 Nuno Gonçalves (Ulukyn).
+# 
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, version 3.
+#
+# This program is distributed in the hope that it will be useful, but
+# WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+# General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program. If not, see <http://www.gnu.org/licenses/>.
+#
 
-source kyss/dev/linux/utils.sh
+source kyss/dev/unix/utils.sh
 
 header
 
@@ -14,7 +39,7 @@ function display_action_help {
 
 if [[ ! -e config.sh ]]
 then
-	c $Black$OnRed"Warning!!! Missing config.sh. Please answer the questions to generate them"
+	c $Black$OnRed "Warning!!! Missing config.sh. Please answer the questions to generate them"
 	echo ""
 	c $Cyan "What the name of your app (default are kyssapp.py)?"
 	read appname
@@ -39,12 +64,10 @@ then
 	
 	if [[ $option == "linux" ]]
 	then
-		bash kyss/dist/linux/build.sh x86_64
-		#bash kyss/dist/linux/build.sh i686
+		bash kyss/dist/linux/build.sh
 	elif [[ $option == "windows" ]]
 	then
-		bash kyss/dist/windows/build.sh amd64
-		#bash kyss/dist/windows/build.sh win32
+		bash kyss/dist/windows/build.sh
 	else
 		display_action_help
 		c $Cyan " - linux  " $White "Build a package for Linux (.zip)"
@@ -53,8 +76,7 @@ then
 
 elif [[ $action == "env" ]]
 then
-	#bash kyss/dev/linux/prepare_env.sh
-	bash kyss/dev/linux/create_env.sh
+	bash kyss/dev/unix/create_env.sh
 else
 	c $Black$OnYellow  "Usage: $0 <action> <option>"
 	c $Yellow "List of actions :"

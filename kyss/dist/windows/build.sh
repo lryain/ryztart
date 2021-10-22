@@ -1,68 +1,93 @@
-#!/bin/bash
-
+#!/usr/bin/env bash
+########################################################################
+#     ┏┓┏━┓━━━━━━━━━━━━━
+#     ┃┃┃┏┛━━━━━━━━━━━━━
+#     ┃┗┛┛━┏┓━┏┓┏━━┓┏━━┓
+#     ┃┏┓┃━┃┃━┃┃┃━━┫┃━━┫
+#     ┃┃┃┗┓┃┗━┛┃┣━━┃┣━━┃
+#     ┗┛┗━┛┗━┓┏┛┗━━┛┗━━┛
+#     ━━━━━┏━┛┃━━━━━━━━━
+#     ━━━━━┗━━┛━━━━━━━━━
+#     
+# This file is part of the Kyss project (https://gitlab.com/ulukyn/kyss).
+# Copyright (c) 2020 Nuno Gonçalves (Ulukyn).
+# 
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, version 3.
+#
+# This program is distributed in the hope that it will be useful, but
+# WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+# General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program. If not, see <http://www.gnu.org/licenses/>.
+#
 # ###
 # This script will generate the installation packages (an installer.exe) for Windows systems from Linux
-# The only accepted parameter are : 32 or amd64
 # ###
 
+source kyss/dev/linux/utils.sh
 source kyss/dist/windows/config.sh
 source dist/build-config.sh
 
-MODE=$1
 KYSS=kyss/dist/windows
 Package_name=$(capitalize_first ${PACKAGE_NAME})
 
+mkdir -p build
 cd build 
 
-
-# rm "/home/ulukyn/.wine/drive_c/users/ulukyn/Local Settings/Application Data/pip/" -rf
-echo "Downloading https://www.python.org/ftp/python/${PYTHON_FULL_VERSION}/python-${PYTHON_FULL_VERSION}-embed-${MODE}.zip"
-curl https://www.python.org/ftp/python/${PYTHON_FULL_VERSION}/python-${PYTHON_FULL_VERSION}-embed-${MODE}.zip --output python.zip
+c $Black$OnYellow "-= CREATING PYTHON FOLDER =-"
+cn $Cyan "Downloading https://www.python.org/ftp/python/${PYTHON_FULL_VERSION}/python-${PYTHON_FULL_VERSION}-embed-amd64.zip..."
+curl -s https://www.python.org/ftp/python/${PYTHON_FULL_VERSION}/python-${PYTHON_FULL_VERSION}-embed-amd64.zip -o python.zip
+c $Green "OK"
 
 rm -rf python
 mkdir python
 cd python
-ls ..
-unzip ../python.zip
+
+cn $Cyan "Unziping python.zip..."
+unzip -q ../python.zip
+c $Green "OK"
+
+cn $Cyan "Adding python"${PYTHON_VERS}".zip to python${PYTHON_VERS}._pth ..."
 echo "python"${PYTHON_VERS}".zip
 .
 
 # Uncomment to run site.main() automatically
 import site
 " > python${PYTHON_VERS}._pth
+c $Green "OK"
 
-curl https://bootstrap.pypa.io/get-pip.py -o get-pip.py
+c $Black$OnYellow "-= INSTALLING PIP =-"
 
-echo "wine python.exe get-pip.py"
-#~/.PlayOnLinux/wine/linux-amd64/5.16/bin/wine python.exe get-pip.py
-wine python.exe get-pip.py
+c $Cyan "Installing pip ..."
+curl -s https://bootstrap.pypa.io/get-pip.py -o get-pip.py
+wine python.exe get-pip.py 2> /dev/null
+c $Green "OK"
 
 CURRENT_PATH=$(pwd)
-echo "wine python.exe -m pip install --target ${CURRENT_PATH}/Lib/site-packages -r ../../kyss/dist/requirements.txt"
-#~/.PlayOnLinux/wine/linux-amd64/5.16/bin/wine python.exe -m pip install --target ${CURRENT_PATH}/Lib/site-packages --upgrade -r ../../kyss/dist/requirements.txt
-wine python.exe -m pip install --target ${CURRENT_PATH}/Lib/site-packages --upgrade -r ../../kyss/dist/requirements.txt
-#~/.PlayOnLinux/wine/linux-amd64/5.16/bin/wine python.exe -m pip install --target ${CURRENT_PATH}/Lib/site-packages --upgrade -r ../../kyss/dist/windows/requirements.txt
-wine python.exe -m pip install --target ${CURRENT_PATH}/Lib/site-packages --upgrade -r ../../kyss/dist/windows/requirements.txt
+c $Black$OnYellow "-= INSTALLING COMMON PACKAGES =-"
+wine python.exe -m pip install --target ${CURRENT_PATH}/Lib/site-packages --upgrade -r ../../kyss/dist/requirements.txt 2> /dev/null
+c $Black$OnYellow "-= INSTALLING WINDOWS PACKAGES =-"
+wine python.exe -m pip install --target ${CURRENT_PATH}/Lib/site-packages --upgrade -r ../../kyss/dist/windows/requirements.txt 2> /dev/null
 
 cd ..
 rm -rf APP
 mkdir APP
+
+c $Black$OnYellow "-= CREATING START EXE =-"
+makensis -NOCD -DGenericProduct=${Package_name} -DExecutable=${Package_name}.exe ../${KYSS}/nsis/start.nsi
+mv ${Package_name}.exe APP
+
+c $Black$OnYellow "-= CREATING INSTALL EXE =-"
 mv python APP/python
 cp -r ../app APP
 cp ../${PACKAGE_NAME}.py APP
 cp ../${KYSS}/bin/zenity.exe APP
-
-makensis -NOCD -DGenericProduct=${Package_name} -DExecutable=${Package_name}.exe ../${KYSS}/nsis/start.nsi
-mv ${Package_name}.exe APP
-#cp ../${KYSS}/bin/MicrosoftEdgeWebview2Setup.exe APP
 makensis -NOCD -DGenericProduct=${Package_name} -DExecutable=${Package_name} -DDataDir=../${KYSS}/nsis/ ../${KYSS}/nsis/install.nsi
 
-### AD
-#cd APP
-#7z a -m0=lzma ../ryztart_installer.7z *
-#cd ..
+cp ${Package_name}Installer.exe ../dist/
 
-#cat ../${KYSS}/bin/7zsd_LZMA_Dialogs_i386.sfx ../${KYSS}/nsis/config.txt ryztart_installer.7z > ryztart_installer_${MODE}.exe
-
-cp ${Package_name}Installer.exe ~/Cloud
-cp ${Package_name}Installer.exe /media/WebMe/www/me/www/ryztart_installer_amd64.exe
+c $Black$OnGreen "-= DONE ! =-"

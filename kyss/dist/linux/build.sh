@@ -94,7 +94,5 @@ cp ../${KYSS}/bin/installer Install\ ${Package_name}
 cd ..
 tar cvjf ryzom_installer_linux.tar.bz2 ${PACKAGE_NAME}_installer
 
-### Execute custom script
-bash ../dist/post-build-linux.sh $MODE
 
 
