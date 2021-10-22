@@ -20,7 +20,7 @@ It is quite possible to launch Ryztart from a git clone. The following section p
 Setting up a development environment for Ryztart is very simple.\
 If you want to develop Ryztart or a module you have to start from the test branch ```git checkout test``` otherwise stay on the main branch.\
 Once the code is up to date, install the virtual python environment with the command ```./dev.sh env```.\
-Then launch Ryztart with the command ```./dev.sh run```.\
+Then launch Ryztart with the command ```./dev.sh run```.
 
 ### Adding a module
 To add a module in the current test version, you just have to create a folder in app/modules.\
