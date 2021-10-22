@@ -8,8 +8,11 @@ Ryztart is coded in python using the Kyss framework (for the moment, Kyss and Ry
 
 Kyss offers utility classes to manage the whole application and tools to create packages for Linux, Windows and MacOS.
 For MacOS, Kyss uses py2app
+
 For Linux and Windows, Kyss generates itself a package
+
 Linux and Windows can be generated from Linux
+
 Eventually, the MacOS package will also be generated from Linux
 
 ### Install Ryztart
