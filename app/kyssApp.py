@@ -195,7 +195,7 @@ class kyssApp(KyssModule):
 		self.callE("menu-"+self.selectedMenu, "classList.add(\"selected\")")
 
 	def call_Refresh(self):
-		if KyssModule.window._is_http_server:
+		if KyssModule.main_window._is_http_server:
 			if platform.system() ==  "Darwin":
 				KyssModule.base_url = KyssModule.webview.window.resolve_url("file://", should_serve=True)+"app/"
 			else:
@@ -362,6 +362,7 @@ class kyssApp(KyssModule):
 		except:
 			window = webview.create_window(params["name"], js_api=self, width=width, height=height, min_size=(min_width, min_height))
 
+		self.window = window
 		self.initWebview(webview, self.window)
 		messageThread = threading.Thread(target=self.printMessagesFromQueue)
 		messageThread.start()

@@ -184,7 +184,6 @@ class KyssModule:
 
 		if not KyssModule.lang in KyssModule.langs:
 			KyssModule.lang = KyssModule.langs["default"]
-		self.log("Selected lang: "+KyssModule.lang)
 		return KyssModule.lang
 
 	def setWindow(self, window):
@@ -375,7 +374,6 @@ class KyssModule:
 	def getElements(self, search):
 		for window in self.windows:
 			if window.evaluate_js("document.hasFocus()"):
-				self.warning(window.uid)
 				return window.get_elements(search)
 
 	def getElementName(self, element):
@@ -384,7 +382,8 @@ class KyssModule:
 		return element
 
 	def getE(self, name, value=""):
-		e = self.getElements("#"+self.getElementName(name))
+		e = "#"+self.getElementName(name)
+		e = self.getElements(e)
 		if e:
 			if value:
 				if value in e[0]:
