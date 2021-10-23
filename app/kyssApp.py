@@ -62,21 +62,18 @@ class kyssApp(KyssModule):
 		KyssModule.main_window = window
 
 	def loadModules(self):
-		self.log("Load Modules:")
 		KyssModule.modules["app"] = self
 		KyssModule.setApp(self, self.webview)
 		self.getTranslations("app")
 
 		for (_, name, _) in pkgutil.iter_modules(["modules/"]):
 			if name != "module" and name != "app":
-				self.log("  "+name)
+				self.log("Loading module "+name)
 				module = import_module(name, package=__name__)
 				name = name.lower()
 				if hasattr(module, "instance"):
 					KyssModule.modules[name] = module.instance
 					KyssModule.modules[name].setWindow(KyssModule.main_window)
-
-	
 
 	def stopModules(self):
 		for name, module in KyssModule.modules.items():
@@ -288,6 +285,7 @@ class kyssApp(KyssModule):
 			self.showModulesInZone("main", modules)
 			
 			for key in modules:
+				self.log("setup {}".format(key))
 				self.getModule(key).setup()
 	
 	def call_ShowUrlInNewWindow(self, url):

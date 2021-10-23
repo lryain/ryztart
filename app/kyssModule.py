@@ -134,6 +134,8 @@ class KyssModule:
 				self.k.error(text, module, function, tb)
 			elif scope == "warning":
 				self.k.warning(text, module, function, tb)
+			elif scope == "tb":
+				self.k.tb(text, module)
 			else:
 				self.k.log(text, module, function, tb)
 
@@ -238,14 +240,15 @@ class KyssModule:
 		KyssModule.loadConfig()
 		KyssModule.getLang()
 		if force or not module in KyssModule.translations:
-			self.log("Loading i18n ({}) for module : {}".format(KyssModule.lang, module))
+			translations = {}
+			self.log("Loading i18n ({}) for module {}".format(KyssModule.lang, module))
 			tr_file = "data/i18n/{}/{}.data".format(KyssModule.lang, module)
 			if os.path.isfile(tr_file):
 				with open(tr_file) as f:
-					KyssModule.translations[module] = json.loads(f.read())
-					return KyssModule.translations[module]
-		else:
-			return KyssModule.translations[module]
+					translations = json.loads(f.read())
+			KyssModule.translations[module] = translations
+		
+		return KyssModule.translations[module]
 		return {}
 
 	def reloadTranslations(self):
@@ -382,8 +385,7 @@ class KyssModule:
 		return element
 
 	def getE(self, name, value=""):
-		e = "#"+self.getElementName(name)
-		e = self.getElements(e)
+		e = self.getElements("#"+self.getElementName(name))
 		if e:
 			if value:
 				if value in e[0]:
@@ -396,9 +398,12 @@ class KyssModule:
 			return ()
 
 	def setE(self, element, html):
-		js = r"""let div = document.getElementById("%s")
+		js = r"""let name = "%s"
+		let div = document.getElementById(name)
 		if (div != undefined) {
 			div.innerHTML = "%s"
+		} else {
+			alert("Not found: "+name)
 		}
 		 """ % (self.getElementName(element), html.replace("\"", "\\\"").replace("\n", ""))
 		self.eval(js)
@@ -586,4 +591,4 @@ class KyssModule:
 		KyssModule.messagesQueue.put(("warning", self.id, text, traceback.format_stack()[-2].strip().split("\n")[0].split(" ")[-1], traceback.format_exc()))
 	
 	def tb(self):
-		KyssModule.messagesQueue.put(("log", self.id, "\n".join(traceback.format_stack()), traceback.format_stack()[-2].strip().split("\n")[0].split(" ")[-1], traceback.format_exc()))
+		KyssModule.messagesQueue.put(("tb", self.id, "\n"+"".join(traceback.format_stack()), "", ""))

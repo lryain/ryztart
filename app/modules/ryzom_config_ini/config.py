@@ -126,6 +126,9 @@ class RyzomConfigIni(KyssModule):
 		return self.servers
 
 	def getProfilesFromIni(self, skip_no_shortcuts=False):
+		if self.profiles:
+			return self.profiles
+		
 		self.profiles = {}
 		sections = self.config.getSections()
 		shortcuts = {}
@@ -136,7 +139,7 @@ class RyzomConfigIni(KyssModule):
 					shortcuts[profile] = 0
 				shortcuts[profile] += 1
 
-		
+		domains = {}
 		for section in sections:
 			if section[:8] == "profile_":
 				profile = dict(self.config.get(section))
@@ -144,9 +147,14 @@ class RyzomConfigIni(KyssModule):
 					self.config.remove(section)
 					self.config.save()
 					continue
-					
-				domain = self.getDomainFromClientCfg(self.ryzom_roaming_path+os.sep+profile["folder"]+os.sep+"client.cfg")
-				self.log("Domain found at {} = {}".format(profile["folder"], domain))
+
+				p_folder = profile["folder"]
+				if not p_folder in domains:
+					domain = self.getDomainFromClientCfg(os.path.join(self.ryzom_roaming_path, p_folder, "client.cfg"))
+					domains[p_folder] = domain
+					self.log("Domain found at {} = {}".format(profile["folder"], domain))
+
+				domain = domains[p_folder]
 				if not domain:
 					if "shard" in profile:
 						shard = profile["shard"]
@@ -160,15 +168,11 @@ class RyzomConfigIni(KyssModule):
 					if "shard" in profile and shard != profile["shard"]:
 						self.updateShardInProfile(shard, profile["folder"]);
 
-				#if skip_no_shortcuts and (not section in shortcuts or shortcuts[section] == 0):
-				#	continue
-
 				if not shard in self.profiles:
 					self.profiles[shard] = {}
 				
 				self.profiles[shard][section] = (profile["name"], profile["folder"], shard)
-		self.log("Found profiles: {}".format(self.profiles))
-		self.log("USER INFOS : {}".format(self.userInfos))
+
 		for shard in ("Atys", "Yubo", "Gingo"):
 			if shard.lower() in self.userInfos and "name" in self.userInfos:
 				name = "profile_"+shard+"_"+self.userInfos["name"]
@@ -179,6 +183,7 @@ class RyzomConfigIni(KyssModule):
 					for pid, profile in self.profiles[shard].items():
 						if len(profile) > 2 and profile[2] == shard:
 							use_profile = pid
+						self.log("Check {} == {}".format(pid, name))
 						self.log("Check {} == {}".format(pid, name))
 						if pid == name:
 							add_profile = False
@@ -196,9 +201,14 @@ class RyzomConfigIni(KyssModule):
 			elif shard == "Atys":
 				if not shard in self.profiles:
 					self.profiles[shard] = {}
-				folder = self.addDefaultProfile("atys", "Atys", shard)
-				self.profiles[shard]["atys"] = ("Atys", folder, shard)
-		self.log("Found profiles: {}".format(self.profiles))
+					folder = self.addDefaultProfile("atys", "Atys", shard)
+					self.profiles[shard]["atys"] = ("Atys", folder, shard)
+		
+		for shard, profiles in self.profiles.items():
+			self.log("Profiles in shard === {} ===".format(shard))
+			for profile in profiles.values():
+				self.log("\t"+profile[0])
+		
 		return self.profiles
 
 	def getShortcutsFromIni(self, filter_profile="", filter_shard="", skip_disabled=False):
@@ -812,8 +822,6 @@ class RyzomConfigIni(KyssModule):
 		profiles = self.getProfilesFromIni()
 		self.log("Getting shortcuts...")
 		shortcuts = self.getShortcutsFromIni()
-		self.log("We have {} servers:\n{} {}".format(len(servers), self.color("cyan"), servers))
-		self.log("We have {} profiles:\n{} {}".format(len(profiles), self.color("cyan"), profiles))
 		
 		if display == "servers":
 			self.call_DisplayConfigServers()
