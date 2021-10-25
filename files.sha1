@@ -1,4 +1,4 @@
-5f0049429eb41c52d5fc253e4cad6b8380497c09 data/app.ini
+b1e73b448926446141a88ade167b374581998f79 data/app.ini
 2b06c9567509513e4c849e13abc22d76450ef602 data/bg/1.jpg
 f431229597d670c104bc38d5fee1cdb0ac1c6453 data/bg/2.jpg
 f2c5bd04ed420817dd7c1f3d4419c13c9f4a3e9f data/bg/3.jpg
@@ -73,7 +73,6 @@ ab0d89db7227417a1c15135708c5954ed9f1bc1b data/icons/tick_off.png
 9707ddd08243c00f22443805bfa6a85b9b9df92e data/modern-wizard.bmp
 1b336b60d6775e3ece62033da86512d107c5eaa5 data/pub.pem
 3c7682ffbce83a87f2a051e6ae6fb4b2fc1858be data/Ryztart.ico
-22d71cd3a11a466b3aa31e621c9b09e8a11cc8e4 data/template.desktop
 3587b6541ac6f2c3c20f33e751d5d1840861b9ff data/Uninstall.ico
 da39a3ee5e6b4b0d3255bfef95601890afd80709 __init__.py
 f14b15db40a33d7dbc095f939499b00384f1e20c kyssApp.py
@@ -114,6 +113,8 @@ c5f30dbb2c5cf62099d8e4a9dfeac7745aab3238 modules/ryzom_installer/installer.py
 ef1761c8a56829777b74d201e82dc83b5f608461 modules/ryzom_installer/libopenal.so.1.x86_64
 68d6bd499f193b45872a14c3aceb6645b401b318 modules/ryzom_installer/main.css
 83d42c5700eb1b310f8cd9390b43ae5424b97fc1 modules/ryzom_installer/main.html
+d0164c041707f297a73abb9ea854111953e99cf1 modules/ryzom_installer/msvcp120.dll
+62cb65a1d79e2c5ada0c7bfc04c18693567c90d0 modules/ryzom_installer/msvcr120.dll
 54db6fa08064bff0086cf32b6e2b0b998f6358df modules/ryzom_installer/not_valid_path.html
 41cb00f543bc6d4d063c029c72d8c4dd9210ec21 modules/ryzom_installer/profiles.html
 3d1a6ed114ab2d81eb4dbcf3a2145dc0a5ab4ae7 modules/ryzom_installer/progression.html
