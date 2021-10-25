@@ -1,4 +1,4 @@
-data/app.ini 1143 1635200975
+data/app.ini 1143 1635201195
 data/bg/1.jpg 284878 1626699149
 data/bg/2.jpg 287015 1626699149
 data/bg/3.jpg 143503 1626699149
@@ -108,7 +108,7 @@ modules/ryzom_content_manager/main.css 145 1626707480
 modules/ryzom_content_manager/menu.html 1028 1626707480
 modules/ryzom_installer/header.html 1575 1634281677
 modules/ryzom_installer/__init__.py 62 1623961016
-modules/ryzom_installer/installer.py 36089 1635200943
+modules/ryzom_installer/installer.py 36051 1635201184
 modules/ryzom_installer/libopenal.so.1.i386 972872 1623961016
 modules/ryzom_installer/libopenal.so.1.x86_64 364720 1623961016
 modules/ryzom_installer/main.css 3489 1634281677
