@@ -349,7 +349,7 @@ class RyzomConfigIni(KyssModule):
 			root_location = self.ryzom_roaming_path+os.sep+"Ryzom"+os.sep+"ryzom_live"
 			
 		RyzomCfg = self.getModule("ryzom_cfg")
-		cfg = RyzomCfg.getCfg(k.join(self.ryzom_roaming_path, folder, "client.cfg"), k.join(root_location, "client_default.cfg"))
+		cfg = RyzomCfg.getCfg(k.join(self.ryzom_roaming_path, folder, "client.cfg"), k.join(root_location, "client_default.cfg"), True)
 		cfg.set("LanguageCode", lang)
 		cfg.save()
 
