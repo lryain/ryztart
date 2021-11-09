@@ -158,11 +158,13 @@ class RyzomCfgFile(KyssModule):
 class RyzomCfg(KyssModule):
 	_configs = {}
 	
-	def getCfg(self, filename, rootConfigFilename=""):
-		if not filename in RyzomCfg._configs:
+	def getCfg(self, filename, rootConfigFilename="", force=False):
+		if not filename in RyzomCfg._configs or force:
 			RyzomCfg._configs[filename] = RyzomCfgFile(filename, rootConfigFilename)
+		
 		if rootConfigFilename != "":
 			RyzomCfg._configs[filename].rootconfig = rootConfigFilename
+		
 		return RyzomCfg._configs[filename]
 		
 		
