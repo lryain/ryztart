@@ -462,7 +462,7 @@ class RyzomClientInstaller(KyssModule):
 						unpack_to = unpack_files[filename]
 					
 					if not p.isfile(destination_file):
-						self.log("File not found")
+						self.log("File not found : {}".format(destination_file))
 						patches_to_do.append([filename, [], versions[-1], unpack_to])
 					else:
 						stats = os.stat(destination_file)
@@ -581,8 +581,7 @@ class RyzomInstaller(KyssModule):
 		return {"header": 1, "main": 500, "menu": 100}
 
 	def setWindow(self, window):
-		self.windows.append(window)
-		self.window = window
+		KyssModule.setWindow(self, window)
 		self.clientInstaller.setWindow(window)
 
 	def getRunningClients(self):

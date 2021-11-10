@@ -189,11 +189,13 @@ class KyssModule:
 		return KyssModule.lang
 
 	def setWindow(self, window):
-		self.windows.append(window)
+		if not window in self.windows:
+			self.windows.append(window)
 		self.window = window
 
 	def removeWindow(self, window):
-		self.windows.remove(window)
+		if window in self.windows:
+			self.windows.remove(window)
 		self.window = self.windows[-1]
 	
 	def setup(self):
@@ -359,13 +361,20 @@ class KyssModule:
 
 		for i in range(len(self.windows)):
 			window = self.windows[i]
+			if not window:
+				continue
 			try:
 				window.evaluate_js(js)
 			except KeyError as e:
 				# Window dont exists anymore
-				del(self.windows[i])
+				self.windows[i] = None
 			except Exception as e:
 				self.error(e)
+		
+		# clean windows
+		for i in range(len(self.windows)):
+			if not self.windows[i]:
+				del(self.windows[i])
 	
 	def getModule(self, name):
 		if name in KyssModule.modules:
@@ -428,12 +437,12 @@ class KyssModule:
 
 
 	def addToE(self, element, html):
-		js = r"""let div = document.getElementById("%s")
+		js = r"""let div = document.getElementById("{}")
 		if (div != undefined)
-			div.innerHTML += "%s"
+			div.innerHTML += "{}"
 		else
 			console.log("is undefined")
-		 """ % (self.getElementName(element), html.replace("\"", "\\\"").replace("\n", ""))
+		 """.format(self.getElementName(element), html.replace("\"", "\\\"").replace("\n", ""))
 		self.eval(js)
 	
 	def prependToE(self, element, html):
