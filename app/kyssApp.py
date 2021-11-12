@@ -193,12 +193,12 @@ class kyssApp(KyssModule):
 
 	def call_Refresh(self):
 		if KyssModule.main_window._is_http_server:
-			if platform.system() ==  "Darwin":
+			if platform.system() ==  "Darwin" and not os.path.isdir(".."+os.sep+".git"):
 				KyssModule.base_url = KyssModule.webview.window.resolve_url("file://", should_serve=True)+"app/"
 			else:
 				KyssModule.base_url = KyssModule.webview.window.resolve_url("file://", should_serve=True)+"/"
 		else:
-			if platform.system() ==  "Darwin":
+			if platform.system() ==  "Darwin" and not os.path.isdir(".."+os.sep+".git"):
 				KyssModule.base_url = "app/"
 			else:
 				KyssModule.base_url = ""
