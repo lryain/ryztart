@@ -125,12 +125,10 @@ class Kyss:
 		self.initModule(local_updater_count)
 
 	def initModule(self, local_updater_count):
-		if self.kyssModule:
-			importlib.reload(self.kyssModule)
-		else:
-			self.kyssModule = importlib.import_module("kyssModule", package=__name__)
+		if "kyssModule" in sys.modules:
+			del sys.modules["kyssModule"]
 
-		KyssModule = self.kyssModule.KyssModule
+		from kyssModule import KyssModule
 		from kyssUtils import KyssUtils
 		k = KyssUtils()
 		
