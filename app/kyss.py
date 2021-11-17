@@ -118,6 +118,10 @@ class Kyss:
 			if not n in self.params:
 				self.params[n] = v
 		
+		self.argparser.add_argument("--install", type=int, choices=[0, 1], help="start installation process if enabled", default=0)
+		self.args = self.argparser.parse_args()
+
+		self.initModule(local_updater_count)
 
 	def initModule(self, local_updater_count):
 		from kyssModule import KyssModule
@@ -142,9 +146,6 @@ class Kyss:
 		else:
 			KyssModule.getLang()
 
-		self.argparser.add_argument("--install", type=int, choices=[0, 1], help="start installation process if enabled", default=0)
-
-		self.args = self.argparser.parse_args()
 		KyssModule.args = self.args
 
 	def update(self):
