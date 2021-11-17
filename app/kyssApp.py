@@ -73,10 +73,7 @@ class kyssApp(KyssModule):
 				name = name.lower()
 				if hasattr(module, "instance"):
 					KyssModule.modules[name] = module.instance
-					try:
-						KyssModule.modules[name].setWindow(KyssModule.main_window)
-					except:
-						KyssModule.window = window
+					KyssModule.modules[name].setWindow(KyssModule.main_window)
 
 	def stopModules(self):
 		for name, module in KyssModule.modules.items():

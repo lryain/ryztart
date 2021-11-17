@@ -1,4 +1,4 @@
-c986ba6c2c342d5650c50d0b795af00223c9acab data/app.ini
+aadf24dbb4e605a54533c439de503ecadfcd36fa data/app.ini
 2b06c9567509513e4c849e13abc22d76450ef602 data/bg/1.jpg
 f431229597d670c104bc38d5fee1cdb0ac1c6453 data/bg/2.jpg
 f2c5bd04ed420817dd7c1f3d4419c13c9f4a3e9f data/bg/3.jpg
@@ -18,7 +18,6 @@ e4e9c73d638dc8444a3ca643ecc7b6c74633399b data/i18n/de/kyss_installer_linux.data
 df219612bb471196d840c2250d140deaf155e003 data/i18n/de/ryzom_content_manager.data
 c777b03c032b665b9267538b47b644b4a43ed327 data/i18n/de/ryzom_installer.data
 fa513d2754968f743d4614ac9941bd5c2ba18175 data/i18n/de/ryzom_mods.data
-6f6c08093de1842fba277d30854e5c14dc8c04b7 data/i18n/de/ryzom_settings.data
 bf21a9e8fbc5a3846fb05b4fa0859e0917b2202f data/i18n/de/ryzzom_config_ini.data
 d9d2eada81c63a7140d646c7a49307f9bacb5052 data/i18n/en/app.data
 394ba4448d328b45541be586de4a47f67d6d765d data/i18n/en/kyss_installer_linux.data
@@ -36,7 +35,6 @@ fa40efe0e4833f186b290e0770bb5343fedcb8ff data/i18n/es/ryzom_config_ini.data
 31f31472941c2d42ad5bf681bd2acbc07dff8605 data/i18n/es/ryzom_content_manager.data
 719e0525bde3e5886ae42dcd3a6190b3a81d31e8 data/i18n/es/ryzom_installer.data
 2c21f3df7f338d72cc37bc943024ab0a164fd43c data/i18n/es/ryzom_mods.data
-6f6c08093de1842fba277d30854e5c14dc8c04b7 data/i18n/es/ryzom_settings.data
 bf21a9e8fbc5a3846fb05b4fa0859e0917b2202f data/i18n/es/ryzzom_config_ini.data
 d654f88f4862d068e1b2c11254ae570622ddcdfd data/i18n/fr/app.data
 942dcc8c34495b8cae7f9a33b38d25fde2648f6e data/i18n/fr/kyss_installer_linux.data
@@ -45,7 +43,6 @@ d9eb0c4f1f81ab4c3c59e4b51ef9473ca11e94f0 data/i18n/fr/ryzom_config_ini.data
 8436bf3f4193f027a716311a32afe8f732c4dd1a data/i18n/fr/ryzom_content_manager.data
 59fcd674c077803c16f3239f85f53222548a4dce data/i18n/fr/ryzom_installer.data
 6830b6f9a85c1cfb64454547c582608d32b00f74 data/i18n/fr/ryzom_mods.data
-6f6c08093de1842fba277d30854e5c14dc8c04b7 data/i18n/fr/ryzom_settings.data
 d9d2eada81c63a7140d646c7a49307f9bacb5052 data/i18n/ru/app.data
 394ba4448d328b45541be586de4a47f67d6d765d data/i18n/ru/kyss_installer_linux.data
 6a537a568227fdfec394f029affe5f4088450a6a data/i18n/ru/ryzom_client_installer.data
@@ -90,6 +87,7 @@ ab0d89db7227417a1c15135708c5954ed9f1bc1b data/icons/tick_off.png
 3c7682ffbce83a87f2a051e6ae6fb4b2fc1858be data/Ryztart.ico
 3587b6541ac6f2c3c20f33e751d5d1840861b9ff data/Uninstall.ico
 da39a3ee5e6b4b0d3255bfef95601890afd80709 __init__.py
+f6e15b33c59fa852ac5d7dd40541f7ec325edf68 kyssApp.py
 fdd3decc8414fd0a7df5ec2e76007c2ad5af35cf kyssConfigIni.py
 d943e77344a73cf75ce079ec503a94450581e0df kyssException.py
 813e6391d68211f0a9fabfdf16e1387a95bae076 kyssInstallerLinux.py
