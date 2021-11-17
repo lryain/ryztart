@@ -50,6 +50,7 @@ except:
 	print("Error on kyssException")
 
 class Kyss:
+	kyssModule = None
 	
 	def __init__(self, argparser):
 		self.argparser = argparser
@@ -124,7 +125,12 @@ class Kyss:
 		self.initModule(local_updater_count)
 
 	def initModule(self, local_updater_count):
-		from kyssModule import KyssModule
+		if self.kyssModule:
+			importlib.reload(self.kyssModule)
+		else:
+			self.kyssModule = importlib.import_module("kyssModule", package=__name__)
+
+		KyssModule = self.kyssModule.KyssModule
 		from kyssUtils import KyssUtils
 		k = KyssUtils()
 		
