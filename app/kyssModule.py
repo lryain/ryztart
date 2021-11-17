@@ -83,12 +83,14 @@ class TemplateFormatter(string.Formatter):
 			return super(TemplateFormatter, self).format_field(value, spec)
 
 class KyssModule:
+	APPNAME = "Kyss"
 	modules = {}
 	lang = None
 	langs = []
 	config = None
-	args = None
 	window = None
+	windows = []
+	args = None
 	js_in_queue = []
 	StopAsked = False
 	translations = {}
@@ -133,6 +135,8 @@ class KyssModule:
 				self.k.error(text, module, function, tb)
 			elif scope == "warning":
 				self.k.warning(text, module, function, tb)
+			elif scope == "tb":
+				self.k.tb(text, module)
 			else:
 				self.k.log(text, module, function, tb)
 
@@ -176,16 +180,26 @@ class KyssModule:
 		if lang:
 			KyssModule.lang = lang
 		else:
-			try: #Todo: This code on macos fail... need check why
+			try: #This code can fail in some unixes or if locale are not correctly set in profile
 				KyssModule.lang = locale.getdefaultlocale()[0]
 			except:
 				KyssModule.lang = KyssModule.langs["default"]
 
 		if not KyssModule.lang in KyssModule.langs:
 			KyssModule.lang = KyssModule.langs["default"]
-		print(KyssModule.lang)
 		return KyssModule.lang
 
+
+	def setWindow(self, window):
+		if not window in self.windows:
+			self.windows.append(window)
+		self.window = window
+
+	def removeWindow(self, window):
+		if window in self.windows:
+			self.windows.remove(window)
+		self.window = self.windows[-1]
+	
 	def setup(self):
 		self.setuped = True
 
@@ -230,14 +244,15 @@ class KyssModule:
 		KyssModule.loadConfig()
 		KyssModule.getLang()
 		if force or not module in KyssModule.translations:
-			self.log("Loading i18n ({}) for module : {}".format(KyssModule.lang, module))
+			translations = {}
+			self.log("Loading i18n ({}) for module {}".format(KyssModule.lang, module))
 			tr_file = "data/i18n/{}/{}.data".format(KyssModule.lang, module)
 			if os.path.isfile(tr_file):
 				with open(tr_file) as f:
-					KyssModule.translations[module] = json.loads(f.read())
-					return KyssModule.translations[module]
-		else:
-			return KyssModule.translations[module]
+					translations = json.loads(f.read())
+			KyssModule.translations[module] = translations
+		
+		return KyssModule.translations[module]
 		return {}
 
 	def reloadTranslations(self):
@@ -336,8 +351,7 @@ class KyssModule:
 		self.module["app"].threadQueue.put((name, callback, args, False,))
 
 	def eval(self, js):
-		if not KyssModule.window:
-			self.log("Queuing...")
+		if not self.window:
 			KyssModule.js_in_queue.append(js)
 			return
 		
@@ -346,11 +360,23 @@ class KyssModule:
 		
 		if self.StopAsked:
 			return
+
+		for i in range(len(self.windows)):
+			window = self.windows[i]
+			if not window:
+				continue
+			try:
+				window.evaluate_js(js)
+			except KeyError as e:
+				# Window dont exists anymore
+				self.windows[i] = None
+			except Exception as e:
+				self.error(e)
 		
-		try:
-			KyssModule.window.evaluate_js(js)
-		except Exception as e:
-			self.error(e)
+		# clean windows
+		for i in range(len(self.windows)):
+			if not self.windows[i]:
+				del(self.windows[i])
 	
 	def getModule(self, name):
 		if name in KyssModule.modules:
@@ -360,7 +386,9 @@ class KyssModule:
 		return None
 
 	def getElements(self, search):
-		return KyssModule.window.get_elements(search)
+		for window in self.windows:
+			if window.evaluate_js("document.hasFocus()"):
+				return window.get_elements(search)
 
 	def getElementName(self, element):
 		if element[0] == "#":
@@ -368,7 +396,7 @@ class KyssModule:
 		return element
 
 	def getE(self, name, value=""):
-		e = KyssModule.window.get_elements("#"+self.getElementName(name))
+		e = self.getElements("#"+self.getElementName(name))
 		if e:
 			if value:
 				if value in e[0]:
@@ -381,9 +409,12 @@ class KyssModule:
 			return ()
 
 	def setE(self, element, html):
-		js = r"""let div = document.getElementById("%s")
+		js = r"""let name = "%s"
+		let div = document.getElementById(name)
 		if (div != undefined) {
 			div.innerHTML = "%s"
+		} else {
+			alert("Not found: "+name)
 		}
 		 """ % (self.getElementName(element), html.replace("\"", "\\\"").replace("\n", ""))
 		self.eval(js)
@@ -408,12 +439,12 @@ class KyssModule:
 
 
 	def addToE(self, element, html):
-		js = r"""let div = document.getElementById("%s")
+		js = r"""let div = document.getElementById("{}")
 		if (div != undefined)
-			div.innerHTML += "%s"
+			div.innerHTML += "{}"
 		else
 			console.log("is undefined")
-		 """ % (self.getElementName(element), html.replace("\"", "\\\"").replace("\n", ""))
+		 """.format(self.getElementName(element), html.replace("\"", "\\\"").replace("\n", ""))
 		self.eval(js)
 	
 	def prependToE(self, element, html):
@@ -482,6 +513,13 @@ class KyssModule:
 		 """ % (zone, self.id)
 		self.eval(js)
 
+	def removeZone(self, zone):
+		js = r"""let div = document.getElementById("%s")
+		if (div != undefined) {
+			div.parentNode.removeChild(div);
+		}
+		 """ % zone
+		self.eval(js)
 
 	def setZone(self, zone, html):
 		if zone != "popup-content":
@@ -519,10 +557,10 @@ class KyssModule:
 		self.hideE("popup")
 
 	def openFileDialog(self, file_types, allow_multiple=False):
-		return KyssModule.window.create_file_dialog(self.webview.OPEN_DIALOG, allow_multiple=allow_multiple, file_types=file_types)
+		return self.window.create_file_dialog(self.webview.OPEN_DIALOG, allow_multiple=allow_multiple, file_types=file_types)
 
 	def openFolderDialog(self):
-		return KyssModule.window.create_file_dialog(self.webview.FOLDER_DIALOG)
+		return self.window.create_file_dialog(self.webview.FOLDER_DIALOG)
 
 	def downloadFile(self, url, method="GET", callback=None):
 		# Todo manage fails
@@ -564,4 +602,4 @@ class KyssModule:
 		KyssModule.messagesQueue.put(("warning", self.id, text, traceback.format_stack()[-2].strip().split("\n")[0].split(" ")[-1], traceback.format_exc()))
 	
 	def tb(self):
-		KyssModule.messagesQueue.put(("log", self.id, "\n".join(traceback.format_stack()), traceback.format_stack()[-2].strip().split("\n")[0].split(" ")[-1], traceback.format_exc()))
+		KyssModule.messagesQueue.put(("tb", self.id, "\n"+"".join(traceback.format_stack()), "", ""))

@@ -5,28 +5,26 @@
 	flex: 1;
 }
 
-#ryzom_config_ini-profiles {
+.ryzom_config_ini-profiles {
 	display: grid;
-	/*height: 100%;*/
 	align-content: start;
 	grid-template-columns: 1fr auto 1fr 2fr auto auto;
 	grid-row-gap: 0;
 	overflow-y: auto;
-	margin: 10px 10px;
+	margin: 0 10px;
 	text-align: left;
 	background-color: #00000099;
 	border-radius: 5px;
 }
 
 
-#ryzom_config_ini-shortcuts {
+.ryzom_config_ini-shortcuts {
 	display: grid;
 	align-content: start;
-	/*height: 100%;*/
 	grid-template-columns: 1fr auto 1fr 2fr auto auto auto;
 	grid-row-gap: 0;
 	overflow-y: auto;
-	margin: 10px 10px;
+	margin: 0 10px;
 	text-align: left;
 	background-color: #00000099;
 	border-radius: 5px;
@@ -86,6 +84,10 @@
 	border-radius: 5px;
 	line-height: 40px;
 	text-decoration: none;
+}
+
+#ryzom_config_ini-message:empty {
+	display: none;
 }
 
 #ryzom_config_ini-message {

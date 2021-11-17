@@ -48,3 +48,4 @@ data/.comments/
 
 ../kyss/dist/windows/bin/MicrosoftEdgeWebview2Setup.exe
 ../start.sh
+../kyss/dev/linux/create_env.sh

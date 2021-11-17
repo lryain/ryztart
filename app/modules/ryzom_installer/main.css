@@ -79,8 +79,9 @@
 	float: left;
 	width: 10px;
 	height: 10px;
+	margin-right: 1px;
 	background-color: #000;
-	border: 1px solid #111;
+	border: 1px solid #555;
 }
 
 .ryzom_installer-bnpslot:hover .tooltip {

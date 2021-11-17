@@ -69,7 +69,7 @@ def getPatcherName():
 	return "ryzom_client_patcher.exe"
 
 def getShardName(name, default="Atys"):
-		domains = {"ryzom_live" : "Atys", "ryzom_dev" : "Yubo", "ryzom_test" : "Gingo"}
+		domains = {"ryzom_live" : "Atys", "ryzom_dev" : "Yubo", "ryzom_test" : "Gingo", "ryzom_beta": "Atys <span style='color: orange'>(Beta Test)</span>"}
 		if name in domains:
 			return domains[name]
 		return default
@@ -111,6 +111,9 @@ class RyzomClientInstaller(KyssModule):
 		
 		self.unpackables = ("fonts.bnp", "packedsheets.bnp", "cfg.bnp", exedll_name)
 	
+	
+	def setMain(self, main):
+		self.main = main
 	
 	def _downloadFilesFromQueue(self):
 		while True:
@@ -168,11 +171,11 @@ class RyzomClientInstaller(KyssModule):
 			self.writedisk_queue.task_done()
 
 	def _setReadyToPlay(self, domain):
+		self.main.setState("waiting")
 		self.setE("#-button", "<img style='margin:0;width:32px' src='file:data/icons/play_black.svg' /><span style='line-height: 15px'>"+self._("play")+"</span>")
 		self.setE("#-tooltip", self._("start_play_ryzom"))
 		self.setupE("#-button", "onclick", "function() { pywebview.api.run('"+self.html_id+"', 'Play'); return false }")
 		self.setE("#-infos", "{} - ".format(getShardName(domain))+self._("ryzom_uptodate")+" {}".format(self.patch_version))
-		self.state = "waiting"
 
 	def _getPatchLiveUrl(self, domain):
 		if domain == "ryzom_dev":
@@ -394,6 +397,7 @@ class RyzomClientInstaller(KyssModule):
 		all_files = files.items()
 		
 		self.setE("#-infos", self.getTemplateV2("ryzom_installer:progression"))
+		self.warning(self.getTemplateV2("ryzom_installer:progression"))
 
 		total_files = len(all_files)
 		i = 0
@@ -418,29 +422,31 @@ class RyzomClientInstaller(KyssModule):
 				self.setupE("#-progress-text", "innerText", "\""+self._("checking")+" {}...\"".format(filename))
 				self.setupE("#-progress-bar", "style.width", "\"{}%\"".format(round((100 * i) / total_files)))
 				if filename in self.unpackables:
-					# Download lastest sha1
-					sha1 = self.downloadFile(patch_live_url+"%05d/%s.sha1" % (self.patch_version, filename_no_ext))
 					if p.isfile(destination+os.sep+"unpack"+os.sep+filename):
 						os.utime(destination+os.sep+"unpack"+os.sep+filename, (version[XML_FILETIME], version[XML_FILETIME]))
 						uncorrect_file = False
 					else:
 						uncorrect_file = True
+
 					unpack_to = unpack_files[filename]
-					for h in sha1.decode("utf-8").split("\n"):
-						if not h:
-							continue
-						sh = h.split(" ")
-						if len(sh) == 3:
-							remote_sha1 = sh[0]
-							unpack_file = sh[2]
-							if p.isfile(destination+unpack_to[1:]+os.sep+unpack_file):
-								with open(destination+unpack_to[1:]+os.sep+unpack_file, "rb") as f:
-									local_sha1 = hashlib.sha1(f.read()).hexdigest()
-									if local_sha1 != remote_sha1:
-										uncorrect_file = True
-							else:
-								self.log("File not found: {}".format(destination+unpack_to[1:]+os.sep+unpack_file))
-								uncorrect_file = True
+					# Download lastest sha1
+					sha1 = self.downloadFile(patch_live_url+"%05d/%s.sha1" % (self.patch_version, filename_no_ext))
+					if sha1:
+						for h in sha1.decode("utf-8").split("\n"):
+							if not h:
+								continue
+							sh = h.split(" ")
+							if len(sh) == 3:
+								remote_sha1 = sh[0]
+								unpack_file = sh[2]
+								if p.isfile(destination+unpack_to[1:]+os.sep+unpack_file):
+									with open(destination+unpack_to[1:]+os.sep+unpack_file, "rb") as f:
+										local_sha1 = hashlib.sha1(f.read()).hexdigest()
+										if local_sha1 != remote_sha1:
+											uncorrect_file = True
+								else:
+									self.log("File not found: {}".format(destination+unpack_to[1:]+os.sep+unpack_file))
+									uncorrect_file = True
 								
 					versions = files[filename]
 					if uncorrect_file:
@@ -456,7 +462,7 @@ class RyzomClientInstaller(KyssModule):
 						unpack_to = unpack_files[filename]
 					
 					if not p.isfile(destination_file):
-						self.log("File not found")
+						self.log("File not found : {}".format(destination_file))
 						patches_to_do.append([filename, [], versions[-1], unpack_to])
 					else:
 						stats = os.stat(destination_file)
@@ -545,6 +551,8 @@ class RyzomClientInstaller(KyssModule):
 		self._setReadyToPlay(domain)
 
 
+
+
 class RyzomInstaller(KyssModule):
 
 	def _init(self):
@@ -562,10 +570,19 @@ class RyzomInstaller(KyssModule):
 			self.config.reset()
 			self.config.set("latest", "version", str(INI_LAST_VERSION))
 		self.clientInstaller = RyzomClientInstaller()
+		self.clientInstaller.setMain(self)
 		self.clientInstaller.config = self.config
+	
+	def setState(self, state):
+		self.log("Set state to {}".format(state))
+
 	
 	def getUsedZones(self):
 		return {"header": 1, "main": 500, "menu": 100}
+
+	def setWindow(self, window):
+		KyssModule.setWindow(self, window)
+		self.clientInstaller.setWindow(window)
 
 	def getRunningClients(self):
 		clients = []
@@ -588,7 +605,6 @@ class RyzomInstaller(KyssModule):
 		cfg_ini = self.getModule("ryzom_config_ini")
 
 		all_profiles = cfg_ini.getProfilesFromIni()
-		self.log("profiles={}".format(all_profiles))
 		
 		profiles_atys = profiles_yubo = profiles_gingo = []
 		if "Atys" in all_profiles:
@@ -632,13 +648,13 @@ class RyzomInstaller(KyssModule):
 			self.getModule("ryzom_content_manager").call_ShowConfig("servers")
 			return
 
-		if domain == "ryzom_live" and self.config.get("beta", "enabled") == "1":
+		if domain == "ryzom_live" and self.getConfig("mods", "beta_test") == "1":
 			domain = "ryzom_beta"
 
 		if len(self.getRunningClients()) > 0:
 			self.setE("#-infos", self._("patch_warning_client_running"))
 
-		self.state = "checking"
+		self.setState("checking")
 		if platform.system() == "Darwin":
 			self.server_location = server_location+"/Ryzom.app/Contents/Resources"
 		else:
@@ -648,7 +664,7 @@ class RyzomInstaller(KyssModule):
 		self.domain = domain
 		self.log(self.server_location)
 		self.clientInstaller.checkNeedUpdate(self.server_location, self.domain)
-		self.state = "waiting"
+		self.setState("waiting")
 
 	def call_SelectProfile(self, profile):
 		self.log("Select profile {}".format(profile))
@@ -698,7 +714,7 @@ class RyzomInstaller(KyssModule):
 			return
 			
 		self.setE("#-button", self._("please_wait"))
-		self.state = "updating"
+		self.setState("updating")
 		self.clientInstaller.udpateFiles(domain)
 
 	def call_CheckNeedUpdate(self):
@@ -792,14 +808,14 @@ class RyzomInstaller(KyssModule):
 			shutil.move(ryzom_path+os.sep+"show_eula", self.ryzom_roaming_path+os.sep+folder+os.sep+"show_eula")
 
 		self.log("Run in {}: {}".format(ryzom_path, " ".join(client_args)))
-		self.state = "running"
+		self.setState("running")
 		self.setE("#-infos", self._("running_clients", (len(running_clients)+1))+"<br />")
 
 		subprocess.run(client_args, cwd=ryzom_path, shell=shell)
 
 		running_clients = len(self.getRunningClients())
 		if running_clients == 0:
-			self.state = "waiting"
+			self.setState("waiting")
 			self.setE("#-infos", self._("ready_to_play")+"<br />")
 		else:
 			self.setE("#-infos", self._("running_clients", running_clients+1)+"<br />")
@@ -896,6 +912,7 @@ class RyzomInstaller(KyssModule):
 				time.sleep(1)
 
 	def setup(self):
+		self.log("Setup Ryzom Installer")
 		try:
 			humanize.i18n.activate(locale.getdefaultlocale()[0])
 		except:
@@ -921,6 +938,7 @@ class RyzomInstaller(KyssModule):
 			self.first_login = False
 
 		if self.state == "updating" or self.state == "checking":
+			self.warning("State are {}. Bypassing...".format(self.state))
 			return
 		
 		rci = self.getModule("ryzom_config_ini")

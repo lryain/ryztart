@@ -6,7 +6,7 @@ from kyssModule import KyssModule
 class RyzomContentManager(KyssModule):
 	
 	def _init(self):
-		self.activeZoneModules = {"main": [], "menu": []}
+		self.activeZoneModules = {"main": []}
 		self.createdContent = []
 		self.selectedMenu = ""
 		
@@ -38,6 +38,7 @@ class RyzomContentManager(KyssModule):
 		self.callE("menu-"+self.selectedMenu, "classList.add(\"selected\")")
 
 	def setup(self):
+		return
 		#by default, show news and installer
 		tpl = self.getTemplateV2("menu")
 		self.setZone("menu", tpl)

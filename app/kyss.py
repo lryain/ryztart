@@ -29,6 +29,7 @@ import sys
 import time
 import shutil
 import platform
+import importlib
 import subprocess
 import configparser
 
@@ -49,6 +50,7 @@ except:
 	print("Error on kyssException")
 
 class Kyss:
+	kyssModule = None
 	
 	def __init__(self, argparser):
 		self.argparser = argparser
@@ -116,9 +118,20 @@ class Kyss:
 		for n,v in default_params.items():
 			if not n in self.params:
 				self.params[n] = v
+		
+		self.argparser.add_argument("--install", type=int, choices=[0, 1], help="start installation process if enabled", default=0)
+		self.args = self.argparser.parse_args()
+
+		self.initModule(local_updater_count)
+
+	def initModule(self, local_updater_count):
+		if "kyssModule" in sys.modules:
+			del sys.modules["kyssModule"]
 
 		from kyssModule import KyssModule
-	
+		from kyssUtils import KyssUtils
+		k = KyssUtils()
+		
 		k.log("Init Module with app infos")
 		try:
 			KyssModule.setKyss(self)
@@ -132,14 +145,11 @@ class Kyss:
 			KyssModule.langs = {"en" : "🇬🇧|"}
 
 		self.langs = KyssModule.langs
-		if local_updater_count < 52:
+		if local_updater_count and local_updater_count < 52:
 			KyssModule.lang = "en"
 		else:
 			KyssModule.getLang()
 
-		self.argparser.add_argument("--install", type=int, choices=[0, 1], help="start installation process if enabled", default=0)
-
-		self.args = self.argparser.parse_args()
 		KyssModule.args = self.args
 
 	def update(self):
@@ -193,6 +203,10 @@ class Kyss:
 			k.log("Check finished")
 
 	def start(self):
+		#importlib.reload(kyssModule)
+		#from kyssModule import KyssModule
+		self.initModule(0)
+		
 		import kyssApp
 		kapp = kyssApp.kyssApp()
 		kapp.start(self.params)

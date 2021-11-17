@@ -80,7 +80,6 @@ class KyssConfigIni:
 
 	
 	def save(self):
-		print("Save {}".format(self.file), self.config)
 		path = os.path.dirname(self.file)
 		if not os.path.isdir(path):
 			os.makedirs(path)
