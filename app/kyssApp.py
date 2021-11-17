@@ -76,7 +76,7 @@ class kyssApp(KyssModule):
 					try:
 						KyssModule.modules[name].setWindow(KyssModule.main_window)
 					except:
-						pass
+						KyssModule.modules[name].self.window = window
 
 	def stopModules(self):
 		for name, module in KyssModule.modules.items():
