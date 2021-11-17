@@ -83,6 +83,7 @@ class TemplateFormatter(string.Formatter):
 			return super(TemplateFormatter, self).format_field(value, spec)
 
 class KyssModule:
+	APPNAME = "Kyss"
 	modules = {}
 	lang = None
 	langs = []
@@ -187,6 +188,7 @@ class KyssModule:
 		if not KyssModule.lang in KyssModule.langs:
 			KyssModule.lang = KyssModule.langs["default"]
 		return KyssModule.lang
+
 
 	def setWindow(self, window):
 		if not window in self.windows:
