@@ -1,4 +1,4 @@
-d35cc2aeb0f6e5c6ef17d8167c62f79c2b5e1983 data/app.ini
+c8dbd917e3bcf93cdd90aa19e52a53e4389c8041 data/app.ini
 2b06c9567509513e4c849e13abc22d76450ef602 data/bg/1.jpg
 f431229597d670c104bc38d5fee1cdb0ac1c6453 data/bg/2.jpg
 f2c5bd04ed420817dd7c1f3d4419c13c9f4a3e9f data/bg/3.jpg
@@ -26,7 +26,6 @@ b6e93222cf365c8174aeb14a2bdb4f0d6df7804c data/i18n/en/ryzom_config_ini.data
 0d7d0137a68acd5eab7c9ed0fb1e1345fdfdd361 data/i18n/en/ryzom_content_manager.data
 abf287ae3814f9c481dd8b08d6700d66aecb175c data/i18n/en/ryzom_installer.data
 399ce03e6bce64853a042076e23fddc6a219ef52 data/i18n/en/ryzom_mods.data
-6f6c08093de1842fba277d30854e5c14dc8c04b7 data/i18n/en/ryzom_settings.data
 bf21a9e8fbc5a3846fb05b4fa0859e0917b2202f data/i18n/en/ryzzom_config_ini.data
 76713c2815a17bf5cd59e5455ef1969465cf8fc6 data/i18n/es/app.data
 98775911e5ef3d7527fdebdd91dde80da76a3def data/i18n/es/kyss_installer_linux.data
@@ -50,7 +49,6 @@ b6e93222cf365c8174aeb14a2bdb4f0d6df7804c data/i18n/ru/ryzom_config_ini.data
 0d7d0137a68acd5eab7c9ed0fb1e1345fdfdd361 data/i18n/ru/ryzom_content_manager.data
 abf287ae3814f9c481dd8b08d6700d66aecb175c data/i18n/ru/ryzom_installer.data
 399ce03e6bce64853a042076e23fddc6a219ef52 data/i18n/ru/ryzom_mods.data
-6f6c08093de1842fba277d30854e5c14dc8c04b7 data/i18n/ru/ryzom_settings.data
 bf21a9e8fbc5a3846fb05b4fa0859e0917b2202f data/i18n/ru/ryzzom_config_ini.data
 880b314b13239afe36e3d6696e1e98ac0a53a6ab data/icon.ico
 e843db7e95985514e13ed2cce66e0dc54e234b27 data/icon_install.png
@@ -140,4 +138,4 @@ bf9c0ec390b581699aa8ec932ee734d63ceb4876 modules/ryzom_mods/main.html
 3a5ac568b651ecb1c3cdb15f8d5e4719b1c96720 modules/ryzom_mods/mods.py
 051eaa63a6a0676e079ec7a46457249b53b4c7a9 modules/ryzom_news/__init__.py
 2bf65666382d1b07bf6bd2f423aa08b62e0fd796 modules/ryzom_news/main.css
-b008b82ae5e20caecdb6e218d5f82160854c552a modules/ryzom_news/news.py
+5773f8e3017ae07debfc8dfdfad2bf97c670d3f0 modules/ryzom_news/news.py
