@@ -1,4 +1,4 @@
-c708b9f31a75ca6bc6b274335c4114e5db38cb2e data/app.ini
+1ea19d0a2632ccba60acd55447b20bf9f63713bb data/app.ini
 2b06c9567509513e4c849e13abc22d76450ef602 data/bg/1.jpg
 f431229597d670c104bc38d5fee1cdb0ac1c6453 data/bg/2.jpg
 f2c5bd04ed420817dd7c1f3d4419c13c9f4a3e9f data/bg/3.jpg
@@ -96,9 +96,8 @@ d943e77344a73cf75ce079ec503a94450581e0df kyssException.py
 d1a7ebac768f070aff7986aaed78ef48f085aa13 kyssInit.py
 813e6391d68211f0a9fabfdf16e1387a95bae076 kyssInstallerLinux.py
 38d02b5d539403f8f800969048366ae1a8d205ce kyssInstaller.py
-090b97711b3088c7545f3ff97bc979f9b4030277 kyssModule.py
 677a85ed5857f5f89051ad7597940161e746423d kyssPrintProgress.py
-89248dd8484e07b3947039f2780d3f117ff3edd8 kyss.py
+caf3ed85be0ad48ffc07aa559ef0c0388906c901 kyss.py
 0b45fdeb00869e13c13eb014cbd3493b7aae5348 kyssSelfUpdate.py
 c4476b8e2946574bc033bff0a4b8e821e7164151 kyssTkProgress.py
 9a218fd93abcf03a57cfc554ab702d62f4b88bfa kyssUtils.py

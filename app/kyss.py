@@ -117,9 +117,13 @@ class Kyss:
 		for n,v in default_params.items():
 			if not n in self.params:
 				self.params[n] = v
+		
 
+	def initModule(self, local_updater_count):
 		from kyssModule import KyssModule
-	
+		from kyssUtils import KyssUtils
+		k = KyssUtils()
+		
 		k.log("Init Module with app infos")
 		try:
 			KyssModule.setKyss(self)
@@ -133,7 +137,7 @@ class Kyss:
 			KyssModule.langs = {"en" : "🇬🇧|"}
 
 		self.langs = KyssModule.langs
-		if local_updater_count < 52:
+		if local_updater_count and local_updater_count < 52:
 			KyssModule.lang = "en"
 		else:
 			KyssModule.getLang()
@@ -194,7 +198,10 @@ class Kyss:
 			k.log("Check finished")
 
 	def start(self):
-		importlib.invalidate_caches()
+		#importlib.reload(kyssModule)
+		#from kyssModule import KyssModule
+		self.initModule(0)
+		
 		import kyssApp
 		kapp = kyssApp.kyssApp()
 		kapp.start(self.params)
