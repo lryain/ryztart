@@ -38,8 +38,7 @@ import subprocess
 import configparser
 from pathlib import Path
 from kyssModule import KyssModule
-from importlib import import_module, invalidate_caches
-
+from importlib import import_module
 from pathlib import Path, PurePosixPath, PureWindowsPath
 
 from kyssModule import KyssModule
@@ -66,7 +65,6 @@ class kyssApp(KyssModule):
 		KyssModule.modules["app"] = self
 		KyssModule.setApp(self, self.webview)
 		self.getTranslations("app")
-		invalidate_caches()
 
 		for (_, name, _) in pkgutil.iter_modules(["modules/"]):
 			if name != "module" and name != "app":

@@ -29,6 +29,7 @@ import sys
 import time
 import shutil
 import platform
+import importlib
 import subprocess
 import configparser
 
@@ -193,6 +194,7 @@ class Kyss:
 			k.log("Check finished")
 
 	def start(self):
+		importlib.invalidate_caches()
 		import kyssApp
 		kapp = kyssApp.kyssApp()
 		kapp.start(self.params)
