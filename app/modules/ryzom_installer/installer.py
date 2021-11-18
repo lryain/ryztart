@@ -385,13 +385,19 @@ class RyzomClientInstaller(KyssModule):
 		i = len(files.items())+1
 		patches_to_do = []
 		
-		if platform.system() == "Linux" and not p.isfile(destination+os.sep+"libopenal.so.1"):
-			shutil.copyfile("modules/ryzom_installer/libopenal.so.1."+platform.machine(), destination+os.sep+"libopenal.so.1")
+		if platform.system() == "Linux":
+			if not p.isfile(destination+os.sep+"libopenal.so.1"):
+				shutil.copyfile("modules/ryzom_installer/libopenal.so.1."+platform.machine(), destination+os.sep+"libopenal.so.1")
 
-		if platform.system() == "Windows" and not p.isfile(destination+os.sep+"msvcp120.dll"):
-			shutil.copyfile("modules/ryzom_installer/msvcp120.dll", destination+os.sep+"msvcp120.dll")
-		if platform.system() == "Windows" and not p.isfile(destination+os.sep+"msvcr120.dll"):
-			shutil.copyfile("modules/ryzom_installer/msvcr120.dll", destination+os.sep+"msvcr120.dll")
+		if platform.system() == "Windows":
+			if not p.isfile(destination, "msvcp120.dll"):
+				shutil.copyfile("modules/ryzom_installer/msvcp120.dll", destination+os.sep+"msvcp120.dll")
+			if not p.isfile(destination, "msvcr120.dll"):
+				shutil.copyfile("modules/ryzom_installer/msvcr120.dll", destination+os.sep+"msvcr120.dll")
+			if not p.isfile(destination, "platforms", "qwindows.dll") and p.isfile(destination, "qwindows.dll"):
+				if not p.isdir(destination, "platforms"):
+					os.makedirs(destination+os.sep+"platforms")
+				shutil.copyfile(destination+os.sep+"qwindows.dll", destination+os.sep+"platforms"+os.sep+"qwindows.dll" )
 		
 		total_size = 0
 		all_files = files.items()
