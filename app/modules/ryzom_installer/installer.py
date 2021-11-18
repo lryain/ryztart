@@ -390,12 +390,12 @@ class RyzomClientInstaller(KyssModule):
 				shutil.copyfile("modules/ryzom_installer/libopenal.so.1."+platform.machine(), destination+os.sep+"libopenal.so.1")
 
 		if platform.system() == "Windows":
-			if not p.isfile(destination, "msvcp120.dll"):
+			if not p.isfile(destination+os.sep+"msvcp120.dll"):
 				shutil.copyfile("modules/ryzom_installer/msvcp120.dll", destination+os.sep+"msvcp120.dll")
-			if not p.isfile(destination, "msvcr120.dll"):
+			if not p.isfile(destination+os.sep+"msvcr120.dll"):
 				shutil.copyfile("modules/ryzom_installer/msvcr120.dll", destination+os.sep+"msvcr120.dll")
-			if not p.isfile(destination, "platforms", "qwindows.dll") and p.isfile(destination, "qwindows.dll"):
-				if not p.isdir(destination, "platforms"):
+			if not p.isfile(destination+os.sep+"platforms"+os.sep+"qwindows.dll") and p.isfile(destination+os.sep+"qwindows.dll"):
+				if not p.isdir(destination+os.sep+"platforms"):
 					os.makedirs(destination+os.sep+"platforms")
 				shutil.copyfile(destination+os.sep+"qwindows.dll", destination+os.sep+"platforms"+os.sep+"qwindows.dll" )
 		
