@@ -199,14 +199,7 @@ python/AppRun -X pycache_prefix=cache ryztart.py --uninstall 1".format(root=inst
 				pos += 1
 			if install_packages or custom_url_packages:
 				self._installWithPip(uninstall_packages, install_packages, custom_url_packages, install_dir)
-				
-				# Libs required by QT5
-				files = glob.iglob(os.path.join("python", "usr", "lib", "libxcb-*"))
-				dst = os.path.join("python", "opt", "python"+python_version, "lib", "python"+python_version, "site-packages", "PyQt5", "Qt5", "lib")
-				for xcblib in files:
-					if os.path.isfile(xcblib):
-						print("copy "+xcblib+" to "+dst)
-						shutil.copy2(xcblib, dst)
+
 		else:
 			progress.setValue(100, "-- no check --")
 		self.log("Check finished")

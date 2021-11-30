@@ -203,7 +203,17 @@ class Kyss:
 			k.log("Check finished")
 
 		if self.args.install == 1 and platform.system() == "Linux":
-			os.execv(kil.install_dir+"/ryztart", ["ryztart"])
+			os.chdir(kil.install_dir)
+			k.log("Installing QT5 xcb required libs")
+			# Libs required by QT5
+			files = glob.iglob(os.path.join("python", "usr", "lib", "libxcb-*"))
+			dst = os.path.join("python", "opt", "python"+python_version, "lib", "python"+python_version, "site-packages", "PyQt5", "Qt5", "lib")
+			for xcblib in files:
+				if os.path.isfile(xcblib):
+					k.log("Copy "+xcblib+"...")
+					shutil.copy2(xcblib, dst)
+			k.log("Restarting Ryztart...")
+			os.execv("./ryztart", ["ryztart"])
 			sys.exit(1)
 
 	def start(self):
