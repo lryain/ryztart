@@ -179,9 +179,6 @@ class Kyss:
 
 		from kyssSelfUpdate import KyssSelfUpdate
 		ksu = KyssSelfUpdate()
-		if self.args.install == 1 and platform.system() == "Linux":
-			os.execv(kil.install_dir+"/ryztart", ["ryztart"])
-			sys.exit(1)
 
 		if os.path.isdir(".."+os.sep+".git"):
 			k.log("DEV MODE : NO SELF PATCH")
@@ -204,6 +201,10 @@ class Kyss:
 				k.error("{}".format(e))
 				KyssPrintProgress(lambda progress, params: ksu.run(progress, params, packages, installer, install_dir), self.params, k)
 			k.log("Check finished")
+
+		if self.args.install == 1 and platform.system() == "Linux":
+			os.execv(kil.install_dir+"/ryztart", ["ryztart"])
+			sys.exit(1)
 
 	def start(self):
 		#importlib.reload(kyssModule)
