@@ -26,7 +26,6 @@
 
 import os
 import sys
-import glob
 import stat
 import shutil
 import platform
