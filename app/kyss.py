@@ -27,6 +27,7 @@
 import os
 import sys
 import time
+import glob
 import shutil
 import platform
 import importlib
@@ -36,6 +37,8 @@ import configparser
 from subprocess import Popen, PIPE
 from contextlib import redirect_stdout
 from kyssPrintProgress import KyssPrintProgress
+
+python_version = "{}.{}".format(sys.version_info.major, sys.version_info.minor)
 
 KYSS_VERSION=53
 
@@ -179,7 +182,7 @@ class Kyss:
 
 		from kyssSelfUpdate import KyssSelfUpdate
 		ksu = KyssSelfUpdate()
-		
+
 		if os.path.isdir(".."+os.sep+".git"):
 			k.log("DEV MODE : NO SELF PATCH")
 			ksu.updateI18n(self)
@@ -201,6 +204,20 @@ class Kyss:
 				k.error("{}".format(e))
 				KyssPrintProgress(lambda progress, params: ksu.run(progress, params, packages, installer, install_dir), self.params, k)
 			k.log("Check finished")
+
+		if self.args.install == 1 and platform.system() == "Linux":
+			os.chdir(kil.install_dir)
+			k.log("Installing QT5 xcb required libs")
+			# Libs required by QT5
+			files = glob.iglob(os.path.join("python", "usr", "lib", "libxcb-*"))
+			dst = os.path.join("python", "opt", "python"+python_version, "lib", "python"+python_version, "site-packages", "PyQt5", "Qt5", "lib")
+			for xcblib in files:
+				if os.path.isfile(xcblib):
+					k.log("Copy "+xcblib+"...")
+					shutil.copy2(xcblib, dst)
+			k.log("Restarting Ryztart...")
+			os.execv("./ryztart", ["ryztart"])
+			sys.exit(1)
 
 	def start(self):
 		#importlib.reload(kyssModule)

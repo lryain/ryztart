@@ -6,7 +6,7 @@
 # ###
 
 source kyss/dist/linux/config.sh
-source kyss/dev/linux/utils.sh
+source kyss/dev/unix/utils.sh
 source dist/build-config.sh
 
 if [ ! -d build ]
@@ -24,7 +24,7 @@ KYSS=../kyss/dist/linux
 rm -rf APP
 mkdir APP
 
-c $Cyan "Creating new dist package for python$PYTHON_FULL_VERSION in $MODE..."
+c $Cyan "Creating new dist package for python$PYTHON_FULL_VERSION..."
 
 ### Download Python AppImage (a python version who works in many linux distributions)
 if [ ! -f python.AppImage ]
@@ -52,8 +52,9 @@ PIP="./python/opt/python$PYTHON_VERSION/bin/pip$PYTHON_VERSION"
 
 ### Install App stuff
 c $Cyan " Installig App Stuff..."
-echo "#!/bin/bash" > APP/install
-echo "LD_LIBRARY_PATH=./python/usr/lib:./python/opt/python"${PYTHON_VERSION}"/lib/python"${PYTHON_VERSION}"/site-packages/PyQt5/Qt/lib/:. python/AppRun -X pycache_prefix=cache "${PACKAGE_NAME}".py --install 1" >> APP/install
+echo "#!/bin/sh" > APP/install
+echo "LD_LIBRARY_PATH=./python/usr/lib:. python/AppRun -X pycache_prefix=cache "${PACKAGE_NAME}".py --install 1" >> APP/install
+echo "LD_LIBRARY_PATH=./python/usr/lib:. python/AppRun -X pycache_prefix=cache "${PACKAGE_NAME}".py" >> APP/install
 chmod a+x APP/install
 
 rm -rf ../app/.cache/
@@ -90,9 +91,10 @@ cd ${PACKAGE_NAME}_installer
 mv ../package.bin .
 Package_name=$(capitalize_first ${PACKAGE_NAME})
 cp ../${KYSS}/bin/installer Install\ ${Package_name}
+chmod a+x Install\ ${Package_name}
 
 cd ..
-tar cvjf ryzom_installer_linux.tar.bz2 ${PACKAGE_NAME}_installer
+tar cvzf ryztart_installer_x86_64.tgz  ${PACKAGE_NAME}_installer
 
 
 
