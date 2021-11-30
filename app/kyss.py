@@ -179,7 +179,9 @@ class Kyss:
 
 		from kyssSelfUpdate import KyssSelfUpdate
 		ksu = KyssSelfUpdate()
-		
+		if self.args.install == 1 and platform.system() == "Linux":
+			sys.exit(1)
+
 		if os.path.isdir(".."+os.sep+".git"):
 			k.log("DEV MODE : NO SELF PATCH")
 			ksu.updateI18n(self)
