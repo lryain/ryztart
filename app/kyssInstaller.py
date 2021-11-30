@@ -26,6 +26,7 @@
 
 import os
 import sys
+import glob
 import stat
 import shutil
 import platform
@@ -139,15 +140,21 @@ class KyssInstaller(KyssModule):
 			except:
 				self.error("Ryztart.desktop icon not installed in desktop")
 
-			ryztart_file = "#!/bin/bash\ncd {}\nLD_LIBRARY_PATH=./python/usr/lib:./python/opt/python'''+python_version+'''/lib/python'''+python_version+'''/site-packages/PyQt5/Qt/lib/:. python/AppRun -X pycache_prefix=cache ryztart.py".format(install_dir)
+			ryztart_file = "#!/bin/sh\n\
+cd {root}\n\
+export LD_LIBRARY_PATH=./python/usr/lib:./python/opt/python{py}/lib/python{py}/site-packages/PyQt5/Qt5/lib/:.\n\
+python/AppRun -X pycache_prefix=cache ryztart.py".format(root=install_dir, py=python_version)
 			ryztart_file_name = install_dir+os.sep+"ryztart"
 			with open(ryztart_file_name, "w") as f:
 				f.write(ryztart_file)
 			os.chmod(ryztart_file_name, 0o775)
-			uninstall_file = "#!/bin/bash\ncd {}\nLD_LIBRARY_PATH=./python/usr/lib:./python/opt/python'''+python_version+'''/lib/python'''+python_version+'''/site-packages/PyQt5/Qt/lib/:. python/AppRun -X pycache_prefix=cache ryztart.py --uninstall 1".format(install_dir)
+			uninstall_file = "#!/bin/sh\n\
+cd {root}\n\
+export LD_LIBRARY_PATH=./python/usr/lib:./python/opt/python{py}/lib/python{py}/site-packages/PyQt5/Qt5/lib/:.\n\
+python/AppRun -X pycache_prefix=cache ryztart.py --uninstall 1".format(root=install_dir, py=python_version)
 			uninstall_file_name = install_dir+os.sep+"uninstall"
 			with open(uninstall_file_name, "w") as f:
-				f.write(uninstall_file_name)
+				f.write(uninstall_file)
 			os.chmod(uninstall_file_name, 0o775)
 
 	def check(self, packages, progress, install_dir=""):
@@ -192,6 +199,14 @@ class KyssInstaller(KyssModule):
 				pos += 1
 			if install_packages or custom_url_packages:
 				self._installWithPip(uninstall_packages, install_packages, custom_url_packages, install_dir)
+				
+				# Libs required by QT5
+				files = glob.iglob(os.path.join("python", "usr", "lib", "libxcb-*"))
+				dst = os.path.join("python", "opt", "python"+python_version, "lib", "python"+python_version, "site-packages", "PyQt5", "Qt5", "lib")
+				for xcblib in files:
+					if os.path.isfile(xcblib):
+						print("copy "+xcblib+" to "+dst)
+						shutil.copy2(xcblib, dst)
 		else:
 			progress.setValue(100, "-- no check --")
 		self.log("Check finished")
