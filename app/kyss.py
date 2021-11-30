@@ -38,6 +38,8 @@ from subprocess import Popen, PIPE
 from contextlib import redirect_stdout
 from kyssPrintProgress import KyssPrintProgress
 
+python_version = "{}.{}".format(sys.version_info.major, sys.version_info.minor)
+
 KYSS_VERSION=53
 
 # Clear logs
