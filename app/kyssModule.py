@@ -413,8 +413,6 @@ class KyssModule:
 		let div = document.getElementById(name)
 		if (div != undefined) {
 			div.innerHTML = "%s"
-		} else {
-			alert("Not found: "+name)
 		}
 		 """ % (self.getElementName(element), html.replace("\"", "\\\"").replace("\n", ""))
 		self.eval(js)
