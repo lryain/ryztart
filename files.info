@@ -1,4 +1,4 @@
-data/app.ini 1143 1638279177
+data/app.ini 1143 1638279225
 data/bg/1.jpg 284878 1626699149
 data/bg/2.jpg 287015 1626699149
 data/bg/3.jpg 143503 1626699149
@@ -91,7 +91,7 @@ kyssException.py 2655 1626707300
 kyssInstallerLinux.py 7180 1626992744
 kyssModule.py 16304 1638275675
 kyssPrintProgress.py 1575 1626707300
-kyss.py 6957 1638279154
+kyss.py 6961 1638279216
 kyssSelfUpdate.py 6834 1635027358
 kyssTkProgress.py 3357 1626707300
 kyssUtils.py 2717 1637175086

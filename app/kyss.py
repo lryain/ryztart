@@ -180,7 +180,7 @@ class Kyss:
 		from kyssSelfUpdate import KyssSelfUpdate
 		ksu = KyssSelfUpdate()
 		if self.args.install == 1 and platform.system() == "Linux":
-			os.execv(kil.install_dir+"/ryztart")
+			os.execv(kil.install_dir+"/ryztart", [])
 			sys.exit(1)
 
 		if os.path.isdir(".."+os.sep+".git"):
