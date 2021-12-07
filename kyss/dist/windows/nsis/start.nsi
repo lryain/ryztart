@@ -24,5 +24,5 @@ Section
   ReadRegStr $0 HKLM Software\NSIS ""
   ReadRegStr $0 "${RegistryCat}" "${RegistryKey}" "${GenericProduct} Install Path"
   SetOutPath "$0"
-  ExecWait 'python\python -X pycache_prefix=cache ryztart.py'
+  ExecWait 'python\pythonw -X pycache_prefix=cache ryztart.py'
 SectionEnd

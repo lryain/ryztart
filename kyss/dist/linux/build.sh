@@ -54,7 +54,6 @@ PIP="./python/opt/python$PYTHON_VERSION/bin/pip$PYTHON_VERSION"
 c $Cyan " Installig App Stuff..."
 echo "#!/bin/sh" > APP/install
 echo "LD_LIBRARY_PATH=./python/usr/lib:. python/AppRun -X pycache_prefix=cache "${PACKAGE_NAME}".py --install 1" >> APP/install
-echo "LD_LIBRARY_PATH=./python/usr/lib:. python/AppRun -X pycache_prefix=cache "${PACKAGE_NAME}".py" >> APP/install
 chmod a+x APP/install
 
 rm -rf ../app/.cache/
