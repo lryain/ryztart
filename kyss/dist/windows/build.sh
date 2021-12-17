@@ -28,7 +28,7 @@
 # This script will generate the installation packages (an installer.exe) for Windows systems from Linux
 # ###
 
-source kyss/dev/linux/utils.sh
+source kyss/dev/unix/utils.sh
 source kyss/dist/windows/config.sh
 source dist/build-config.sh
 
