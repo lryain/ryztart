@@ -26,7 +26,7 @@ class RyzomNews(KyssModule):
 			body = ryzom_news(".ryzom-ui-body")
 			ryzom_news = body.html()
 		
-		html = "<div style='display: flex;'><div style='flex: 1; padding: 0 10px 0 0;border-right: 1px solid #aaa'>"+ryztart_news+"</div></div><div style='flex: 1; padding: 0 0 0 5px;'>"+ryzom_news+"</div></div>"
+		html = "<div style='display: flex;'><div style='flex: 1; padding: 0 0 0 5px;'>"+ryzom_news+"</div></div>"
 
 		self.setZone("main", html)
 		KyssModule.setup(self)
