@@ -122,6 +122,7 @@ class Kyss:
 			if not n in self.params:
 				self.params[n] = v
 		
+		self.argparser.add_argument("-e", help="path of ryztart executable", default="")
 		self.argparser.add_argument("-i", "--install", type=int, choices=[0, 1], help="start installation process if enabled", default=0)
 		self.argparser.add_argument("-l", "--lang", choices=["en", "fr", "de", "es", "ru"], help="select lang", default="")
 		self.args = self.argparser.parse_args()
