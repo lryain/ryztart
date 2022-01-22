@@ -51,6 +51,7 @@ class kyssApp(KyssModule):
 
 	def exit(self):
 		self.threadQueue.put(("STOP","","", False))
+		os._exit(1)
 
 	def _init(self):
 		self.threadQueue = queue.Queue()
@@ -337,9 +338,9 @@ class kyssApp(KyssModule):
 	
 	def onClosed(self):
 		self.stopModules()
-		self.exit()
 		self.log("Bye...")
 		self.messagesQueue.put(("stop", "", "", "", ""))
+		self.exit()
 
 	def start(self, params):
 		min_width, min_height = params["webview_geometry"].split("x")

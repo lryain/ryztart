@@ -222,7 +222,7 @@ class Kyss:
 					shutil.copy2(xcblib, dst)
 			k.log("Restarting Ryztart...")
 			os.execv("./ryztart", ["ryztart"])
-			sys.exit(1)
+			os._exit(1)
 
 	def start(self):
 		#importlib.reload(kyssModule)
