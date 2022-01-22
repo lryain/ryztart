@@ -1,4 +1,4 @@
-53f91451714d8c3c269109013e34ba1a633b0bad data/app.ini
+42b5adecb9bdceaef962879f8b8007a946c2c82e data/app.ini
 2b06c9567509513e4c849e13abc22d76450ef602 data/bg/1.jpg
 f431229597d670c104bc38d5fee1cdb0ac1c6453 data/bg/2.jpg
 f2c5bd04ed420817dd7c1f3d4419c13c9f4a3e9f data/bg/3.jpg
@@ -94,7 +94,7 @@ da39a3ee5e6b4b0d3255bfef95601890afd80709 __init__.py
 e57fb633d699e3cd950e8a8bc89c0e3a93fb10ec kyssApp.py
 fdd3decc8414fd0a7df5ec2e76007c2ad5af35cf kyssConfigIni.py
 d943e77344a73cf75ce079ec503a94450581e0df kyssException.py
-20756d3e429f5d6446311fc42ec0faeb5227c544 kyssInit.py
+986689fbcc4f9f2330a5a7958296db8f93b8ffdd kyssInit.py
 a3f6a6395cbc6e8d49431eae6536f039a8e615c7 kyssInstallerLinux.py
 00bce4a604a0e3f6ac8f0b241aff9a997efed65c kyssInstaller.py
 e1eef095ccfb1226c1c174aa9a590cfefbee4756 kyssModule.py
