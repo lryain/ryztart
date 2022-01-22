@@ -64,7 +64,7 @@ class KyssInstallerLinux(tk.Tk, KyssModule):
 
 	def report_callback_exception(self, exc, val, tb):
 		sys.excepthook(exc, val, tb)
-		sys.exit(1)
+		os._exit(1)
 		
 	def _findXCenter(self, canvas, item):
 		coords = canvas.bbox(item)

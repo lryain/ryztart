@@ -142,7 +142,7 @@ class KyssInstaller(KyssModule):
 			ryztart_file = "#!/bin/sh\n\
 cd {root}\n\
 export LD_LIBRARY_PATH=./python/usr/lib:./python/opt/python{py}/lib/python{py}/site-packages/PyQt5/Qt5/lib/:.\n\
-python/AppRun -X pycache_prefix=cache ryztart.py".format(root=install_dir, py=python_version)
+python/AppRun -X pycache_prefix=cache ryztart.py \"$@\"".format(root=install_dir, py=python_version)
 			ryztart_file_name = install_dir+os.sep+"ryztart"
 			with open(ryztart_file_name, "w") as f:
 				f.write(ryztart_file)
