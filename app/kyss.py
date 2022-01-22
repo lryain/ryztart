@@ -122,7 +122,8 @@ class Kyss:
 			if not n in self.params:
 				self.params[n] = v
 		
-		self.argparser.add_argument("--install", type=int, choices=[0, 1], help="start installation process if enabled", default=0)
+		self.argparser.add_argument("-i", "--install", type=int, choices=[0, 1], help="start installation process if enabled", default=0)
+		self.argparser.add_argument("-l", "--lang", choices=["en", "fr", "de", "es", "ru"], help="select lang", default="")
 		self.args = self.argparser.parse_args()
 
 		self.initModule(local_updater_count)
@@ -148,10 +149,13 @@ class Kyss:
 			KyssModule.langs = {"en" : "🇬🇧|"}
 
 		self.langs = KyssModule.langs
-		if local_updater_count and local_updater_count < 52:
-			KyssModule.lang = "en"
+		if self.args.lang:
+			KyssModule.lang = self.args.lang
 		else:
-			KyssModule.getLang()
+			if local_updater_count and local_updater_count < 52:
+				KyssModule.lang = "en"
+			else:
+				KyssModule.getLang()
 
 		KyssModule.args = self.args
 

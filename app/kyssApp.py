@@ -354,6 +354,8 @@ class kyssApp(KyssModule):
 		min_width = round(float(min_width))
 		min_height = round(float(min_height))
 
+		os.environ["QTWEBENGINE_DISABLE_SANDBOX"] = "1"
+		
 		self.log("Create WebView...")
 		try:
 			window = webview.create_window(params["name"], icon="data"+os.sep+"icon", js_api=self, width=width, height=height, min_size=(min_width, min_height))

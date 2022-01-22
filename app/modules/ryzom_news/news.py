@@ -11,14 +11,6 @@ class RyzomNews(KyssModule):
 	def setup(self):
 		self.log("Setup News")
 		try:
-			ryztart_news = pq("https://app.ryzom.com/app_forum/index.php?page=post/view/205491?lang="+KyssModule.lang, headers={"user-agent": "Ryztart"})
-		except:
-			ryztart_news = ""
-		else:
-			body = ryztart_news(".post-body")
-			ryztart_news = body.html()
-		
-		try:
 			ryzom_news = pq("https://app.ryzom.com/app_releasenotes/index.php?lang="+KyssModule.lang+"&ryztart_version="+KyssModule.VERSION, headers={"user-agent": "Ryztart"})
 		except:
 			ryzom_news = ""
