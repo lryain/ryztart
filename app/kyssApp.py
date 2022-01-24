@@ -49,8 +49,11 @@ class kyssApp(KyssModule):
 	def toggleFullscreen(self, param):
 		webview.windows[0].toggle_fullscreen()
 
-	def exit(self):
+	def stop(self):
 		self.threadQueue.put(("STOP","","", False))
+	
+	def exit(self):
+		self.stop()
 		os._exit(1)
 
 	def _init(self):
@@ -324,7 +327,7 @@ class kyssApp(KyssModule):
 	def call_SetLang(self, lang):
 		KyssModule.lang = lang
 		self.reloadTranslations()
-		self.exit()
+		self.stop()
 		self.call_Refresh()
 
 	def onLoaded(self):
