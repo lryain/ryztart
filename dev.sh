@@ -68,10 +68,14 @@ then
 	elif [[ $option == "windows" ]]
 	then
 		bash kyss/dist/windows/build.sh
+	elif [[ $option == "macos" ]]
+	then
+		bash kyss/dist/macos/build.sh
 	else
 		display_action_help
 		c $Cyan " - linux  " $White "Build a package for Linux (.zip)"
 		c $Cyan " - windows" $White "Build a package for Windows (.exe)"
+		c $Cyan " - macos" $White "Build a package for Macos (.app)"
 	fi
 
 elif [[ $action == "env" ]]
