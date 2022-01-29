@@ -75,4 +75,4 @@ while ! xcrun altool --notarization-info $notarizationRequestID \
     echo "." ;\
 done ;\
 
-xcrun stapler staple "ryztart.zip"
+xcrun stapler staple "Ryztart.pkg"
