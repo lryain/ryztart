@@ -56,6 +56,8 @@ codesign -s "$SIGNING_IDENTITY_APP" -f --entitlements $KYSS_DIST/app.entitlement
 codesign -s "$SIGNING_IDENTITY_APP" --options=runtime --signature-size 9400 -f --entitlements $KYSS_DIST/app.entitlements $APP_NAME/Contents/MacOS/python3
 codesign -s "$SIGNING_IDENTITY_APP" --options=runtime --signature-size 9400 -f --entitlements $KYSS_DIST/app.entitlements $APP_NAME/Contents/Resources/app/modules/ryzom_installer/RyzomClientPatcher
 
+chmod a+x $APP_NAME/Contents/MacOS/python3 $APP_NAME/Contents/MacOS/Ryztart
+
 c $Cyan "-= Creating and signing pkg =-"
 productbuild --sign "Developer ID Installer: Goncalves Nuno" --identifier "com.winchgate.ryztart" --version "0.1" --component $APP_NAME /Applications Ryztart.pkg
 

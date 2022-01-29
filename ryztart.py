@@ -34,7 +34,7 @@ import argparse
 if platform.system() == "Darwin" and not os.path.isdir(".git"):
 	USER_DIR=appdirs.user_data_dir("Ryztart", "", roaming=True)
 	if not os.path.isdir(USER_DIR+"/app"):
-	shutil.copytree("app", USER_DIR+"/app/")
+		shutil.copytree("app", USER_DIR+"/app/")
 	os.chdir(USER_DIR+"/app")
 else:
 	os.chdir("app")
