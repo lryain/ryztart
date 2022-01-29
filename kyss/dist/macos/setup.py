@@ -28,8 +28,8 @@ if sys.platform == "darwin":
 	print("MACOS")
 	OPTIONS["argv_emulation"] = False
 	OPTIONS["strip"] = True
-	OPTIONS["iconfile"] =  "Icon.icns"
-	OPTIONS["plist"] =  "Info.plist"
+	OPTIONS["iconfile"] =  "kyss/dist/macos/Icon.icns"
+	OPTIONS["plist"] =  "kyss/dist/macos/Info.plist"
 	OPTIONS["includes"].append("WebKit")
 	OPTIONS["includes"].append("Foundation")
 

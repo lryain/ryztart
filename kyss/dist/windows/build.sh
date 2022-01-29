@@ -28,6 +28,12 @@
 # This script will generate the installation packages (an installer.exe) for Windows systems from Linux
 # ###
 
+
+
+
+MODE=amd64
+MODE=win32
+
 source kyss/dev/unix/utils.sh
 source kyss/dist/windows/config.sh
 source dist/build-config.sh
@@ -39,8 +45,8 @@ mkdir -p build
 cd build 
 
 c $Black$OnYellow "-= CREATING PYTHON FOLDER =-"
-cn $Cyan "Downloading https://www.python.org/ftp/python/${PYTHON_FULL_VERSION}/python-${PYTHON_FULL_VERSION}-embed-amd64.zip..."
-curl -s https://www.python.org/ftp/python/${PYTHON_FULL_VERSION}/python-${PYTHON_FULL_VERSION}-embed-amd64.zip -o python.zip
+cn $Cyan "Downloading https://www.python.org/ftp/python/${PYTHON_FULL_VERSION}/python-${PYTHON_FULL_VERSION}-embed-$MODE.zip..."
+curl -s https://www.python.org/ftp/python/${PYTHON_FULL_VERSION}/python-${PYTHON_FULL_VERSION}-embed-$MODE.zip -o python.zip
 c $Green "OK"
 
 rm -rf python

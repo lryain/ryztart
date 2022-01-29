@@ -1,14 +1,18 @@
 #!/bin/sh
 
+source kyss/dev/unix/utils.sh
+source dist/build-config.sh
+
 APP_PATH=dist/Ryztart.app
 
-iconutil -c icns Icon.iconset
+#c $Black$OnYellow "-= CREATING Iconset =-"
+#iconutil -c icns kyss/dist/macos/Icon.iconset
 
 source env/bin/activate
-python setup.py py2app -p gitlab.v4,Crypto
+python kyss/dist/macos/setup.py py2app -p gitlab.v4,appdirs,colorama,chevron,humanize,pyquery,psutil,dateutil,urllib3
 deactivate
 
-exit 0
+cp -r app dist/Ryztart.app/Contents/Resources/
 
 remove_arch () {
     lipo -output build/lipo.tmp -remove "$1" "$2" && mv build/lipo.tmp "$2"
@@ -48,10 +52,9 @@ zip -yr Ryztart.app.zip Ryztart.app
 mv Ryztart.app.zip ..
 cd ..
 
-productbuild --sign "Developer ID Installer: Vianney Lecroart" --identifier "com.winchgate.Ryztart" --version "0,1" --component "dist/Ryztart.app" /Applications Ryztart.pkg
+productbuild --sign "Developer ID Installer: Goncalves Nuno" --identifier "com.winchgate.Ryztart" --version "0.1" --component "dist/Ryztart.app" /Applications Ryztart.pkg
 
-#zraq-bkcg-mrjr-xqca
-xcrun altool --notarize-app --file "Ryztart.pkg" --type osx --username "ulukyn@ryzom.com" --primary-bundle-id="com.winchgate.ryztart" -p zraq-bkcg-mrjr-xqca
+xcrun altool --notarize-app --file "Ryztart.pkg" --type osx --username "ulukyn@ryzom.com" --primary-bundle-id="com.winchgate.ryztart"
 
 exit 0
 xcrun stapler staple "Ryztart.pkg"
