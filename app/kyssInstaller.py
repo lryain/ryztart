@@ -171,8 +171,7 @@ python/AppRun -X pycache_prefix=cache ryztart.py --uninstall 1".format(root=inst
 			os.chmod(uninstall_file_name, 0o775)
 
 	def check(self, packages, progress, install_dir=""):
-		print("CWD", os.getcwd())
-		if (platform.system() != "Darwin" and k.isdir(install_dir, "python")) or (platform.system() == "Darwin" and k.isdir(install_dir, "..", "MacOS", "lib")):
+		if (platform.system() != "Darwin" and k.isdir(install_dir, "python")) or (platform.system() == "Darwin" and not k.isdir("..", ".git")):
 			if platform.system() != "Darwin":
 				sys.path.append(install_dir+self._pythonPath())
 			pos = 98-(2*len(packages.keys()))
