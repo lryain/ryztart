@@ -1,62 +1,78 @@
 #!/bin/sh
 
 source kyss/dev/unix/utils.sh
-source dist/build-config.sh
 
-APP_PATH=dist/Ryztart.app
+KYSS_DIST=../kyss/dist/macos
+APP_NAME=Ryztart.app
 
-#c $Black$OnYellow "-= CREATING Iconset =-"
-#iconutil -c icns kyss/dist/macos/Icon.iconset
+if [ ! -d build ]
+then
+	mkdir build
+fi
 
-source env/bin/activate
-python kyss/dist/macos/setup.py py2app -p gitlab.v4,appdirs,colorama,chevron,humanize,pyquery,psutil,dateutil,urllib3
-deactivate
+cd build
 
-cp -r app dist/Ryztart.app/Contents/Resources/
+if [ ! -f ryztart_macos_app_base.zip ]
+then
+    c $Black$OnYellow "-= Downloading APP base =-"
+    curl -k https://me.ryzom.com/ryztart_macos_app_base.zip -o ryztart_macos_app_base.zip
+    unzip ryztart_macos_app_base.zip
+fi
 
-remove_arch () {
-    lipo -output build/lipo.tmp -remove "$1" "$2" && mv build/lipo.tmp "$2"
-}
-for i in ${APP_PATH}/Contents/Resources/lib/python3.7/lib-dynload/* ; do
-    remove_arch ppc ${i}
-    remove_arch i386 ${i}
-done
+c $Cyan "-= Creating $APP_NAME =-"
+rm -rf $APP_NAME 
+mkdir $APP_NAME
+mkdir $APP_NAME/Contents
+mkdir $APP_NAME/Contents/MacOS
+mkdir $APP_NAME/Contents/Resources
 
-# Import configuration related to code signing
-source code-signing-config.sh
+c $Cyan "-= Copying Macos Stuff in App =-"
+cp $KYSS_DIST/Info.plist $APP_NAME/Contents
+cp $KYSS_DIST/appIcon.icns $APP_NAME/Contents/Resources
 
-# Sign the app, frameworks, and all helper tools as required by the Mac App Store.
-# (This example app has no helper tools.)
-#
-# NOTE: Inner frameworks and tools must be signed before the outer app package.
-# NOTE: codesign with the -f option can incorrectly return exit status of 1
-codesign -s "$SIGNING_IDENTITY_APP" -f --entitlements app.entitlements "$APP_PATH/Contents/Frameworks/Python.framework/Versions/3.7"
-codesign -s "$SIGNING_IDENTITY_APP" -f --entitlements app.entitlements $APP_PATH/Contents/Frameworks/*
-codesign -s "$SIGNING_IDENTITY_APP" -f --entitlements app.entitlements $APP_PATH/Contents/Resources/*.so
-codesign -s "$SIGNING_IDENTITY_APP" -f --entitlements app.entitlements $APP_PATH/Contents/Resources/lib/python3.7/lib-dynload/*.so
-codesign -s "$SIGNING_IDENTITY_APP" -f --entitlements app.entitlements $APP_PATH/Contents/Resources/lib/python3.7/lib-dynload/WebKit/*.so
-codesign -s "$SIGNING_IDENTITY_APP" -f --entitlements app.entitlements $APP_PATH/Contents/Resources/lib/python3.7/lib-dynload/Crypto/Util/*.so
-codesign -s "$SIGNING_IDENTITY_APP" -f --entitlements app.entitlements $APP_PATH/Contents/Resources/lib/python3.7/lib-dynload/Crypto/Hash/*.so
-codesign -s "$SIGNING_IDENTITY_APP" -f --entitlements app.entitlements $APP_PATH/Contents/Resources/lib/python3.7/lib-dynload/Crypto/Cipher/*.so
-codesign -s "$SIGNING_IDENTITY_APP" -f --entitlements app.entitlements $APP_PATH/Contents/Resources/lib/python3.7/lib-dynload/Foundation/*.so
-codesign -s "$SIGNING_IDENTITY_APP" -f --entitlements app.entitlements $APP_PATH/Contents/Resources/lib/python3.7/lib-dynload/AppKit/*.so
-codesign -s "$SIGNING_IDENTITY_APP" -f --entitlements app.entitlements $APP_PATH/Contents/Resources/lib/python3.7/lib-dynload/CoreFoundation/*.so
-codesign -s "$SIGNING_IDENTITY_APP" -f --entitlements app.entitlements $APP_PATH/Contents/Resources/lib/python3.7/lib-dynload/objc/*.so
-codesign -s "$SIGNING_IDENTITY_APP" --options=runtime -f --entitlements app.entitlements "$APP_PATH/Contents/MacOS/python"
-codesign -s "$SIGNING_IDENTITY_APP" --options=runtime -f --entitlements app.entitlements "$APP_PATH/Contents/MacOS/Ryztart"
+c $Cyan "-= Copying Python, scripts and libs in APP =-"
+cp $KYSS_DIST/Ryztart $APP_NAME/Contents/Macos
+chmod a+x $APP_NAME/Contents/Macos/$PACKAGE_NAME
+cp -r install/* $APP_NAME/Contents/Macos
 
-rm Ryztart.app.zip
-cd dist
-rm Ryztart.app.zip
-zip -yr Ryztart.app.zip Ryztart.app
-mv Ryztart.app.zip ..
-cd ..
+c $Cyan "-= Copying Ryztart in App =-"
+rm -rf ../app/__pycache__/
+rm -rf ../app/modules/__pycache__/
+rm -rf ../app/modules/*/__pycache__/
+cp -r ../app $APP_NAME/Contents/Resources
+cp -r ../ryztart.py $APP_NAME/Contents/Resources
 
-productbuild --sign "Developer ID Installer: Goncalves Nuno" --identifier "com.winchgate.Ryztart" --version "0.1" --component "dist/Ryztart.app" /Applications Ryztart.pkg
+c $Cyan "-= Installing required pip packages =-"
+$APP_NAME/Contents/MacOS/python3 -m pip install -r $KYSS_DIST/../requirements.txt
+$APP_NAME/Contents/MacOS/python3 -m pip install -r $KYSS_DIST/requirements.txt
 
-xcrun altool --notarize-app --file "Ryztart.pkg" --type osx --username "ulukyn@ryzom.com" --primary-bundle-id="com.winchgate.ryztart"
+c $Cyan "-= Cleaning MacOS folder =-"
+rm -rf $APP_NAME/Contents/Macos/bin/
 
-exit 0
-xcrun stapler staple "Ryztart.pkg"
+c $Cyan "-= Signing .so and executables =-"
+source $KYSS_DIST/code-signing-config.sh
+codesign -s "$SIGNING_IDENTITY_APP" -f --entitlements $KYSS_DIST/app.entitlements $APP_NAME/Contents/MacOS/lib/python3.9/site-packages/PIL/*.so
+codesign -s "$SIGNING_IDENTITY_APP" -f --entitlements $KYSS_DIST/app.entitlements $APP_NAME/Contents/MacOS/lib/python3.9/site-packages/PIL/.dylibs/*.dylib
+codesign -s "$SIGNING_IDENTITY_APP" --options=runtime --signature-size 9400 -f --entitlements $KYSS_DIST/app.entitlements $APP_NAME/Contents/MacOS/python3
+codesign -s "$SIGNING_IDENTITY_APP" --options=runtime --signature-size 9400 -f --entitlements $KYSS_DIST/app.entitlements $APP_NAME/Contents/Resources/app/modules/ryzom_installer/RyzomClientPatcher
 
+c $Cyan "-= Creating and signing pkg =-"
+productbuild --sign "Developer ID Installer: Goncalves Nuno" --identifier "com.winchgate.ryztart" --version "0.1" --component $APP_NAME /Applications Ryztart.pkg
 
+notarizationRequestID=$(xcrun altool --notarize-app \
+                                   --primary-bundle-id com.winchgate.ryztart \
+                                   --username "ulukyn@gmail.com" \
+                                   --password "fmrr-csgi-ewvw-cuzs" \
+                                   --file Ryztart.pkg \
+              | awk '/RequestUUID/ { print $$NF; }') ;\
+
+while ! xcrun altool --notarization-info $notarizationRequestID \
+                     --username "ulukyn@gmail.com" \
+                     --password "fmrr-csgi-ewvw-cuzs" \
+                     --output-format xml \
+              | grep -q 'https://osxapps-ssl.itunes.apple.com/itunes-assets' ;\
+    do sleep 5 ;\
+    echo "." ;\
+done ;\
+
+xcrun stapler staple "ryztart.zip"
