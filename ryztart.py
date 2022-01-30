@@ -24,20 +24,11 @@
 # You should have received a copy of the GNU General Public License
 # along with this program. If not, see <http://www.gnu.org/licenses/>.
 #
-#
 import os
 import sys
-import shutil
-import appdirs
 import argparse
 
-if platform.system() == "Darwin" and not os.path.isdir(".git"):
-	USER_DIR=appdirs.user_data_dir("Ryztart", "", roaming=True)
-	if not os.path.isdir(USER_DIR+"/app"):
-		shutil.copytree("app", USER_DIR+"/app/")
-	os.chdir(USER_DIR+"/app")
-else:
-	os.chdir("app")
+os.chdir("app")
 sys.path.append(os.getcwd())
 
 import kyssInit
