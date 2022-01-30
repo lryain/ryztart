@@ -12,14 +12,13 @@ import appdirs
 import hashlib
 import platform
 import humanize
+import xmltodict
 import subprocess
 import datetime as dt
-import xml.etree.ElementTree as ET
 
 from os import path as p
 from queue import Queue
 from threading import Thread
-from pyquery import PyQuery as pq
 from dateutil import parser
 
 from kyssModule import KyssModule, KyssConfigIni
@@ -221,28 +220,42 @@ class RyzomClientInstaller(KyssModule):
 				f.write(patch_version)
 
 		self.log("Getting bnp versions from xml...")
-		root = ET.fromstring(xml)
+		
+		root = xmltodict.parse(xml)
 		total_files = 0
 		files = {}
-		for x in root.findall("_Files/_Files"):
+		for x in root["xml"]["_Files"]["_Files"]:
 			versions = []
-			for v in x.findall("_Versions"):
+			all_versions = x["_Versions"]
+			if type(all_versions) != list:
+				all_versions = [all_versions]
+			
+			for v in all_versions:
+				
 				values = []
-				for val in v:
-					values.append(int(val.get("value")))
+				for valname, val in v.items():
+					if valname == "_HashKey":
+						for hashval in val:
+							values.append(int(hashval["@value"]))
+					else:
+						values.append(int(val["@value"]))
 				versions.append(values)
-			files[x[0].get("value")] = versions
+
+			files[x["_FileName"]["@value"]] = versions
 			total_files += 1
 
 		self.log("Getting unpack informations from xml...")
 		unpack_files = {} #Get bnp to unpack
-		for x in root.findall("_Categories/_Category"):
+		for x in root["xml"]["_Categories"]["_Category"]:
 			bnp_name = ""
-			for v in x.findall("_Files"):
-				bnp_name = v.get("value")
+			all_files = x["_Files"]
+			if type(all_files) != list:
+				all_files = [all_files]
+			for v in all_files:
+				bnp_name = v["@value"]
 
-			for v in x.findall("_UnpackTo"):
-				unpack_files[bnp_name] = v.get("value") #Unpack .ref files, not the bnps
+			if "_UnpackTo" in x:
+				unpack_files[bnp_name] = x["_UnpackTo"]["@value"] #Unpack .ref files, not the bnps
 		self.log("All done!")
 		return (files, unpack_files)
 

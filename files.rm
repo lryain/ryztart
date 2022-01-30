@@ -49,3 +49,6 @@ data/.comments/
 ../kyss/dist/windows/bin/MicrosoftEdgeWebview2Setup.exe
 ../start.sh
 ../kyss/dev/linux/create_env.sh
+../kyss/dist/macos/Icon.icns
+../kyss/dist/macos/ryztart.spec
+../kyss/dist/macos/setup.py

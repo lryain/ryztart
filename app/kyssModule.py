@@ -560,10 +560,10 @@ class KyssModule:
 	def openFolderDialog(self):
 		return self.window.create_file_dialog(self.webview.FOLDER_DIALOG)
 
-	def downloadFile(self, url, method="GET", callback=None):
+	def downloadFile(self, url, method="GET", callback=None, headers={}):
 		# Todo manage fails
 		try:
-			response = self.http.request(method, url, preload_content=False)
+			response = self.http.request(method, url, preload_content=False, headers=headers)
 		except:
 			self.error("Max retry error: {}".format(url), False)
 			return None

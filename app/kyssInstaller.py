@@ -37,6 +37,8 @@ from distutils.dir_util import copy_tree
 
 from pathlib import Path
 from kyssModule import KyssModule
+from kyssUtils import KyssUtils
+k = KyssUtils("KyssInstaller")
 
 python_version = "{}.{}".format(sys.version_info.major, sys.version_info.minor)
 
@@ -82,6 +84,10 @@ class KyssInstaller(KyssModule):
 			my_env["PYTHONHOME"] = install_dir+"/python/opt/python"+python_version
 			call = [install_dir+"/python/usr/bin/python",  "-m", "pip", "list"]
 			process = subprocess.Popen(call, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=my_env)
+		elif platform.system() == "Darwin":
+			call = [sys.executable, "-m", "pip", "list"]
+			process = subprocess.Popen(call, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+
 		out, err = process.communicate()
 		return out.decode("utf-8").replace("\r", "")
 
@@ -105,6 +111,14 @@ class KyssInstaller(KyssModule):
 			if custom_url_packages:
 				for package, url in custom_url_packages:
 					subprocess.call([install_dir+"/python/usr/bin/python", "-m", "pip", "install", "-i", url, "--upgrade", "--target", install_dir+self._pythonPath(), package], env=my_env)
+		elif platform.system() == "Darwin":
+			if uninstall_packages:
+				subprocess.call([sys.executable, "-m", "pip", "uninstall", "-y"]+uninstall_packages)
+			if install_packages:
+				subprocess.call([sys.executable, "-m", "pip", "install", "--upgrade"]+install_packages)
+			if custom_url_packages:
+				for package, url in custom_url_packages:
+					subprocess.call([sys.executable, "-m", "pip", "install", "-i", url, "--upgrade", package])
 	
 	def _fullCopyOrCurDir(self, progress, install_dir):
 		self.files_to_copy = []
@@ -157,8 +171,9 @@ python/AppRun -X pycache_prefix=cache ryztart.py --uninstall 1".format(root=inst
 			os.chmod(uninstall_file_name, 0o775)
 
 	def check(self, packages, progress, install_dir=""):
-		if os.path.isdir(install_dir+os.sep+"python"):
-			sys.path.append(install_dir+self._pythonPath())
+		if (platform.system() != "Darwin" and k.isdir(install_dir, "python")) or (platform.system() == "Darwin" and not k.isdir("..", ".git")):
+			if platform.system() != "Darwin":
+				sys.path.append(install_dir+self._pythonPath())
 			pos = 98-(2*len(packages.keys()))
 			local_packages = {}
 			for line in self._getPipList(install_dir).split("\n"):

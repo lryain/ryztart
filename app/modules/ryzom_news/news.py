@@ -1,6 +1,5 @@
 import os
 import sys
-from pyquery import PyQuery as pq
 from kyssModule import KyssModule
 
 class RyzomNews(KyssModule):
@@ -11,12 +10,9 @@ class RyzomNews(KyssModule):
 	def setup(self):
 		self.log("Setup News")
 		try:
-			ryzom_news = pq("https://app.ryzom.com/app_releasenotes/index.php?lang="+KyssModule.lang+"&ryztart_version="+KyssModule.VERSION, headers={"user-agent": "Ryztart"})
+			ryzom_news = self.downloadFile("https://app.ryzom.com/app_releasenotes/index.php?lang="+KyssModule.lang+"&ryztart_version="+KyssModule.VERSION, headers={"user-agent": "Ryztart"}).decode("utf8")
 		except:
 			ryzom_news = ""
-		else:
-			body = ryzom_news(".ryzom-ui-body")
-			ryzom_news = body.html()
 		
 		html = "<div style='display: flex;'><div style='flex: 1; padding: 0 0 0 5px;'>"+ryzom_news+"</div></div>"
 

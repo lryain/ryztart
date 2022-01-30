@@ -75,7 +75,7 @@ then
 		display_action_help
 		c $Cyan " - linux  " $White "Build a package for Linux (.zip)"
 		c $Cyan " - windows" $White "Build a package for Windows (.exe)"
-		c $Cyan " - macos" $White "Build a package for Macos (.app)"
+		c $Cyan " - macos" $White "Build a package for MAcos (.pkg)"
 	fi
 
 elif [[ $action == "env" ]]

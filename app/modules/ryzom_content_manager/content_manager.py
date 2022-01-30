@@ -1,6 +1,5 @@
 import os
 import sys
-from pyquery import PyQuery as pq
 from kyssModule import KyssModule
 
 class RyzomContentManager(KyssModule):

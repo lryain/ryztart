@@ -43,8 +43,8 @@ python_version = "{}.{}".format(sys.version_info.major, sys.version_info.minor)
 KYSS_VERSION=53
 
 # Clear logs
-open(".."+os.sep+"stdout.log", "w")
-open(".."+os.sep+"stderr.log", "w")
+#open(".."+os.sep+"stdout.log", "w")
+#open(".."+os.sep+"stderr.log", "w")
 
 try:
 	from kyssException import KyssExceptionHandler
@@ -63,13 +63,13 @@ class Kyss:
 		sys.stderr.write = lambda x: self.redirect_stderr(x)
 		
 	def redirect_stdout(self, log):
-		with open(".."+os.sep+"stdout.log","w+") as stdout:
-			stdout.write(log)
+		#with open(".."+os.sep+"stdout.log","w+") as stdout:
+	#		stdout.write(log)
 		self.stdout_write(log)
 
 	def redirect_stderr(self, log):
-		with open(".."+os.sep+"stderr.log","w+") as stderr:
-			stderr.write(log)
+		#with open(".."+os.sep+"stderr.log","w+") as stderr:
+		#	stderr.write(log)
 		self.stderr_write(log)
 
 	def init(self, local_updater_count):

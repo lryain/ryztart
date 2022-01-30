@@ -6,8 +6,8 @@ DO_CODE_SIGNING=0
 
 # The package signing identity corresponds to a "3rd Party Mac Developer Application"
 # certificate that resides within the Keychain Access application.
-SIGNING_IDENTITY_APP="Developer ID Application: Vianney Lecroart"
+SIGNING_IDENTITY_APP="Developer ID Application: Goncalves Nuno"
 
 # The package signing identity corresponds to a "3rd Party Mac Developer Installer"
 # certificate that resides within the Keychain Access application.
-SIGNING_IDENTITY_INSTALLER="Developer ID Installer: Vianney Lecroart"
+SIGNING_IDENTITY_INSTALLER="Developer ID Installer: Goncalves Nuno"
