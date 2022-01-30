@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 
 source kyss/dev/unix/utils.sh
 
@@ -58,23 +58,39 @@ codesign -s "$SIGNING_IDENTITY_APP" --options=runtime --signature-size 9400 -f -
 
 chmod a+x $APP_NAME/Contents/MacOS/python3 $APP_NAME/Contents/MacOS/Ryztart
 
-c $Cyan "-= Creating and signing pkg =-"
-productbuild --sign "Developer ID Installer: Goncalves Nuno" --identifier "com.winchgate.ryztart" --version "0.1" --component $APP_NAME /Applications Ryztart.pkg
+c $Cyan "-= Ziping $APP_NAME =-"
+zip -yrq Ryztart.zip $APP_NAME
 
-notarizationRequestID=$(xcrun altool --notarize-app \
-                                   --primary-bundle-id com.winchgate.ryztart \
-                                   --username "ulukyn@gmail.com" \
-                                   --password "fmrr-csgi-ewvw-cuzs" \
-                                   --file Ryztart.pkg \
-              | awk '/RequestUUID/ { print $$NF; }') ;\
+if [ ! -d macos-installer-builder ]
+then
+    c $Cyan "-= Clone macos-installer-builder =-"
+    git clone https://github.com/KosalaHerath/macos-installer-builder
+fi
 
-while ! xcrun altool --notarization-info $notarizationRequestID \
-                     --username "ulukyn@gmail.com" \
-                     --password "fmrr-csgi-ewvw-cuzs" \
-                     --output-format xml \
-              | grep -q 'https://osxapps-ssl.itunes.apple.com/itunes-assets' ;\
-    do sleep 5 ;\
-    echo "." ;\
-done ;\
+c $Cyan "-= Creating and Signing pkg =-"
+mv Ryztart.zip macos-installer-builder/macOS-x64/application/
+# deactive signing
+rm -f macos-installer-builder/macOS-x64/build-macos-x64.sh
+cd macos-installer-builder/
+git checkout macOS-x64/build-macos-x64.sh
+cd ..
+rm macos-installer-builder/macOS-x64/darwin/Resources/*
+cp $KYSS_DIST/installer/* macos-installer-builder/macOS-x64/darwin/Resources/
+cp $KYSS_DIST/postinstall macos-installer-builder/macOS-x64/darwin/scripts/
+sed -i.bak "s/while true; do/FLAG=true;while false; do/g" macos-installer-builder/macOS-x64/build-macos-x64.sh
+sed -i.bak "s/read -p /APPLE_DEVELOPER_CERTIFICATE_ID=\"$SIGNING_IDENTITY\";#read -p /g" macos-installer-builder/macOS-x64/build-macos-x64.sh
+macos-installer-builder/macOS-x64/build-macos-x64.sh Ryztart 1.0.0
+mv macos-installer-builder/macOS-x64/target/pkg-signed/Ryztart-macos-installer-x64-1.0.0.pkg Ryztart.pkg
+
+c $Cyan "-= Notarizing pkg =-"
+notarizationRequestID=$(xcrun altool --notarize-app --primary-bundle-id com.winchgate.ryztart -u "ulukyn@gmail.com" -p "fmrr-csgi-ewvw-cuzs" -f Ryztart.pkg | cut -d" " -f3)
+c $Cyan "-= Waiting notarization status for $notarizationRequestID =-"
+while ! xcrun altool --notarization-info $notarizationRequestID -u "ulukyn@gmail.com" -p "fmrr-csgi-ewvw-cuzs" --output-format xml | grep -q 'https://osxapps-ssl.itunes.apple.com/itunes-assets'
+do
+    echo "."
+    sleep 5
+done
 
 xcrun stapler staple "Ryztart.pkg"
+
+c $Green "-= Done! =-"
