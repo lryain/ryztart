@@ -5,6 +5,7 @@ colorama
 chevron
 humanize==3.13.1
 xmltodict==0.12.0
-psutil==5.9.0python-dateutil
+psutil==5.9.0
+python-dateutil
 
 
