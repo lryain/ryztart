@@ -1,4 +1,4 @@
-7913c599b4dc0a8c2469b74afa8b3d35970c0d01 data/app.ini
+1e06ecdf62e26c8c069343e0b0aac8ddcf0ac457 data/app.ini
 2b06c9567509513e4c849e13abc22d76450ef602 data/bg/1.jpg
 f431229597d670c104bc38d5fee1cdb0ac1c6453 data/bg/2.jpg
 f2c5bd04ed420817dd7c1f3d4419c13c9f4a3e9f data/bg/3.jpg
@@ -85,7 +85,6 @@ ab0d89db7227417a1c15135708c5954ed9f1bc1b data/icons/tick_off.png
 8894bb36fc96e0810afc8a500a9788e07206f9c2 data/installer.jpg
 2031913823fcad7e38c8991b3e81ac2f2ffe9250 data/modern-header.bmp
 9707ddd08243c00f22443805bfa6a85b9b9df92e data/modern-wizard.bmp
-73bcdcd45591a331cf57f93a7b7c5eeeefa0fb5e data/modules.ini
 1b336b60d6775e3ece62033da86512d107c5eaa5 data/pub.pem
 82e1e100b8dbf8a1cc00aa14b0001742047d9b4e data/Ryztart.exe
 3c7682ffbce83a87f2a051e6ae6fb4b2fc1858be data/Ryztart.ico
@@ -97,7 +96,6 @@ d943e77344a73cf75ce079ec503a94450581e0df kyssException.py
 986689fbcc4f9f2330a5a7958296db8f93b8ffdd kyssInit.py
 a3f6a6395cbc6e8d49431eae6536f039a8e615c7 kyssInstallerLinux.py
 89292a309209aa7f26ac1ea0e675760a1c988c04 kyssInstaller.py
-819980270e77683530fbe6783fd0cc58ae9888c7 kyssModule.py
 677a85ed5857f5f89051ad7597940161e746423d kyssPrintProgress.py
 7fddaeb0a41e0976e50d18dffa58d90a395c43db kyss.py
 0b45fdeb00869e13c13eb014cbd3493b7aae5348 kyssSelfUpdate.py

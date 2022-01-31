@@ -3,8 +3,8 @@ appdirs
 python-gitlab
 colorama
 chevron
-humanize
-pyquery
-psutil
-python-dateutil
-https://github.com/ulukyn/pywebview/archive/master.tar.gz
+humanize==3.13.1
+xmltodict==0.12.0
+psutil==5.9.0python-dateutil
+
+
