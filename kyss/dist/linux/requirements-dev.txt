@@ -1,3 +1,4 @@
 pillow
 pyqt5
 pyqtwebengine
+https://github.com/ulukyn/pywebview/archive/master.tar.gz
