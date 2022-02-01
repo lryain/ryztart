@@ -81,7 +81,7 @@ class kyssApp(KyssModule):
 						KyssModule.modules[name].setWindow(KyssModule.main_window)
 					except:
 						# old version of module, don't have setWindow
-						KyssModule.modules[name].window = window
+						pass
 
 	def stopModules(self):
 		for name, module in KyssModule.modules.items():

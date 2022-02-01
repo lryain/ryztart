@@ -1,4 +1,4 @@
-4c3d4ca557f8e957ae7fdbb93b0d88536f8c81a1 data/app.ini
+c7414984d63df06bba79cf97bbc748e6f22840a7 data/app.ini
 2b06c9567509513e4c849e13abc22d76450ef602 data/bg/1.jpg
 f431229597d670c104bc38d5fee1cdb0ac1c6453 data/bg/2.jpg
 f2c5bd04ed420817dd7c1f3d4419c13c9f4a3e9f data/bg/3.jpg
@@ -90,7 +90,7 @@ ab0d89db7227417a1c15135708c5954ed9f1bc1b data/icons/tick_off.png
 3c7682ffbce83a87f2a051e6ae6fb4b2fc1858be data/Ryztart.ico
 3587b6541ac6f2c3c20f33e751d5d1840861b9ff data/Uninstall.ico
 da39a3ee5e6b4b0d3255bfef95601890afd80709 __init__.py
-b3bf3d0a8f4846219f996db7fd6e9200f3c89ab5 kyssApp.py
+8f48af2b7737504795ab0c1fccbac7aa0806a015 kyssApp.py
 fdd3decc8414fd0a7df5ec2e76007c2ad5af35cf kyssConfigIni.py
 d943e77344a73cf75ce079ec503a94450581e0df kyssException.py
 986689fbcc4f9f2330a5a7958296db8f93b8ffdd kyssInit.py
