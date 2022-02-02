@@ -409,8 +409,8 @@ class KyssModule:
 			return ()
 
 	def setE(self, element, html):
-		js = r"""let name = "%s"
-		let div = document.getElementById(name)
+		js = r"""var name = "%s"
+		var div = document.getElementById(name)
 		if (div != undefined) {
 			div.innerHTML = "%s"
 		}
@@ -418,7 +418,7 @@ class KyssModule:
 		self.eval(js)
 
 	def setupE(self, element, param, value):
-		js = r"""let div = document.getElementById("%s")
+		js = r"""var div = document.getElementById("%s")
 		if (div != undefined)
 			div.%s = %s
 
@@ -426,7 +426,7 @@ class KyssModule:
 		self.eval(js)
 
 	def callE(self, element, call):
-		js = r"""let div = document.getElementById("%s")
+		js = r"""var div = document.getElementById("%s")
 		if (div != undefined)
 			div.%s
 		else
@@ -437,16 +437,16 @@ class KyssModule:
 
 
 	def addToE(self, element, html):
-		js = r"""let div = document.getElementById("{}")
+		js = r"""var div = document.getElementById("{}")
 		if (div != undefined)
 			div.innerHTML += "{}"
 		else
-			console.log("is undefined")
-		 """.format(self.getElementName(element), html.replace("\"", "\\\"").replace("\n", ""))
+			console.log("% is undefined")
+		 """.format(self.getElementName(element), html.replace("\"", "\\\"").replace("\n", ""), self.getElementName(element))
 		self.eval(js)
 	
 	def prependToE(self, element, html):
-		js = r"""let div = document.getElementById("%s")
+		js = r"""var div = document.getElementById("%s")
 		if (div != undefined) {
 			div.innerHTML = "%s" + div.innerHTML
 		}
@@ -454,7 +454,7 @@ class KyssModule:
 		self.eval(js)
 
 	def showE(self, element):
-		js = r"""let div = document.getElementById("%s")
+		js = r"""var div = document.getElementById("%s")
 		if (div != undefined) {
 			if (div.getAttribute("data-display") != "")
 				div.style.display = div.getAttribute("data-display")
@@ -466,7 +466,7 @@ class KyssModule:
 		self.eval(js)
 
 	def hideE(self, element):
-		js = r"""let div = document.getElementById("%s")
+		js = r"""var div = document.getElementById("%s")
 		if (div != undefined && div.style.display != "none") {
 			div.setAttribute("data-display", div.style.display)
 			div.style.display = "none"
@@ -475,7 +475,7 @@ class KyssModule:
 		self.eval(js)
 
 	def switchE(self, element):
-		js = r"""let div = document.getElementById("%s")
+		js = r"""var div = document.getElementById("%s")
 		if (div != undefined) {
 			if (div.style.display != "none") {
 				div.setAttribute("data-display", div.style.display)
@@ -491,7 +491,7 @@ class KyssModule:
 		self.eval(js)
 
 	def showZone(self, zone):
-		js = r"""let div = document.getElementById("%s-%s")
+		js = r"""var div = document.getElementById("%s-%s")
 		if (div != undefined) {
 			if (div.getAttribute("data-display") != "")
 				div.style.display = div.getAttribute("data-display")
@@ -503,7 +503,7 @@ class KyssModule:
 		self.eval(js)
 
 	def hideZone(self, zone):
-		js = r"""let div = document.getElementById("%s-%s")
+		js = r"""var div = document.getElementById("%s-%s")
 		if (div != undefined && div.style.display != "none") {
 			div.setAttribute("data-display", div.style.display)
 			div.style.display = "none"
@@ -512,7 +512,7 @@ class KyssModule:
 		self.eval(js)
 
 	def removeZone(self, zone):
-		js = r"""let div = document.getElementById("%s")
+		js = r"""var div = document.getElementById("%s")
 		if (div != undefined) {
 			div.parentNode.removeChild(div);
 		}
@@ -522,7 +522,7 @@ class KyssModule:
 	def setZone(self, zone, html):
 		if zone != "popup-content":
 			zone += "-" + self.id
-		js = r"""let div = document.getElementById("%s")
+		js = r"""var div = document.getElementById("%s")
 		if (div != undefined) {
 			div.innerHTML = "%s"
 		}
@@ -532,7 +532,7 @@ class KyssModule:
 	def addToZone(self, zone, html):
 		if not html:
 			return
-		js = r"""let div = document.getElementById("%s-%s")
+		js = r"""var div = document.getElementById("%s-%s")
 		if (div != undefined) {
 			div.innerHTML += "%s"
 		}
