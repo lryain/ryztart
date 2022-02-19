@@ -216,6 +216,7 @@ class RyzomConfigIni(KyssModule):
 		save_config = False
 		self.shortcuts = {}
 		sections = self.config.getSections()
+		
 		for section in sections:
 			if section[:9] == "shortcut_":
 				profile = self.config.get(section, "profile")
@@ -239,6 +240,14 @@ class RyzomConfigIni(KyssModule):
 		if filter_profile:
 			if filter_profile in self.shortcuts:
 				shortcuts = self.shortcuts[filter_profile]
+				args = ""
+				for name, shortcut  in shortcuts.items():
+					args = shortcut[1].split(" ")
+					if len(args) >= 2:
+						args = args[0]+" "+args[1]
+						break
+				if args:
+					shortcuts["shortcut_"+filter_profile+"_all_chars"] = ("*", args, False)
 			else:
 				shortcuts = {}
 			profile_infos = self.config.get(filter_profile)
@@ -246,7 +255,7 @@ class RyzomConfigIni(KyssModule):
 				shard = profile_infos["shard"]
 			else:
 				shard = filter_shard
-
+			
 			if shard.lower() in self.userInfos and "game_access" in self.userInfos and "name" in self.userInfos:
 				use_name = shard+"_"+self.userInfos["name"]
 				if filter_profile == "profile_"+use_name:
@@ -604,6 +613,7 @@ class RyzomConfigIni(KyssModule):
 		if confirm == "1":
 			self.config.remove(profile_id)
 			self.config.save()
+			self.profiles = {}
 		self.hideE("popup")
 		self.call_DisplayConfigProfiles("")
 

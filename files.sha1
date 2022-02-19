@@ -1,4 +1,4 @@
-bdc8d9bde837ed2a1856cb5e8cb59f4aa2882e57 data/app.ini
+32428c0351e27108681efcdcf2a4166df4fd8718 data/app.ini
 2b06c9567509513e4c849e13abc22d76450ef602 data/bg/1.jpg
 f431229597d670c104bc38d5fee1cdb0ac1c6453 data/bg/2.jpg
 f2c5bd04ed420817dd7c1f3d4419c13c9f4a3e9f data/bg/3.jpg
@@ -36,7 +36,6 @@ fa40efe0e4833f186b290e0770bb5343fedcb8ff data/i18n/es/ryzom_config_ini.data
 31f31472941c2d42ad5bf681bd2acbc07dff8605 data/i18n/es/ryzom_content_manager.data
 14b8cf96e5dba2469f9261f3059397b623b3c3eb data/i18n/es/ryzom_installer.data
 2c21f3df7f338d72cc37bc943024ab0a164fd43c data/i18n/es/ryzom_mods.data
-d2d4d0965080c44d405ccbffe3225486746d060b data/i18n/es/ryzom_settings.data
 bf21a9e8fbc5a3846fb05b4fa0859e0917b2202f data/i18n/es/ryzzom_config_ini.data
 d654f88f4862d068e1b2c11254ae570622ddcdfd data/i18n/fr/app.data
 942dcc8c34495b8cae7f9a33b38d25fde2648f6e data/i18n/fr/kyss_installer_linux.data
@@ -107,7 +106,7 @@ c4476b8e2946574bc033bff0a4b8e821e7164151 kyssTkProgress.py
 6d0e1a40b58e3fb425a94d32a8cb3e0746c13e4a modules/__init__.py
 272b8535638598fd46163be1121999eb88ec0d1e modules/ryzom_cfg/__init__.py
 23b5b46bda56329f0fb2ccbcc5e534b829eb42c8 modules/ryzom_cfg/ryzomcfg.py
-1ef1b7e6e61c4ce849b0d4fca8cd3c9542b3b765 modules/ryzom_config_ini/config.py
+0b1526d991c40c2440ac7cb6b7876851dc304ffb modules/ryzom_config_ini/config.py
 a742280f58552a87e4b09aa0cdabdb1aa2c12bc2 modules/ryzom_config_ini/configuration.html
 46991846888a177a1483bf7ccedc8d135ecfc395 modules/ryzom_config_ini/edit_profile.html
 477ca8935a797bb4f58d2c41f0cdf1014ba5a848 modules/ryzom_config_ini/edit_shortcut.html
