@@ -237,6 +237,7 @@ class RyzomConfigIni(KyssModule):
 					if shortcut["disabled"] == "1":
 						continue
 				self.shortcuts[profile][section] = (shortcut["name"], shortcut["args"], shortcut["disabled"] == "1")
+	
 		if filter_profile:
 			if filter_profile in self.shortcuts:
 				shortcuts = self.shortcuts[filter_profile]
