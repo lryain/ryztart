@@ -1,4 +1,4 @@
-data/app.ini 1321 1645304866
+data/app.ini 1321 1645640685
 data/bg/1.jpg 284878 1642868108
 data/bg/2.jpg 287015 1642868108
 data/bg/3.jpg 143503 1642868108
@@ -135,7 +135,7 @@ modules/ryzom_installer/profiles.html 560 1642868108
 modules/ryzom_installer/progression.html 137 1642868108
 modules/ryzom_installer/ryzom_client_patcher 4336000 1642868108
 modules/ryzom_installer/RyzomClientPatcher 3954208 1642868108
-modules/ryzom_installer/ryzom_client_patcher.exe 3702784 1642868108
+modules/ryzom_installer/ryzom_client_patcher.exe 3283968 1644443158
 modules/ryzom_installer/shortcuts.html 226 1642868108
 modules/ryzom_mods/__init__.py 47 1642868108
 modules/ryzom_mods/main.css 0 1642868108
