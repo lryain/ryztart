@@ -13,3 +13,6 @@ cache/
 
 *.pyv
 *.bak
+
+# DEV (vim users)
+*.swp
