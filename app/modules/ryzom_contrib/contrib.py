@@ -1,4 +1,7 @@
+import getpass
+import os.path
 import platform
+import urllib.request
 from io import BytesIO
 
 import requests
@@ -11,17 +14,6 @@ class RyzomContrib(KyssModule):
     def getUsedZones(self):
         return {"main": 100}
 
-    def call_Install3DsMax(self):
-        request, filename, zip = None
-
-        if platform.system() == "Windows":
-            url = 'http://dl.kaetemi.be/ryzom/bin/nel_plugins_3dsmax_2012_x86-0.10.0.7z'
-            filename, _zip = self.get_zip_and_filename(url)
-            _zip.extractall("C:\Program Files (x86)\Autodesk\/3ds Max (0.10.0)")
-        else:
-            print("You're on Linux or Macs, go fuck yourself.")
-
-
     def setup(self):
         self.log("Setup Contrib")
 
@@ -31,9 +23,32 @@ class RyzomContrib(KyssModule):
 
         KyssModule.setup(self)
 
-    def get_zip_and_filename(self, u):
-        req = requests.get(u)
-        filename = u.split('/')[-1]
-        _zip = zipfile.ZipFile(BytesIO(req.content))
+    def call_InstallBlender(self):
+        url = None
+        destination = None
 
-        return filename, _zip
+        if platform.system() == "Windows":
+            url = 'https://www.blender.org/download/release/Blender3.1/blender-3.1.0-windows-x64.zip'
+            destination = os.path.join(os.path.join(os.environ['USERPROFILE']), 'Desktop')
+        if platform.system() == "Linux":
+            url = 'https://www.blender.org/download/release/Blender3.1/blender-3.1.0-linux-x64.tar.xz'
+            destination = "/usr/local"
+
+        self.unpack_and_install(url, destination)
+
+    def unpack_and_install(self, url, destination):
+        zip_path, _ = urllib.request.urlretrieve(url)
+
+        with zipfile.ZipFile(zip_path, "r") as f:
+            f.extractall(destination)
+
+        #file_name = url.split('/')[-1]
+        #request = requests.get(url)
+        #print("Complete")
+
+        #with zipfile.ZipFile(file_name, 'r') as zi:
+        #    zi.printdir()
+        #    zi.extractall(destination)
+        #    print("Installed at : ", destination)
+
+
