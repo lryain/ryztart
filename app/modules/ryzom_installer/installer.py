@@ -888,10 +888,15 @@ class RyzomInstaller(KyssModule):
 		subprocess.run(client_args, cwd=ryzom_path, shell=shell)
 
 	def onCloseAuthWindow(self):
+		rci = self.getModule("ryzom_config_ini")
+		rci._init()
 		self.setup()
 	
 	def onLoadedLogoutWindow(self):
-		self.logoutWindow.destroy()
+		try:
+			self.logoutWindow.destroy()
+		except:
+			pass
 		self.setup()
 
 	def onLoadedAuthWindow(self):
@@ -913,7 +918,11 @@ class RyzomInstaller(KyssModule):
 					pass
 				self.setup()
 			elif url[:38] == "https://me.ryzom.com/api/oauth/success":
-				token = self.authWindow.get_current_url().split("=")[1]
+				try:
+					token = self.authWindow.get_current_url().split("=")[1]
+				except KeyError:
+					return
+				
 				userInfos = self.downloadFile("https://me.ryzom.com/api/oauth/user?access_token="+token)
 				try:
 					userInfos = json.loads(userInfos)
@@ -962,7 +971,7 @@ class RyzomInstaller(KyssModule):
 		
 		rci = self.getModule("ryzom_config_ini")
 
-		rci.config.refresh()
+		rci.setup()
 		## Load saved servers and profiles from ryzom.ini
 		try:
 			servers = rci.getServersFromIni()
