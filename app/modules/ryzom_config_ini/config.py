@@ -398,7 +398,7 @@ class RyzomConfigIni(KyssModule):
 					os.makedirs(server_path)
 				self.config.set(server, "location", server_path)
 		self.config.save()
-		self.getModule("ryzom_content_manager").call_ShowRyzomPlay()
+		self.getModule("app").call_ShowMainPage("play")
 		self.getModule("ryzom_installer").setup()
 
 	def call_ValidateRyzomProfiles(self):

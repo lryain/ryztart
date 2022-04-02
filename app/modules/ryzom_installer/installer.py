@@ -664,7 +664,8 @@ class RyzomInstaller(KyssModule):
 
 		if not p.isdir(server_location):
 			time.sleep(1)
-			self.getModule("ryzom_content_manager").call_ShowConfig("servers")
+			self.getModule("app").call_ShowMainPage("config")
+			self.getModule("ryzom_config_ini").setup("servers")
 			return
 
 		if domain == "ryzom_live" and self.getConfig("mods", "beta_test") == "1":
@@ -782,7 +783,8 @@ class RyzomInstaller(KyssModule):
 			ryzom_path = self.config.get("Atys", "location")
 		if not ryzom_path or not p.isdir(ryzom_path):
 			time.sleep(1)
-			self.getModule("ryzom_content_manager").call_ShowConfig("servers")
+			self.getModule("app").call_ShowMainPage("config")
+			self.getModule("ryzom_config_ini").setup("servers")
 			return
 
 		
@@ -865,7 +867,8 @@ class RyzomInstaller(KyssModule):
 			ryzom_path = self.config.get("Atys", "location")
 		if not ryzom_path or not p.isdir(ryzom_path):
 			time.sleep(1)
-			self.getModule("ryzom_content_manager").call_ShowConfig("servers")
+			self.getModule("app").call_ShowMainPage("config")
+			self.getModule("ryzom_config_ini").setup("servers")
 			return
 
 		client_name = getConfiguratorName()
@@ -970,8 +973,7 @@ class RyzomInstaller(KyssModule):
 			return
 		
 		rci = self.getModule("ryzom_config_ini")
-
-		rci.setup()
+		rci.config.refresh()
 		## Load saved servers and profiles from ryzom.ini
 		try:
 			servers = rci.getServersFromIni()
