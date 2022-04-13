@@ -103,7 +103,7 @@ class RyzomClientInstaller(KyssModule):
 
 		if platform.system() == "Darwin":
 			exedll_name = "exedll_osx.bnp"
-		elif sys.maxsize > 2**32:
+		elif platform.machine().endswith("64"):
 			exedll_name = "exedll_"+ryzom_platforms[platform.system()]+"64.bnp"
 		else:
 			exedll_name = "exedll_"+ryzom_platforms[platform.system()]+"32.bnp"

@@ -1,4 +1,4 @@
-ca321fccb6fe075dc8491a6826521f250bc1f839 data/app.ini
+ccff9d2c19274f9804a4bdb6c8d79e62060620f3 data/app.ini
 2b06c9567509513e4c849e13abc22d76450ef602 data/bg/1.jpg
 f431229597d670c104bc38d5fee1cdb0ac1c6453 data/bg/2.jpg
 f2c5bd04ed420817dd7c1f3d4419c13c9f4a3e9f data/bg/3.jpg
@@ -123,7 +123,7 @@ be9c45dd6c16d971142143cb5ee158905d55e3b9 modules/ryzom_content_manager/main.css
 6f9089f3eb1da0b04a8920088a04683d4ed5a69a modules/ryzom_content_manager/menu.html
 417eb149cc4d85763339038f454ec828bf3cb88b modules/ryzom_installer/header.html
 91258013da872719fb4a69f7bdfb7cde61d4afc9 modules/ryzom_installer/__init__.py
-29667955ff2a7781dd14ed521782de88e13b436b modules/ryzom_installer/installer.py
+eef9ea8b055eb024ce3bffbafcc7e0b6aeadb7c8 modules/ryzom_installer/installer.py
 51e60dd132620ad64138983df8d8c22994ae107f modules/ryzom_installer/libopenal.so.1.i386
 ef1761c8a56829777b74d201e82dc83b5f608461 modules/ryzom_installer/libopenal.so.1.x86_64
 671bce6b6a0f683bb15bdac28f1f1878b19c4231 modules/ryzom_installer/main.css
