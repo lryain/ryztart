@@ -272,7 +272,7 @@ class KyssModule:
 			filename = os.path.join("modules", module, name+".html")
 
 		if os.path.isfile(filename):
-			with open(filename) as f:
+			with open(filename, "r", encoding="utf-8") as f:
 				template = f.read()
 				if KyssModule.base_url:
 					template = template.replace("file:", KyssModule.base_url)
