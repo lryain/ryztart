@@ -1,6 +1,11 @@
 #!/bin/bash
 
-source kyss/dev/unix/utils.sh
+. kyss/dev/unix/utils.sh
+
+getConfig
+SIGN_APP_PASS="$(getVar SIGN_APP_PASS)"
+SIGN_EMAIL="$(getVar SIGN_EMAIL)"
+SIGN_BUNDLE_ID="$(getVar SIGN_BUNDLE_ID)"
 
 KYSS_DIST=../kyss/dist/macos
 APP_NAME=Ryztart.app
@@ -53,6 +58,13 @@ c $Cyan "-= Signing .so and executables =-"
 source $KYSS_DIST/code-signing-config.sh
 codesign -s "$SIGNING_IDENTITY_APP" -f --entitlements $KYSS_DIST/app.entitlements $APP_NAME/Contents/MacOS/lib/python3.9/site-packages/PIL/*.so
 codesign -s "$SIGNING_IDENTITY_APP" -f --entitlements $KYSS_DIST/app.entitlements $APP_NAME/Contents/MacOS/lib/python3.9/site-packages/PIL/.dylibs/*.dylib
+codesign -s "$SIGNING_IDENTITY_APP" -f --entitlements $KYSS_DIST/app.entitlements $APP_NAME/Contents/MacOS/lib/python3.9/site-packages/WebKit/*.so
+codesign -s "$SIGNING_IDENTITY_APP" -f --entitlements $KYSS_DIST/app.entitlements $APP_NAME/Contents/MacOS/lib/python3.9/site-packages/Foundation/*.so
+codesign -s "$SIGNING_IDENTITY_APP" -f --entitlements $KYSS_DIST/app.entitlements $APP_NAME/Contents/MacOS/lib/python3.9/site-packages/AppKit/*.so
+codesign -s "$SIGNING_IDENTITY_APP" -f --entitlements $KYSS_DIST/app.entitlements $APP_NAME/Contents/MacOS/lib/python3.9/site-packages/objc/*.so
+codesign -s "$SIGNING_IDENTITY_APP" -f --entitlements $KYSS_DIST/app.entitlements $APP_NAME/Contents/MacOS/lib/python3.9/site-packages/psutil/*.so
+codesign -s "$SIGNING_IDENTITY_APP" -f --entitlements $KYSS_DIST/app.entitlements $APP_NAME/Contents/MacOS/lib/python3.9/site-packages/CoreFoundation/*.so
+
 codesign -s "$SIGNING_IDENTITY_APP" --options=runtime --signature-size 9400 -f --entitlements $KYSS_DIST/app.entitlements $APP_NAME/Contents/MacOS/python3
 codesign -s "$SIGNING_IDENTITY_APP" --options=runtime --signature-size 9400 -f --entitlements $KYSS_DIST/app.entitlements $APP_NAME/Contents/Resources/app/modules/ryzom_installer/RyzomClientPatcher
 
@@ -83,9 +95,9 @@ macos-installer-builder/macOS-x64/build-macos-x64.sh Ryztart 1.0.0
 mv macos-installer-builder/macOS-x64/target/pkg-signed/Ryztart-macos-installer-x64-1.0.0.pkg Ryztart.pkg
 
 c $Cyan "-= Notarizing pkg =-"
-notarizationRequestID=$(xcrun altool --notarize-app --primary-bundle-id com.winchgate.ryztart -u "ulukyn@gmail.com" -p "fmrr-csgi-ewvw-cuzs" -f Ryztart.pkg | cut -d" " -f3)
+notarizationRequestID=$(xcrun altool --notarize-app --primary-bundle-id "$SIGN_BUNDLE_ID" -u "$SIGN_EMAIL" -p "$SIGN_APP_PASS" -f Ryztart.pkg | cut -d" " -f3)
 c $Cyan "-= Waiting notarization status for $notarizationRequestID =-"
-while ! xcrun altool --notarization-info $notarizationRequestID -u "ulukyn@gmail.com" -p "fmrr-csgi-ewvw-cuzs" --output-format xml | grep -q 'https://osxapps-ssl.itunes.apple.com/itunes-assets'
+while ! xcrun altool --notarization-info $notarizationRequestID -u "$SIGN_EMAIL" -p "$SIGN_APP_PASS" --output-format xml |grep -q 'success'
 do
     echo "."
     sleep 5

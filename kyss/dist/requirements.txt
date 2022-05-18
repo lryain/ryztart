@@ -1,7 +1,7 @@
-wheel
-appdirs
-python-gitlab
-colorama
-chevron
-python-dateutil
-urllib3
+wheel==0.36.2
+appdirs==1.4.4
+python-gitlab==3.1.1
+colorama==0.4.4
+chevron==0.14.0
+python-dateutil==2.8.2
+urllib3==1.26.8

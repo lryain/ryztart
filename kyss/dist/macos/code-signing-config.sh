@@ -4,6 +4,7 @@
 # for local testing.
 DO_CODE_SIGNING=0
 
+SIGNING_IDENTITY="Goncalves Nuno"
 # The package signing identity corresponds to a "3rd Party Mac Developer Application"
 # certificate that resides within the Keychain Access application.
 SIGNING_IDENTITY_APP="Developer ID Application: Goncalves Nuno"

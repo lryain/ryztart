@@ -91,4 +91,25 @@ function header() {
 	c $Black$OnGreen "$(display_center "-= Welcome to Kyss =-")"
 	c $Black$OnGreen
 }
+
+function getConfig() {
+	if [ -f ~/.config/ryztart.prefs ]
+	then
+		. ~/.config/ryztart.prefs
+	else
+		mkdir -p ~/.config/
+		touch ~/.config/ryztart.prefs
+	fi
+}
+
+function getVar() {
+	VAR=${!1}
+	if [ -z "$VAR" ]
+	then
+		read -p "Enter a value for $1:" VAR
+		echo "$1=\"$VAR\"" >> ~/.config/ryztart.prefs
+	fi
 	
+	echo $VAR
+}
+
