@@ -1,4 +1,4 @@
-18909498891bbec28381698f64bd67ea534ce293 data/app.ini
+6f1726155d5bf0a6447240ba4ed715c024b44091 data/app.ini
 2b06c9567509513e4c849e13abc22d76450ef602 data/bg/1.jpg
 f431229597d670c104bc38d5fee1cdb0ac1c6453 data/bg/2.jpg
 f2c5bd04ed420817dd7c1f3d4419c13c9f4a3e9f data/bg/3.jpg
@@ -66,6 +66,7 @@ c336302fbf88cc05eadadc6e6a58acfa1ca811de data/icons/de.svg
 990942dd0d48e16aa3477a2fbfdc90303e7b845f data/icons/edit.png
 e093ff70adce154398898f3f212095be5801e12f data/icons/en.svg
 e904141c267ba0cdb379f04b11ab603ce0eab8d0 data/icons/es.svg
+86a978fb2284f371f062b1c05dde3fc97fe7f1b6 data/icons/eye.png
 9e10e27466be612ce5a857fae4a1f1426ef0c56f data/icons/f2p.png
 6bf13226168e573bff7673385352b787f8881cb1 data/icons/fr.svg
 48f191ef98df6da5e8fac1bcfecb0a2bb2617d2f data/icons/menu.png
@@ -110,7 +111,8 @@ c4476b8e2946574bc033bff0a4b8e821e7164151 kyssTkProgress.py
 248e55fc380ae506827eefe1562e0a93e5096f6f modules/ryzom_config_ini/config.py
 a742280f58552a87e4b09aa0cdabdb1aa2c12bc2 modules/ryzom_config_ini/configuration.html
 46991846888a177a1483bf7ccedc8d135ecfc395 modules/ryzom_config_ini/edit_profile.html
-aaa07da4937289bd4042fee0338a2410ca22cc1f modules/ryzom_config_ini/edit_shortcut.html
+5396a0d7527973f18f5bf92a69aca174c035aed9 modules/ryzom_config_ini/edit_shortcut.html
+4c8faf0a1c7f570b7ba1b629f03ce8885971fcd4 modules/ryzom_config_ini/edit_shortcut.js
 6170aba65c5bdc9298d7f8076c93005acab327c6 modules/ryzom_config_ini/found_profiles.html
 850ab7e5418608e14885f96439ac0cd860de3e01 modules/ryzom_config_ini/found_servers.html
 3ba2495ced0958061ab714b26fd04854d98178bd modules/ryzom_config_ini/found_shortcuts.html
