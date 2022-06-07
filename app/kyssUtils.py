@@ -48,26 +48,22 @@ class KyssUtils:
 		return "\033["+codes[name]+"m"
 
 	def tb(self, log, module=None):
-		log = log.encode("utf-8")
 		if not module:
 			module = self.id
 		print(self.c("yellow"), "[{}]".format(module), self.c("white"), "{}".format(log), self.c("reset"))
 
 		
 	def log(self, log, module=None, function="", tb=""):
-		log = log.encode("utf-8")
 		if not module:
 			module = self.id
 		print(self.c("yellow"), "[{}:{}]".format(module, function), self.c("green"), "{}".format(log), self.c("reset"))
 		
 	def warning(self, log, module=None, function="", tb=""):
-		log = log.encode("utf-8")
 		if not module:
 			module = self.id
 		print(self.c("magenta"), "[{}:{}]".format(module, function), log, self.c("reset"))
 
 	def error(self, log, module=None, function="", tb=""):
-		log = log.encode("utf-8")
 		if not module:
 			module = self.id
 		if tb.strip():

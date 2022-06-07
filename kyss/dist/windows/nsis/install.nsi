@@ -29,13 +29,16 @@ InstallDir "$LOCALAPPDATA\${GenericProduct}"
 InstallDirRegKey "${RegistryCat}" "${RegistryKey}" "${GenericProduct} Install Path"
 
 ;Request application privileges for Windows Vista
-RequestExecutionLevel user
+RequestExecutionLevel admin
 
 ;Best compression
 SetCompressor LZMA
 
 ; ???
 AllowSkipFiles on
+
+Var DirectXSetupError
+Var VCRedistSetupError
 
 ;--------------------------------
 ;Interface Settings
@@ -93,6 +96,46 @@ AllowSkipFiles on
 
 ;--------------------------------
 ;Installer Sections
+
+; ----------------------------------------
+; Directx section
+Section "DirectX Install" SEC_DIRECTX
+ 
+  SectionIn RO
+ 
+  SetOutPath "$TEMP"
+  File "dxwebsetup.exe"
+  DetailPrint "Running DirectX Setup..."
+  MessageBox MB_OK|MB_USERICON "Setup will install DirectX"
+  ExecWait '"$TEMP\dxwebsetup.exe" /Q' $DirectXSetupError
+  DetailPrint "Finished DirectX Setup"
+  MessageBox MB_OK|MB_ICONINFORMATION "Finished DirectX Install!"
+ 
+  Delete "$TEMP\dxwebsetup.exe"
+ 
+  SetOutPath "$INSTDIR"
+ 
+SectionEnd
+
+; ----------------------------------------
+; VCRedist section
+Section "VCRedist Install" SEC_VCREDIST
+ 
+  SectionIn RO
+ 
+  SetOutPath "$TEMP"
+  File "vcredist.exe"
+  DetailPrint "Running VCRedist Setup..."
+  MessageBox MB_OK|MB_USERICON "Setup will install Visual C++ Redist"
+  ExecWait '"$TEMP\vcredist.exe" /quiet' $VCRedistSetupError
+  DetailPrint "Finished VCRedist Setup"
+  MessageBox MB_OK|MB_ICONINFORMATION "Finished Visual C++ Redist Install!"
+ 
+  Delete "$TEMP\vcredist.exe"
+ 
+  SetOutPath "$INSTDIR"
+ 
+SectionEnd
 
 ; ----------------------------------------
 ; Default section

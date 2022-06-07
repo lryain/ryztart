@@ -32,7 +32,7 @@
 
 
 MODE=amd64
-MODE=win32
+#MODE=win32
 
 source kyss/dev/unix/utils.sh
 source kyss/dist/windows/config.sh
@@ -92,6 +92,8 @@ mv python APP/python
 cp -r ../app APP
 cp ../${PACKAGE_NAME}.py APP
 cp ../${KYSS}/bin/zenity.exe APP
+cp ../${KYSS}/bin/dxwebsetup.exe .
+cp ../${KYSS}/bin/vcredist_${MODE}.exe vcredist.exe
 makensis -NOCD -DGenericProduct=${Package_name} -DExecutable=${Package_name} -DDataDir=../${KYSS}/nsis/ ../${KYSS}/nsis/install.nsi
 
 cp ${Package_name}Installer.exe ../dist/

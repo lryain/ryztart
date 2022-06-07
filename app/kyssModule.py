@@ -350,6 +350,11 @@ class KyssModule:
 	def newCall(self, name, callback, args):
 		self.module["app"].threadQueue.put((name, callback, args, False,))
 
+	def evalFile(self, filename):
+		js_file = os.path.abspath(os.path.join("modules", self.id, filename))
+		with open(js_file, "r") as f:
+			self.eval(f.read())
+
 	def eval(self, js):
 		if not self.window:
 			KyssModule.js_in_queue.append(js)

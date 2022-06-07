@@ -751,6 +751,7 @@ class RyzomConfigIni(KyssModule):
 			shortcut["slot{}?".format(slot)] =  True
 		
 		self.setE("popup", self.getTemplateV2("edit_shortcut", shortcut))
+		self.evalFile("edit_shortcut.js")
 		self.showE("popup")
 
 	def call_ValidateEditShortcut(self, shortcut_id):
