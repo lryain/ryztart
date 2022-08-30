@@ -68,7 +68,7 @@ def getPatcherName():
 	return "ryzom_client_patcher.exe"
 
 def getShardName(name, default="Atys"):
-		domains = {"ryzom_live" : "Atys", "ryzom_dev" : "Yubo", "ryzom_test" : "Gingo", "ryzom_beta": "Atys <span style='color: orange'>(Beta Test)</span>"}
+		domains = {"ryzom_live" : "Atys", "ryzom_dev" : "Yubo", "ryzom_test" : "Gingo", "ryzom_staging" : "Rendor", "ryzom_beta": "Atys <span style='color: orange'>(Beta Test)</span>"}
 		if name in domains:
 			return domains[name]
 		return default
@@ -179,7 +179,11 @@ class RyzomClientInstaller(KyssModule):
 	def _getPatchLiveUrl(self, domain):
 		if domain == "ryzom_dev":
 			return "https://yubo.ryzom.com/patch_live/"
-		return "https://gingo.ryzom.com/patch_live/"
+		if domain == "ryzom_test":
+			return "https://gingo.ryzom.com/patch_live/"
+		if domain == "ryzom_staging":
+			return "https://rendor.ryzom.com/patch_live/"
+		return "https://dl.ryzom.com/patch_live/"
 
 	def _getPatchVersion(self, domain, destination):
 		patch_live_url = self._getPatchLiveUrl(domain)
@@ -625,14 +629,16 @@ class RyzomInstaller(KyssModule):
 
 		all_profiles = cfg_ini.getProfilesFromIni()
 		
-		profiles_atys = profiles_yubo = profiles_gingo = []
+		profiles_atys = profiles_yubo = profiles_gingo = profiles_rendor = []
 		if "Atys" in all_profiles:
 			profiles_atys = self.templatize(all_profiles["Atys"], ("name", "shard", "folder"))
 		if "Yubo" in all_profiles:
 			profiles_yubo = self.templatize(all_profiles["Yubo"], ("name", "shard", "folder"))
 		if "Gingo" in all_profiles:
 			profiles_gingo = self.templatize(all_profiles["Gingo"], ("name", "shard", "folder"))
-		
+		if "Rendor" in all_profiles:
+			profiles_rendor = self.templatize(all_profiles["Rendor"], ("name", "shard", "folder"))
+				
 		if profiles_atys:
 			selected_profile = profiles_atys[0]["_id_"]
 		else:
@@ -642,8 +648,10 @@ class RyzomInstaller(KyssModule):
 			"profiles_atys": profiles_atys,
 			"profiles_yubo": profiles_yubo,
 			"profiles_gingo": profiles_gingo,
+			"profiles_rendor": profiles_rendor,
 			"profiles_yubo?": len(profiles_yubo) > 0,
 			"profiles_gingo?": len(profiles_gingo) > 0,
+			"profiles_rendor?": len(profiles_rendor) > 0,
 			}))
 		self.showE("#-select-profiles")
 

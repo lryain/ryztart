@@ -51,13 +51,13 @@ class RyzomConfigIni(KyssModule):
 		return {"main": 500}
 
 	def getShardName(self, name, default="Atys"):
-		domains = {"ryzom_live" : "Atys", "ryzom_dev" : "Yubo", "ryzom_test" : "Gingo"}
+		domains = {"ryzom_live" : "Atys", "ryzom_dev" : "Yubo", "ryzom_test" : "Gingo", "ryzom_staging" : "Rendor"}
 		if name in domains:
 			return domains[name]
 		return default
 	
 	def getDomainName(self, name, default="ryzom_live"):
-		shards = {"Atys": "ryzom_live", "Yubo": "ryzom_dev", "Gingo": "ryzom_test"}
+		shards = {"Atys": "ryzom_live", "Yubo": "ryzom_dev", "Gingo": "ryzom_test" , "Rendor": "ryzom_staging"}
 		if name in shards:
 			return shards[name]
 		return default
@@ -120,7 +120,7 @@ class RyzomConfigIni(KyssModule):
 	def getServersFromIni(self):
 		self.servers = {}
 		sections = self.config.getSections()
-		for shard in ("Atys", "Yubo", "Gingo"):
+		for shard in ("Atys", "Yubo", "Gingo", "Rendor"):
 			if shard in sections:
 				self.servers[shard] = self.config.get(shard, "location")
 		return self.servers
@@ -173,7 +173,7 @@ class RyzomConfigIni(KyssModule):
 				
 				self.profiles[shard][section] = (profile["name"], profile["folder"], shard)
 
-		for shard in ("Atys", "Yubo", "Gingo"):
+		for shard in ("Atys", "Yubo", "Gingo", "Rendor"):
 			if shard.lower() in self.userInfos and "name" in self.userInfos:
 				name = "profile_"+shard+"_"+self.userInfos["name"]
 				add_profile = True
@@ -274,7 +274,7 @@ class RyzomConfigIni(KyssModule):
 								shortcuts[si] = (char, args+"slot {}".format(i), self.config.get(si, "disabled") == "1")
 			return shortcuts
 		else:
-			for shard in ("Atys", "Yubo", "Gingo"):
+			for shard in ("Atys", "Yubo", "Gingo", "Rendor"):
 				if shard.lower() in self.userInfos and "name" in self.userInfos and "game_access" in self.userInfos:
 					login = self.userInfos["game_access"]["tokenA"]
 					password = self.userInfos["game_access"]["tokenB"]
@@ -390,7 +390,7 @@ class RyzomConfigIni(KyssModule):
 		self.updatePathInformations(shard, selected_path, versions)
 	
 	def call_ValidateRyzomPaths(self):
-		for server in ("Atys", "Yubo", "Gingo"):
+		for server in ("Atys", "Yubo", "Gingo", "Rendor"):
 			server_path = self.getE("#-"+server.lower()+"-path")
 			if server_path and "value" in server_path:
 				server_path = server_path["value"]
@@ -448,7 +448,7 @@ class RyzomConfigIni(KyssModule):
 		if not ryzom_intallation_path:
 			ryzom_intallation_path = ryzom_default_path
 		
-		used_servers = ["Atys", "Yubo", "Gingo"]
+		used_servers = ["Atys", "Yubo", "Gingo", "Rendor"]
 		for server in used_servers:
 			if servers and server in servers and servers[server]:
 				path = servers[server]
@@ -590,7 +590,7 @@ class RyzomConfigIni(KyssModule):
 			profile["new?"] = True
 
 		profile["__id__"] = profile_id
-		profile["shards"] = self.templatize({"Atys": "Atys", "Yubo": "Yubo", "Gingo": "Gingo"})
+		profile["shards"] = self.templatize({"Atys": "Atys", "Yubo": "Yubo", "Gingo": "Gingo", "Rendor": "Rendor"})
 		self.setE("popup", self.getTemplateV2("edit_profile", profile))
 		self.showE("popup")
 
@@ -617,7 +617,6 @@ class RyzomConfigIni(KyssModule):
 			self.profiles = {}
 		self.hideE("popup")
 		self.call_DisplayConfigProfiles("")
-
 
 
 	def call_ValidateEditProfile(self, profile_id):

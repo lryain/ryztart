@@ -166,9 +166,3 @@ class RyzomCfg(KyssModule):
 			RyzomCfg._configs[filename].rootconfig = rootConfigFilename
 		
 		return RyzomCfg._configs[filename]
-		
-		
-		
-		
-		
-		

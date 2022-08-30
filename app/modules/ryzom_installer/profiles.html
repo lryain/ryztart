@@ -19,4 +19,13 @@
 	</optgroup>
 	{{/profiles_gingo?}}
 
+	{{#profiles_rendor?}}
+	<optgroup label="Rendor">
+		{{#profiles_rendor}}
+		<option value="{{_id_}}">{{name}}</option>
+		{{/profiles_rendor}}
+	</optgroup>
+	{{/profiles_rendor?}}
+
+
 </select>
