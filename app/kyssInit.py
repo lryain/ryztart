@@ -39,11 +39,11 @@ colorama.init()
 from kyssUtils import KyssUtils
 k = KyssUtils("KyssInit")
 
-#if platform.system() == "Windows":
-	#import win32gui
-	#import win32.lib.win32con as win32con
-	#my_program = win32gui.GetForegroundWindow()
-	#win32gui.ShowWindow(my_program , win32con.SW_HIDE)
+if platform.system() == "Windows":
+	import win32gui
+	import win32.lib.win32con as win32con
+	my_program = win32gui.GetForegroundWindow()
+	win32gui.ShowWindow(my_program , win32con.SW_HIDE)
 
 class KyssInit:
 
