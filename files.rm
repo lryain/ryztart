@@ -52,3 +52,5 @@ data/.comments/
 ../kyss/dist/macos/Icon.icns
 ../kyss/dist/macos/ryztart.spec
 ../kyss/dist/macos/setup.py
+../Icon.icns
+../Info.plist
