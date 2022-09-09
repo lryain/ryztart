@@ -7,10 +7,10 @@
 #     ┗┛┗━┛┗━┓┏┛┗━━┛┗━━┛
 #     ━━━━━┏━┛┃━━━━━━━━━
 #     ━━━━━┗━━┛━━━━━━━━━
-#     
+#
 # This file is part of the Kyss project (https://gitlab.com/ulukyn/kyss).
 # Copyright (c) 2020 Nuno Gonçalves (Ulukyn).
-# 
+#
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, version 3.
@@ -57,7 +57,7 @@ def get_partial(name, partials_dict, module, partials_ext):
 		return partials_dict[module][name]
 	except KeyError:
 		return "{"+module+"."+name+"}"
-	
+
 chevron.renderer._get_partial = get_partial
 
 class TemplateFormatter(string.Formatter):
@@ -96,15 +96,15 @@ class KyssModule:
 	translations = {}
 	messagesQueue = queue.Queue()
 
-	
+
 	def setAppInfos(name, author, version):
 		KyssModule.APPNAME = name
 		KyssModule.AUTHOR = author
 		KyssModule.VERSION = version
-	
+
 	def _init(self):
 		pass
-	
+
 	def __init__(self):
 		self.id = "_".join(re.findall("[A-Z][^A-Z]*", type(self).__name__)).lower()
 		self.setuped = False
@@ -121,10 +121,10 @@ class KyssModule:
 		if result % 2:
 			return "odd"
 		return "even"
-	
+
 	def infos(self):
 		pass
-	
+
 	def printMessagesFromQueue(self):
 		self.k.log("Starting Messages Event Displayer")
 		while True:
@@ -149,16 +149,16 @@ class KyssModule:
 		return path
 
 	@staticmethod
-	def loadConfig():
+	def loadConfig(cfg="prefs.cfg"):
 		if KyssModule.config == None:
-			KyssModule.config = KyssConfigIni(os.path.join(KyssModule._getConfigPath(), "prefs.cfg"))
-	
+			KyssModule.config = KyssConfigIni(os.path.join(KyssModule._getConfigPath(), cfg))
+
 	def getConfig(self, section, name):
 		return KyssModule.config.get(section, name)
-	
+
 	def setConfig(self, section, name, value):
 		KyssModule.config.set(section, name, value)
-	
+
 	def saveConfig(self):
 		KyssModule.config.save()
 
@@ -199,7 +199,7 @@ class KyssModule:
 		if window in self.windows:
 			self.windows.remove(window)
 		self.window = self.windows[-1]
-	
+
 	def setup(self):
 		self.setuped = True
 
@@ -232,14 +232,24 @@ class KyssModule:
 		else:
 			module = self.id
 		if module in KyssModule.translations and name in KyssModule.translations[module]:
-			try:
-				return KyssModule.translations[module][name].format(format_values)
-			except:
-				return KyssModule.translations[module][name]
+			if isinstance(format_values, dict):
+				try:
+					return KyssModule.translations[module][name].format(**format_values)
+				except:
+					return KyssModule.translations[module][name]
+			elif isinstance(format_values, (list, tuple)):
+				try:
+					return KyssModule.translations[module][name].format(*format_values)
+				except:
+					return KyssModule.translations[module][name]
+			else:
+				try:
+					return KyssModule.translations[module][name].format(format_values)
+				except:
+					return KyssModule.translations[module][name]
 		else:
 			return "{"+module+"."+name+"}"
-		
-		
+
 	def getTranslations(self, module, force=False):
 		KyssModule.loadConfig()
 		KyssModule.getLang()
@@ -251,7 +261,7 @@ class KyssModule:
 				with open(tr_file) as f:
 					translations = json.loads(f.read())
 			KyssModule.translations[module] = translations
-		
+
 		return KyssModule.translations[module]
 		return {}
 
@@ -329,7 +339,7 @@ class KyssModule:
 			return
 		for module, m_args in self.links[method].items():
 			if m_args == None:
-				m_args = args 
+				m_args = args
 			func = getattr(KyssModule.modules[module], "call_"+method, None)
 			if func:
 				func(m_args)
@@ -346,7 +356,7 @@ class KyssModule:
 
 	def newThread(self, name, callback, args):
 		self.module["app"].threadQueue.put((name, callback, args, True,))
-	
+
 	def newCall(self, name, callback, args):
 		self.module["app"].threadQueue.put((name, callback, args, False,))
 
@@ -359,10 +369,10 @@ class KyssModule:
 		if not self.window:
 			KyssModule.js_in_queue.append(js)
 			return
-		
+
 		if KyssModule.base_url:
 			js = js.replace("file:", KyssModule.base_url)
-		
+
 		if self.StopAsked:
 			return
 
@@ -377,12 +387,12 @@ class KyssModule:
 				self.windows[i] = None
 			except Exception as e:
 				self.error(e)
-		
+
 		# clean windows
 		for i in range(len(self.windows)):
 			if not self.windows[i]:
 				del(self.windows[i])
-	
+
 	def getModule(self, name):
 		if name in KyssModule.modules:
 			return KyssModule.modules[name]
@@ -449,7 +459,7 @@ class KyssModule:
 			console.log("% is undefined")
 		 """.format(self.getElementName(element), html.replace("\"", "\\\"").replace("\n", ""), self.getElementName(element))
 		self.eval(js)
-	
+
 	def prependToE(self, element, html):
 		js = r"""var div = document.getElementById("%s")
 		if (div != undefined) {
@@ -465,7 +475,7 @@ class KyssModule:
 				div.style.display = div.getAttribute("data-display")
 			else
 				div.style.removeProperty("display")
-			
+
 		}
 		 """ % self.getElementName(element)
 		self.eval(js)
@@ -502,7 +512,7 @@ class KyssModule:
 				div.style.display = div.getAttribute("data-display")
 			else
 				div.style.display = "block"
-			
+
 		}
 		 """ % (zone, self.id)
 		self.eval(js)
@@ -572,7 +582,7 @@ class KyssModule:
 		except:
 			self.error("Max retry error: {}".format(url), False)
 			return None
-		
+
 		if not response.status == 200:
 			self.error("Downloading {}".format(url))
 			return None
@@ -591,10 +601,10 @@ class KyssModule:
 
 	def color(self, name):
 		self.k.c(name)
-	
+
 	def log(self, text):
 		KyssModule.messagesQueue.put(("log", self.id, text, traceback.format_stack()[-2].strip().split("\n")[0].split(" ")[-1], traceback.format_exc()))
-	
+
 	def error(self, text, with_tb=True):
 		if with_tb:
 			KyssModule.messagesQueue.put(("error", self.id, text, traceback.format_stack()[-2].strip().split("\n")[0].split(" ")[-1], traceback.format_exc()))
@@ -603,6 +613,6 @@ class KyssModule:
 
 	def warning(self, text):
 		KyssModule.messagesQueue.put(("warning", self.id, text, traceback.format_stack()[-2].strip().split("\n")[0].split(" ")[-1], traceback.format_exc()))
-	
+
 	def tb(self):
 		KyssModule.messagesQueue.put(("tb", self.id, "\n"+"".join(traceback.format_stack()), "", ""))

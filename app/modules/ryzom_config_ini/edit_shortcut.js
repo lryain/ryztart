@@ -5,4 +5,4 @@ function showPassword(input_id) {
 	} else {
 		e.type = "password";
 	}
-} 
+}

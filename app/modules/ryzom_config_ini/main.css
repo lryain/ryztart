@@ -39,6 +39,7 @@
 
 .ryzom_config_ini-elements .args {
 	flex: 2;
+	text-align: center;
 }
 
 .ryzom_config_ini-elements .total {
@@ -56,6 +57,7 @@
 .ryzom_config_ini-elements .domain {
 	flex: 1;
 	color: orange;
+	text-align: center;
 }
 
 .ryzom_config_ini-elements .action {
@@ -91,8 +93,21 @@
 }
 
 #ryzom_config_ini-message {
+	display: flex;
+	flex-wrap: wrap;
 	margin: 10px;
 	border-radius: 2px;
+	justify-content: center;
+	align-content: center;
+	text-align: center;
+	width: calc(100% - 30px);
+}
+
+#ryzom_config_ini-message img {
+	height: 16px;
+	width: 16px;
+	margin-left: 9px;
+	margin-right: 9px;
 }
 
 #ryzom_config_ini-config {

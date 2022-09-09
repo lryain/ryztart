@@ -7,10 +7,10 @@
 #     ┗┛┗━┛┗━┓┏┛┗━━┛┗━━┛
 #     ━━━━━┏━┛┃━━━━━━━━━
 #     ━━━━━┗━━┛━━━━━━━━━
-#     
+#
 # This file is part of the Kyss project (https://gitlab.com/ulukyn/kyss).
 # Copyright (c) 2020 Nuno Gonçalves (Ulukyn).
-# 
+#
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, version 3.
@@ -33,22 +33,22 @@ import colorama
 import traceback
 import platform
 import configparser
-### Init console output in color (needed for windows) 
+### Init console output in color (needed for windows)
 colorama.init()
 
 from kyssUtils import KyssUtils
 k = KyssUtils("KyssInit")
 
-if platform.system() == "Windows":
-	import win32gui
-	import win32.lib.win32con as win32con
-	my_program = win32gui.GetForegroundWindow()
-	win32gui.ShowWindow(my_program , win32con.SW_HIDE)
+#if platform.system() == "Windows":
+	#import win32gui
+	#import win32.lib.win32con as win32con
+	#my_program = win32gui.GetForegroundWindow()
+	#win32gui.ShowWindow(my_program , win32con.SW_HIDE)
 
 class KyssInit:
-	
+
 	def __init__(self, argparser):
-		self.argparser = argparser 
+		self.argparser = argparser
 		self.local_updater_count = 0
 		with open("kyss.py", "r", encoding="utf-8") as f:
 			for line in f.read().split("\n"):
@@ -60,8 +60,8 @@ class KyssInit:
 		if os.path.isdir(".."+os.sep+".git"):
 			k.log("DEV MODE : no kyss.py update")
 		else:
-			### Update Kyss ### 
-			shutil.copyfile("kyss.py", k.join("..", "kyss.py.bak")) 
+			### Update Kyss ###
+			shutil.copyfile("kyss.py", k.join("..", "kyss.py.bak"))
 			k.log("Force update of kyss.py v{}...".format(self.local_updater_count))
 			config = configparser.ConfigParser()
 			if k.isfile("..", "app.ini"):
