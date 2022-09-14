@@ -32,6 +32,7 @@ import certifi
 import subprocess
 import configparser
 
+KYSS_VERSION=53
 
 class Kyss:
 	def __init__(self, argparser):
