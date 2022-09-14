@@ -157,15 +157,13 @@ kysspy.start()
 					config = local_config
 
 		os.remove("kyss.py.bak")
-		os.chdir("app")
-		os.remove("kyss.py")
-		files = glob.glob("kyss*.py")
+		os.remove("app/kyss.py")
+		files = glob.glob("app/kyss*.py")
 		for kyssfile in files:
 			try:
 				os.remove(kyssfile)
 			except:
 				print("Error while deleting file : ", filePath)
 
-		from kyss import kyss
-		kysspy = kyss.Kyss(config)
-		kysspy.start()
+		my_env = os.environ.copy()
+		os.execve(sys.executable, ["-X", "pycache_prefix=cache", "ryztart.py"])
