@@ -158,9 +158,8 @@ kysspy.start()
 
 		os.remove("kyss.py.bak")
 		os.chdir("app")
-		sys.path.append(os.getcwd())
 		os.remove("kyss.py")
-		files = glob.glob("Kyss*.py")
+		files = glob.glob("kyss*.py")
 		for kyssfile in files:
 			try:
 				os.remove(kyssfile)
