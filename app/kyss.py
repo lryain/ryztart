@@ -151,7 +151,7 @@ kysspy.start()
 					local_config.read("setup.cfg")
 					local_version = local_config["metadata"]["version"]
 				except:
-					old_version = 0
+					local_version = 0
 
 				print("App version : {} vs {}".format(local_version, remote_version))
 				if local_version < remote_version: 
