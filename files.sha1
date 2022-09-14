@@ -1,4 +1,4 @@
-85bd556eb20f8c4630f8ffef5124d5276f8ea669 data/app.ini
+37354114f6f9c442032d354c36ac3bb0a8d05a4f data/app.ini
 2b06c9567509513e4c849e13abc22d76450ef602 data/bg/1.jpg
 f431229597d670c104bc38d5fee1cdb0ac1c6453 data/bg/2.jpg
 f2c5bd04ed420817dd7c1f3d4419c13c9f4a3e9f data/bg/3.jpg
@@ -114,7 +114,7 @@ be9c45dd6c16d971142143cb5ee158905d55e3b9 modules/ryzom_content_manager/main.css
 848eff4fe14a45ab67973f77481b6c10d9f353f6 modules/ryzom_installer/error_running_ryzom.html
 417eb149cc4d85763339038f454ec828bf3cb88b modules/ryzom_installer/header.html
 91258013da872719fb4a69f7bdfb7cde61d4afc9 modules/ryzom_installer/__init__.py
-d1840e49653cbe7d28198008478fe0c7c7a824ed modules/ryzom_installer/installer.py
+b259970175f99d36a701e363d483bd4052d99c82 modules/ryzom_installer/installer.py
 671bce6b6a0f683bb15bdac28f1f1878b19c4231 modules/ryzom_installer/main.css
 83d42c5700eb1b310f8cd9390b43ae5424b97fc1 modules/ryzom_installer/main.html
 54db6fa08064bff0086cf32b6e2b0b998f6358df modules/ryzom_installer/not_valid_path.html

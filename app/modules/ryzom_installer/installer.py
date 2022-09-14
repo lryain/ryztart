@@ -614,7 +614,7 @@ class RyzomInstaller(KyssModule):
 		#self.need_setup_main = False
 		self.ryzom_roaming_path = appdirs.user_data_dir("Ryzom", "", roaming=True)
 		self.ryzom_user_path = appdirs.user_data_dir("Ryzom", "", roaming=False)
-		self.config = KyssConfigIni(d(self.ryzom_roaming_path, "ryzom.ini"))
+		self.config = KyssConfig(d(self.ryzom_roaming_path, "ryzom.ini"))
 		self.version = int(self.config.get("latest", "version", "1"))
 		if self.version < 2:
 			self.config.reset()
