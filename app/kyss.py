@@ -108,14 +108,7 @@ else:
 			with open("setup.cfg", "w") as f:
 				f.write(data)
 			config = remote_config
-
-			builder = venv.EnvBuilder()
-			context = builder.ensure_directories("env")
-			if True :
-				# Very worst case where editable pakage in venv only can be done with root privileges
-				print("To enable editable kyss run : sudo ", context.env_exe, "-m", "pip", "install", "--editable", "../kyss")
-			else:
-				subprocess.run([context.env_exe, "-m", "pip", "install", "--upgrade", "https://gitlab.com/ulukyn/kyss/-/archive/main/kyss-main.zip"])
+			subprocess.run([sys.executable, "-m", "pip", "install", "--upgrade", "https://gitlab.com/ulukyn/kyss/-/archive/main/kyss-main.zip"])
 		else:
 			config = local_config
 
@@ -158,14 +151,7 @@ kysspy.start()
 					with open("setup.cfg", "w") as f:
 						f.write(data)
 					config = remote_config
-
-					builder = venv.EnvBuilder()
-					context = builder.ensure_directories("env")
-					if True :
-						# Very worst case where editable pakage in venv only can be done with root privileges
-						print("To enable editable kyss run : sudo ", context.env_exe, "-m", "pip", "install", "--editable", "../kyss")
-					else:
-						subprocess.run([context.env_exe, "-m", "pip", "install", "--upgrade", "https://gitlab.com/ulukyn/kyss/-/archive/main/kyss-main.zip"])
+					subprocess.run([sys.executable, "-m", "pip", "install", "--upgrade", "https://gitlab.com/ulukyn/kyss/-/archive/main/kyss-main.zip"])
 				else:
 					config = local_config
 
