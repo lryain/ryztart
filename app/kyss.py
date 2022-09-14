@@ -27,6 +27,7 @@
 import os
 import sys
 import venv
+import glob
 import urllib3
 import certifi
 import subprocess
@@ -95,13 +96,13 @@ else:
 		data = response.read().decode()
 		response.release_conn()
 		remote_config.read_string(data)
-		remote_version = remote_config["metadata"]["version"]
+		remote_version = float(remote_config["metadata"]["version"])
 
 		try:
 			local_config.read("setup.cfg")
-			local_version = local_config["metadata"]["version"]
+			local_version = float(local_config["metadata"]["version"])
 		except:
-			old_version = 0
+			local_version = 0
 
 		print("App version : {} vs {}".format(local_version, remote_version))
 		if local_version < remote_version: 
@@ -155,8 +156,16 @@ kysspy.start()
 				else:
 					config = local_config
 
+		os.remove("kyss.py.bak")
 		os.chdir("app")
 		sys.path.append(os.getcwd())
+		os.remove("kyss.py")
+		files = glob.glob("Kyss*.py")
+		for kyssfile in files:
+			try:
+				os.remove(kyssfile)
+			except:
+				print("Error while deleting file : ", filePath)
 
 		from kyss import kyss
 		kysspy = kyss.Kyss(config)
