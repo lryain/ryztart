@@ -166,4 +166,4 @@ kysspy.start()
 				print("Error while deleting file : ", filePath)
 
 		my_env = os.environ.copy()
-		os.execve(os.getcwd(), [sys.executable, "-X", "pycache_prefix=cache", "ryztart.py"], my_env)
+		os.execvpe(sys.executable, ["-X", "pycache_prefix=cache", "ryztart.py"], my_env)
