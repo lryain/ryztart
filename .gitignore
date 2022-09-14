@@ -13,3 +13,9 @@ cache/
 
 *.pyv
 *.bak
+
+# DEV
+# vim users
+*.swp
+# pycharm users
+.idea

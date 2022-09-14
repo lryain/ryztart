@@ -6,4 +6,4 @@ psutil==5.9.0
 pyobjc-framework-cocoa==8.1
 pyobjc-framework-webkit==8.1
 pyobjc-core==8.1
-pywebview==3.4
+pywebview==4.0

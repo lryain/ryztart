@@ -1,6 +1,6 @@
 import os
 import sys
-from kyssModule import KyssModule
+from kyss.module import KyssModule
 
 class RyzomNews(KyssModule):
 	

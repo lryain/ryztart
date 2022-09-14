@@ -31,15 +31,19 @@
 
 
 
+#MODE=amd64
+MODE=win32
 MODE=amd64
+WIN_MODE=x64
 #MODE=win32
+#WIN_MODE=x32
 
 source kyss/dev/unix/utils.sh
 source kyss/dist/windows/config.sh
-source dist/build-config.sh
+source config.sh
 
 KYSS=kyss/dist/windows
-Package_name=$(capitalize_first ${PACKAGE_NAME})
+Package_name=$(capitalize_first ${APPNAME})
 
 mkdir -p build
 cd build 
@@ -90,12 +94,21 @@ mv ${Package_name}.exe APP
 c $Black$OnYellow "-= CREATING INSTALL EXE =-"
 mv python APP/python
 cp -r ../app APP
-cp ../${PACKAGE_NAME}.py APP
+cp ../${APPNAME}.py APP
 cp ../${KYSS}/bin/zenity.exe APP
-cp ../${KYSS}/bin/dxwebsetup.exe .
-cp ../${KYSS}/bin/vcredist_${MODE}.exe vcredist.exe
+
+cn $Cyan "Downloading DirectX..."
+curl -s  https://download.microsoft.com/download/1/7/1/1718CCC4-6315-4D8E-9543-8E28A4E18C4C/dxwebsetup.exe -o dxwebsetup.exe
+c $Green "OK"
+
+cn $Cyan "Downloading VC++ Redist..."
+curl -s -L https://aka.ms/vs/17/release/vc_redist.${WIN_MODE}.exe -o vcredist.exe
+
+c $Green "OK"
+
 makensis -NOCD -DGenericProduct=${Package_name} -DExecutable=${Package_name} -DDataDir=../${KYSS}/nsis/ ../${KYSS}/nsis/install.nsi
 
-cp ${Package_name}Installer.exe ../dist/
+mkdir -p ../dist/
+cp ${Package_name}_installer_${MODE}.exe ../dist/
 
 c $Black$OnGreen "-= DONE ! =-"

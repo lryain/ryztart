@@ -127,7 +127,7 @@ Section "VCRedist Install" SEC_VCREDIST
   File "vcredist.exe"
   DetailPrint "Running VCRedist Setup..."
   MessageBox MB_OK|MB_USERICON "Setup will install Visual C++ Redist"
-  ExecWait '"$TEMP\vcredist.exe" /quiet' $VCRedistSetupError
+  ExecWait '"$TEMP\vcredist.exe" /passive /norestart' $VCRedistSetupError
   DetailPrint "Finished VCRedist Setup"
   MessageBox MB_OK|MB_ICONINFORMATION "Finished Visual C++ Redist Install!"
  
