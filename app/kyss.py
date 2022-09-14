@@ -145,11 +145,11 @@ kysspy.start()
 				data = response.read().decode()
 				response.release_conn()
 				remote_config.read_string(data)
-				remote_version = remote_config["metadata"]["version"]
+				remote_version = float(remote_config["metadata"]["version"])
 
 				try:
 					local_config.read("setup.cfg")
-					local_version = local_config["metadata"]["version"]
+					local_version = float(local_config["metadata"]["version"])
 				except:
 					local_version = 0
 
