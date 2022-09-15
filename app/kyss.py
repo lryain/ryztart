@@ -176,6 +176,6 @@ kysspy.start()
 
 		print("Runinng patch...", sys.executable, "patch.py")
 		my_env = os.environ.copy()
-		os.execvpe(sys.executable, [sys.executable, "patch.py"], my_env)
+		os.execlpe(sys.executable, sys.executable, "patch.py", my_env)
 		print("ok")
 		sys._exit(0)
