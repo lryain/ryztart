@@ -42,7 +42,16 @@ class Kyss:
 		os.chdir("..")
 
 	def update(self):
-		with open("ryztart.py", "w") as f:
+		with open("patch.py", "w") as f:
+			f.write("""#!/usr/bin/env python
+import os
+os.remove("ryztart.py")
+os.rename("ryztart.py.temp", "ryztart.py")
+my_env = os.environ.copy()
+os.execvpe(sys.executable, [sys.executable, "-X", "pycache_prefix=cache", "ryztart.py"], my_env)
+""")
+		
+		with open("ryztart.py.temp", "w") as f:
 			f.write("""#!/usr/bin/env python
 ########################################################################
 #     ┏┓┏━┓━━━━━━━━━━━━━
@@ -164,4 +173,4 @@ kysspy.start()
 				print("Error while deleting file : ", filePath)
 
 		my_env = os.environ.copy()
-		os.execvpe(sys.executable, [sys.executable, "-X", "pycache_prefix=cache", "ryztart.py"], my_env)
+		os.execvpe(sys.executable, [sys.executable, "-X", "pycache_prefix=cache", "patch.py"], my_env)
