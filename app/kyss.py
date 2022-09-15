@@ -204,7 +204,7 @@ kysspy.start()
 					config = remote_config
 					
 					if platform.system() == "Darwin":
-						subprocess.run([sys.executable, "-m", "pip", "install", "--upgrade", "packaging", "screeninfo", "proxy_tools", "blessed"])
+						subprocess.run([sys.executable, "-m", "pip", "install", "--upgrade", "packaging", "blessed"])
 					else:
 						subprocess.run([sys.executable, "-m", "pip", "install", "--upgrade", "https://gitlab.com/ulukyn/kyss/-/archive/main/kyss-main.zip"])
 				else:
