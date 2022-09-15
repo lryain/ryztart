@@ -54,7 +54,7 @@ os.remove("ryztart.py")
 os.rename("ryztart.py.temp", "ryztart.py")
 my_env = os.environ.copy()
 if platform.system() == "Windows":
-	os.execlpe("cmd.exe", "cmd.exe", "/K", sys.executable, "-X", "pycache_prefix=cache", "ryztart.py"], my_env)
+	os.execlpe("cmd.exe", "cmd.exe", "/C", "python/python.exe", "-X", "pycache_prefix=cache", "ryztart.py"], my_env)
 else:
 	os.execlpe(sys.executable, sys.executable, "-X", "pycache_prefix=cache", "ryztart.py"], my_env)
 """)
@@ -180,9 +180,9 @@ kysspy.start()
 			except:
 				print("Error while deleting file : ", filePath)
 
-		print("Runinng patch...", sys.executable, "patch.py")
+		print("Runinng patch...")
 		my_env = os.environ.copy()
 		if platform.system() == "Windows":
-			os.execlpe("cmd.exe", "cmd.exe", "/K", sys.executable, my_env)
+			os.execlpe("cmd.exe", "cmd.exe", "/C", "python/python.exe patch.py", my_env)
 		else:
 			os.execlpe(sys.executable, sys.executable, "patch.py", my_env)
