@@ -35,6 +35,13 @@ import configparser
 
 KYSS_VERSION=70
 
+if platform.system() == "Windows":
+	import win32gui
+	def callback(hwnd, extra):
+		if win32gui.GetWindowText(hwnd) == "RyZtart":
+			win32gui.ShowWindow(hwnd , win32con.SW_SHOW)
+	win32gui.EnumWindows(callback, None)
+
 class Kyss:
 	def __init__(self, argparser):
 		pass

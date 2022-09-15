@@ -1,4 +1,4 @@
-eb3b1e19eeca91a985a62f86d562bd6aa48b29d4 data/app.ini
+d6b579afe5018ac673fcebc2c9d7ecfeb9e1b383 data/app.ini
 2b06c9567509513e4c849e13abc22d76450ef602 data/bg/1.jpg
 f431229597d670c104bc38d5fee1cdb0ac1c6453 data/bg/2.jpg
 f2c5bd04ed420817dd7c1f3d4419c13c9f4a3e9f data/bg/3.jpg
@@ -92,7 +92,7 @@ ab0d89db7227417a1c15135708c5954ed9f1bc1b data/icons/tick_off.png
 3c7682ffbce83a87f2a051e6ae6fb4b2fc1858be data/Ryztart.ico
 3587b6541ac6f2c3c20f33e751d5d1840861b9ff data/Uninstall.ico
 da39a3ee5e6b4b0d3255bfef95601890afd80709 __init__.py
-c7ae7b2279007b58d48a801e09f7cee935fb117c kyss.py
+1602815a8fa221cdd0682b35cd6462f16cd7fa2f kyss.py
 6d0e1a40b58e3fb425a94d32a8cb3e0746c13e4a modules/__init__.py
 272b8535638598fd46163be1121999eb88ec0d1e modules/ryzom_cfg/__init__.py
 76da1ed060315f5e0a4aef944b8b5b1c59adb81e modules/ryzom_cfg/ryzomcfg.py
