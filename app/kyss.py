@@ -29,6 +29,7 @@ import sys
 import glob
 import urllib3
 import certifi
+import platform
 import subprocess
 import configparser
 
@@ -176,6 +177,7 @@ kysspy.start()
 
 		print("Runinng patch...", sys.executable, "patch.py")
 		my_env = os.environ.copy()
-		os.execlpe("cmd.exe", "cmd.exe", sys.executable, "patch.py", my_env)
-		print("ok")
-		sys._exit(0)
+		if platform.system() == "Windows":
+			os.execlpe("cmd.exe", "cmd.exe", "/K", sys.executable, my_env)
+		else:
+			os.execlpe(sys.executable, sys.executable, "patch.py", my_env)
