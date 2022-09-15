@@ -1,4 +1,4 @@
-fb817ed1a363e61969bc0a44c8436589ba4d7529 data/app.ini
+3239ec6bc49870e322a8ecc83af4f43c3a00250b data/app.ini
 2b06c9567509513e4c849e13abc22d76450ef602 data/bg/1.jpg
 f431229597d670c104bc38d5fee1cdb0ac1c6453 data/bg/2.jpg
 f2c5bd04ed420817dd7c1f3d4419c13c9f4a3e9f data/bg/3.jpg
@@ -92,6 +92,7 @@ ab0d89db7227417a1c15135708c5954ed9f1bc1b data/icons/tick_off.png
 3c7682ffbce83a87f2a051e6ae6fb4b2fc1858be data/Ryztart.ico
 3587b6541ac6f2c3c20f33e751d5d1840861b9ff data/Uninstall.ico
 da39a3ee5e6b4b0d3255bfef95601890afd80709 __init__.py
+d443654b8f37971dc873f6e11ed5c8887fe5f3de kyss.py
 6d0e1a40b58e3fb425a94d32a8cb3e0746c13e4a modules/__init__.py
 272b8535638598fd46163be1121999eb88ec0d1e modules/ryzom_cfg/__init__.py
 76da1ed060315f5e0a4aef944b8b5b1c59adb81e modules/ryzom_cfg/ryzomcfg.py
@@ -114,7 +115,7 @@ be9c45dd6c16d971142143cb5ee158905d55e3b9 modules/ryzom_content_manager/main.css
 848eff4fe14a45ab67973f77481b6c10d9f353f6 modules/ryzom_installer/error_running_ryzom.html
 417eb149cc4d85763339038f454ec828bf3cb88b modules/ryzom_installer/header.html
 91258013da872719fb4a69f7bdfb7cde61d4afc9 modules/ryzom_installer/__init__.py
-b259970175f99d36a701e363d483bd4052d99c82 modules/ryzom_installer/installer.py
+a8c11bed1689409c7f1319cc69241aa1d848da5c modules/ryzom_installer/installer.py
 671bce6b6a0f683bb15bdac28f1f1878b19c4231 modules/ryzom_installer/main.css
 83d42c5700eb1b310f8cd9390b43ae5424b97fc1 modules/ryzom_installer/main.html
 54db6fa08064bff0086cf32b6e2b0b998f6358df modules/ryzom_installer/not_valid_path.html

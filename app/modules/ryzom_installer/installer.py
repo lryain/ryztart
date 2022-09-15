@@ -784,7 +784,10 @@ class RyzomInstaller(KyssModule):
 
 	def call_LogOut(self, token):
 		self.logoutWindow = KyssModule.webview.create_window("Ryzom "+self._("logout"), url="https://me.ryzom.com/api/oauth/logout?access_token="+token)
-		self.logoutWindow.loaded += self.onLoadedLogoutWindow
+		try:
+			self.logoutWindow.events.loaded += self.onLoadedLogoutWindow
+		except:
+			self.logoutWindow.events.loaded += self.onLoadedLogoutWindow
 
 	def call_LogIn(self):
 		try:
@@ -792,8 +795,12 @@ class RyzomInstaller(KyssModule):
 		except:
 			self.authWindow = KyssModule.webview.create_window("Ryzom "+self._("login"),  width=1024, height=650,  url="https://me.ryzom.com/api/oauth/authorize?response_type=code&client_id=ryztart&redirect_uri=https%3A%2F%2Fme.ryzom.com%2Fapi%2Foauth%2Fcallback&scope=ryztart&state=ryztart&lang="+KyssModule.lang)
 
-		self.authWindow.closed += self.onCloseAuthWindow
-		self.authWindow.loaded += self.onLoadedAuthWindow
+		try:
+			self.authWindow.closed += self.onCloseAuthWindow
+			self.authWindow.loaded += self.onLoadedAuthWindow
+		except:
+			self.authWindow.events.closed += self.onCloseAuthWindow
+			self.authWindow.events.loaded += self.onLoadedAuthWindow
 
 	
 	def call_Play(self):
