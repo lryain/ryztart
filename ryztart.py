@@ -61,8 +61,11 @@ else:
 		if local_version < remote_version: 
 			with open("kyss.cfg", "w") as f:
 				f.write(data)
+				kyss_config = remote_kyss_config
 			subprocess.run([sys.executable, "-m", "pip", "uninstall", "-y", "kyss"])
 			subprocess.run([sys.executable, "-m", "pip", "install", "--upgrade", "https://gitlab.com/ulukyn/kyss/-/archive/main/kyss-main.zip"])
+		else:
+			kyss_config = local_kyss_config
 
 local_config = configparser.ConfigParser()
 remote_config = configparser.ConfigParser()
@@ -98,5 +101,5 @@ os.chdir("app")
 sys.path.append(os.getcwd())
 
 from kyss import kyss
-kysspy = kyss.Kyss(config)
+kysspy = kyss.Kyss(config, kyss_config)
 kysspy.start()
