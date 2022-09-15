@@ -29,6 +29,7 @@ import os
 import sys
 import urllib3
 import certifi
+import platform
 import subprocess
 import configparser
 
@@ -62,8 +63,18 @@ else:
 			with open("kyss.cfg", "w") as f:
 				f.write(data)
 				kyss_config = remote_kyss_config
-			subprocess.run([sys.executable, "-m", "pip", "uninstall", "-y", "kyss"])
-			subprocess.run([sys.executable, "-m", "pip", "install", "--upgrade", "https://gitlab.com/ulukyn/kyss/-/archive/main/kyss-main.zip"])
+			if platform.system() == "Darwin":
+				subprocess.run(["curl", "https://gitlab.com/ulukyn/kyss/-/archive/main/kyss-main.zip", "--output", "kyss.zip"])
+				subprocess.run(["rm", "-rf", "kyss-main"])
+				subprocess.run(["unzip", "kyss.zip"])
+				os.chdir("kyss-main")
+				os.remove("setup.cfg")
+				subprocess.run([sys.executable, "setup.py", "install", "--force"])
+				os.chdir("..")
+				subprocess.run(["rm", "-rf", "kyss-main"])
+			else:
+				subprocess.run([sys.executable, "-m", "pip", "uninstall", "-y", "kyss"])
+				subprocess.run([sys.executable, "-m", "pip", "install", "--upgrade", "https://gitlab.com/ulukyn/kyss/-/archive/main/kyss-main.zip"])
 		else:
 			kyss_config = local_kyss_config
 
