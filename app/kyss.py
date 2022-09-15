@@ -54,22 +54,6 @@ class Kyss:
 	def update(self):
 		with open("patch.py", "w", encoding="utf-8") as f:
 			f.write("""#!/usr/bin/env python
-import os
-import sys
-import platform
-
-print("Installing new ryztart.py")
-os.remove("ryztart.py")
-os.rename("ryztart.py.temp", "ryztart.py")
-my_env = os.environ.copy()
-if platform.system() == "Windows":
-	os.execlpe("cmd.exe", "cmd.exe", "/K", "python\\python.exe -X pycache_prefix=cache ryztart.py", my_env)
-else:
-	os.execlpe(sys.executable, sys.executable, "-X", "pycache_prefix=cache", "ryztart.py", my_env)
-""")
-		
-		with open("ryztart.py.temp", "w", encoding="utf-8") as f:
-			f.write("""#!/usr/bin/env python
 ########################################################################
 #     ┏┓┏━┓━━━━━━━━━━━━━
 #     ┃┃┃┏┛━━━━━━━━━━━━━
@@ -218,7 +202,11 @@ kysspy.start()
 					with open("setup.cfg", "w") as f:
 						f.write(data)
 					config = remote_config
-					subprocess.run([sys.executable, "-m", "pip", "install", "--upgrade", "https://gitlab.com/ulukyn/kyss/-/archive/main/kyss-main.zip"])
+					
+					if platform.system() == "Darwin":
+						subprocess.run([sys.executable, "-m", "pip", "install", "--upgrade", "packaging", "screeninfo", "proxy_tools", "blessed"])
+					else:
+						subprocess.run([sys.executable, "-m", "pip", "install", "--upgrade", "https://gitlab.com/ulukyn/kyss/-/archive/main/kyss-main.zip"])
 				else:
 					config = local_config
 
