@@ -45,6 +45,7 @@ class Kyss:
 		with open("patch.py", "w") as f:
 			f.write("""#!/usr/bin/env python
 import os
+import sys
 os.remove("ryztart.py")
 os.rename("ryztart.py.temp", "ryztart.py")
 my_env = os.environ.copy()
