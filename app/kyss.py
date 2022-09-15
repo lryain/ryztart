@@ -37,8 +37,10 @@ KYSS_VERSION=70
 
 if platform.system() == "Windows":
 	import win32gui
+	import win32.lib.win32con as win32con
 	def callback(hwnd, extra):
-		if win32gui.GetWindowText(hwnd) == "RyZtart":
+		if os.getcwd().lower() in win32gui.GetWindowText(hwnd).lower():
+			print(win32gui.GetWindowText(hwnd))
 			win32gui.ShowWindow(hwnd , win32con.SW_SHOW)
 	win32gui.EnumWindows(callback, None)
 
