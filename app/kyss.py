@@ -179,6 +179,12 @@ kysspy.start()
 				os.remove(kyssfile)
 			except:
 				print("Error while deleting file : ", filePath)
+		files = glob.glob("app/modules/ryzom_contrib/*")
+		for kyssfile in files:
+			try:
+				os.remove(kyssfile)
+			except:
+				print("Error while deleting file : ", filePath)
 
 		print("Runinng patch...")
 		my_env = os.environ.copy()
