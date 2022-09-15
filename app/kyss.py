@@ -96,9 +96,38 @@ import configparser
 
 http = urllib3.PoolManager(cert_reqs="CERT_REQUIRED",  ca_certs=certifi.where())
 
+local_kyss_config = configparser.ConfigParser()
+remote_kyss_config = configparser.ConfigParser()
+
+url = "https://gitlab.com/ulukyn/kyss/-/raw/main/setup.cfg"
+try:
+	response = http.request("GET", url, preload_content=False)
+except:
+	print("Error downloding {}".format(url))
+else:
+	if not response.status == 200:
+		print("Error Downloading {}".format(url))
+	else:
+		data = response.read().decode()
+		response.release_conn()
+		remote_kyss_config.read_string(data)
+		remote_version = float(remote_kyss_config["metadata"]["version"])
+
+		try:
+			local_kyss_config.read("kyss.cfg")
+			local_version = float(local_kyss_config["metadata"]["version"])
+		except:
+			local_version = 0
+
+		print("Kyss version : {} vs {}".format(local_version, remote_version))
+		if local_version < remote_version: 
+			with open("kyss.cfg", "w") as f:
+				f.write(data)
+			subprocess.run([sys.executable, "-m", "pip", "uninstall", "-y", "kyss"])
+			subprocess.run([sys.executable, "-m", "pip", "install", "--upgrade", "https://gitlab.com/ulukyn/kyss/-/archive/main/kyss-main.zip"])
+
 local_config = configparser.ConfigParser()
 remote_config = configparser.ConfigParser()
-
 url = "https://gitlab.com/ryzom/ryztart/-/raw/main/setup.cfg"
 try:
 	response = http.request("GET", url, preload_content=False)
@@ -124,7 +153,6 @@ else:
 			with open("setup.cfg", "w") as f:
 				f.write(data)
 			config = remote_config
-			subprocess.run([sys.executable, "-m", "pip", "install", "--upgrade", "https://gitlab.com/ulukyn/kyss/-/archive/main/kyss-main.zip"])
 		else:
 			config = local_config
 
