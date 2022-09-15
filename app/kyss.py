@@ -42,7 +42,7 @@ class Kyss:
 		os.chdir("..")
 
 	def update(self):
-		with open("patch.py", "wb") as f:
+		with open("patch.py", "w", encoding="utf-8") as f:
 			f.write("""#!/usr/bin/env python
 import os
 import sys
