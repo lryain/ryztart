@@ -174,8 +174,8 @@ kysspy.start()
 			except:
 				print("Error while deleting file : ", filePath)
 
-		print("Runinng patch...", sys.executable, "-X", "pycache_prefix=cache", "patch.py")
+		print("Runinng patch...", sys.executable, "patch.py")
 		my_env = os.environ.copy()
-		os.execvpe(sys.executable, [sys.executable, "-X", "pycache_prefix=cache", "patch.py"], my_env)
+		os.execvpe(sys.executable, [sys.executable, "patch.py"], my_env)
 		print("ok")
 		sys._exit(0)
