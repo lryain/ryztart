@@ -306,8 +306,13 @@ class kyssApp(KyssModule):
 		html = self.getTemplateV2("/flat", vals)
 		window = KyssModule.webview.create_window(title, js_api=self, html=html)
 		self.getModule(module).setWindow(window)
-		window.loaded += lambda: self.onLoadedModuleInNewWindow(module)
-		window.closed += lambda: self.onClosedModuleInNewWindow(module)
+		try:
+			window.loaded += lambda: self.onLoadedModuleInNewWindow(module)
+			window.closed += lambda: self.onClosedModuleInNewWindow(module)
+		except:
+			window.events.loaded += lambda: self.onLoadedModuleInNewWindow(module)
+			window.events.closed += lambda: self.onClosedModuleInNewWindow(module)
+			
 		self.hideE("popup")
 
 	def onLoadedModuleInNewWindow(self, module):
@@ -333,7 +338,10 @@ class kyssApp(KyssModule):
 
 	def onLoaded(self):
 		self.dom_ready = True
-		KyssModule.main_window.loaded -= self.onLoaded
+		try:
+			KyssModule.main_window.loaded -= self.onLoaded
+		except:
+			KyssModule.main_window.events.loaded -= self.onLoaded
 	
 	def onClosing(self):
 		self.setConfig("app", "size", "{}x{}".format(KyssModule.main_window.width, KyssModule.main_window.height))
@@ -373,10 +381,15 @@ class kyssApp(KyssModule):
 		messageThread.start()
 		self.loadModules()
 
-		self.window.loaded += self.onLoaded
-		self.window.closed += self.onClosed
-		self.window.closing += self.onClosing
-
+		try:
+			self.window.loaded += self.onLoaded
+			self.window.closed += self.onClosed
+			self.window.closing += self.onClosing
+		except:
+			self.window.events.loaded += self.onLoaded
+			self.window.events.closed += self.onClosed
+			self.window.events.closing += self.onClosing
+		
 		if platform.system() == "Windows":
 			webview.start(self.call_Refresh, http_server=True, gui=params["windows_gui"], debug=True)
 		elif platform.system() == "Linux":
