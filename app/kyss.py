@@ -26,7 +26,6 @@
 
 import os
 import sys
-import venv
 import glob
 import urllib3
 import certifi
@@ -73,7 +72,6 @@ class Kyss:
 
 import os
 import sys
-import venv
 import urllib3
 import certifi
 import subprocess
