@@ -46,6 +46,7 @@ class Kyss:
 			f.write("""#!/usr/bin/env python
 import os
 import sys
+print("Installing new ryztart.py")
 os.remove("ryztart.py")
 os.rename("ryztart.py.temp", "ryztart.py")
 my_env = os.environ.copy()
