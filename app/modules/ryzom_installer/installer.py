@@ -760,7 +760,7 @@ class RyzomInstaller(KyssModule):
 		self.switchE("#-menu-content")
 
 	def call_LogOut(self, token):
-			self.logoutWindow = KyssModule.webview.create_window("Ryzom "+self._("logout"), url="https://me.ryzom.com/api/oauth/logout?access_token="+token)
+		self.logoutWindow = KyssModule.webview.create_window("Ryzom "+self._("logout"), url="https://me.ryzom.com/api/oauth/logout?access_token="+token)
 		try:
 			self.logoutWindow.events.loaded += self.onLoadedLogoutWindow
 		except:
