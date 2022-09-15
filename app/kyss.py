@@ -32,7 +32,7 @@ import certifi
 import subprocess
 import configparser
 
-KYSS_VERSION=53
+KYSS_VERSION=70
 
 class Kyss:
 	def __init__(self, argparser):
@@ -42,7 +42,7 @@ class Kyss:
 		os.chdir("..")
 
 	def update(self):
-		with open("patch.py", "w") as f:
+		with open("patch.py", "wb") as f:
 			f.write("""#!/usr/bin/env python
 import os
 import sys
@@ -53,7 +53,7 @@ my_env = os.environ.copy()
 os.execvpe(sys.executable, [sys.executable, "-X", "pycache_prefix=cache", "ryztart.py"], my_env)
 """)
 		
-		with open("ryztart.py.temp", "w") as f:
+		with open("ryztart.py.temp", "w", encoding="utf-8") as f:
 			f.write("""#!/usr/bin/env python
 ########################################################################
 #     ┏┓┏━┓━━━━━━━━━━━━━
