@@ -41,7 +41,6 @@ if platform.system() == "Windows":
 	def callback(hwnd, extra):
 		name = win32gui.GetWindowText(hwnd).lower()
 		if os.path.basename(os.path.dirname(__file__)).lower() in name and "python.exe" in name:
-			print(win32gui.GetWindowText(hwnd))
 			win32gui.ShowWindow(hwnd , win32con.SW_SHOW)
 	win32gui.EnumWindows(callback, None)
 
