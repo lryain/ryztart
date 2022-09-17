@@ -620,12 +620,16 @@ class RyzomConfigIni(KyssModule):
 				# Saving to INI if anything changed.
 				self.setConfig(self.delim.join([self.sKey, str(i)]), keys)
 
-	def preventReloadModule(self):
+	def preventReloadModule(self, state=None):
 		'''Returning TRUE when there's no need to reload the module.
 			Listening to:       self.lang                    ← Inherited from: app/kyssModule.py
 			Listening to BOOL:  self.module_prevent_reload
 		Returning TRUE if to prevent reload else FALSE to allow.
 		'''
+		
+		if state != None:
+			self.module_prevent_reload = state
+
 		# Ensuring module is reloaded IF language changed.
 		try:
 			self.langOld

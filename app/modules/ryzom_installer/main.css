@@ -1,24 +1,22 @@
-#main-ryzom_installer {
-	padding: 4px 8px 4px 8px;
+#footer-ryzom_installer {
+	padding: 8px;
 	font-family: 'Prosto One';
-	background-color: #000d;
-	margin: 0 0 0 10px; 
-	border-radius: 5px 0 0 0;
+	flex: 1;
 }
 
-#main-ryzom_ryzom_installer ul {
+#footer-ryzom_ryzom_installer ul {
 	margin: 0;
 	padding-left: 10px;
 	list-style-type: none;
 }
 
-#main-ryzom_ryzom_installer li {
+#footer-ryzom_ryzom_installer li {
 	background-color: #8EC7FF;
 	color: #000000;
 	padding: 4px;
 }
 
-#main-ryzom_ryzom_installer h5 {
+#footer-ryzom_ryzom_installer h5 {
 	color: #000000;
 	background-color: #1E90FF;
 	margin: 10px 0 0 0;

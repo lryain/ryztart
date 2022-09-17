@@ -136,13 +136,13 @@ class RyzomCfgFile(KyssModule):
 			if not self.get("MonitorName") in monitors:
 				self.set("MonitorName", primary_monitor.name)
 			used_monitor = monitors[self.get("MonitorName")]
-			if int(self.get("Width")) < 800 or int(self.get("Width")) > used_monitor.width:
+			if int(self.get("Width", 0)) < 800 or int(self.get("Width", 0)) > used_monitor.width:
 				self.set("Width", used_monitor.width)
-			if int(self.get("Height")) < 600 or int(self.get("Height")) > used_monitor.height:
+			if int(self.get("Height", 0)) < 600 or int(self.get("Height", 0)) > used_monitor.height:
 				self.set("Height", used_monitor.height)
-			if int(self.get("PositionX")) < used_monitor.x or int(self.get("PositionX")) > used_monitor.x + used_monitor.width:
+			if int(self.get("PositionX", 0)) < used_monitor.x or int(self.get("PositionX", 0)) > used_monitor.x + used_monitor.width:
 				self.set("PositionX", primary_monitor.x)
-			if int(self.get("PositionY")) < used_monitor.y or int(self.get("PositionY")) > used_monitor.y + used_monitor.height:
+			if int(self.get("PositionY", 0)) < used_monitor.y or int(self.get("PositionY", 0)) > used_monitor.y + used_monitor.height:
 				self.set("PositionY", primary_monitor.y)
 		self.remove("Frequency")
 		self.remove("Depth")

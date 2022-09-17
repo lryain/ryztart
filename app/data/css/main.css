@@ -41,23 +41,19 @@ body {
 	align-items: center;
 	padding: 0 10px;
 	font-weight: bold;
-	font-size: 22pt;
+	font-size: 18pt;
 	font-family: "Prosto One";
-	height: 40px;
+	height: 26px;
 	vertical-align: middle;
 	color: orange;
 }
 
-#title h1 {
-	font-family: Prosto One;
-	outline: none;
-	color: black;
-	padding-top: 12px;
-	font-size: 16pt;
-	transition: 0.3s;
-	text-shadow: 1px 1px 2px orange, 0 0 1em orange, 0 0 0.2em orange;
-
+#version {
+	font-size: 10pt;
+	padding: 0 10px;
+	color: lightgreen;
 }
+
 
 #header-modules {
 	color: black;
@@ -70,6 +66,8 @@ body {
 #center {
 	display: flex;
 	flex-direction: both;
+	flex-grow: 1;
+	overflow: overlay;
 }
 
 #menu {
@@ -119,21 +117,19 @@ body {
 	flex-direction: column;
 	flex: 1;
 	border-radius: 2px;
-	height: calc(100vh - 65px);
 }
 
 #main > div {
 	overflow: auto;
 }
 
-#outer-footer {
-	font-size: 10pt;
-	background-color: #111;
-	font-family: "Share Tech Mono";
-	color: lightgreen;
+
+#footer {
+	display: flex;
+	background-color: #0009;
 	border-top: 1px solid orange;
-	padding: 3px;
-	height: 16px;
+	align-items: center;
+	flex-grow: 0;
 }
 
 .module-box {
@@ -397,6 +393,20 @@ background-color: #000000ff;
 	border: 0;
 	background-color: #91C9FF;
 }
+
+.h {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+}
+
+
+.v {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}
+
 
 .dropbtn {
 	background-color: #08c;
