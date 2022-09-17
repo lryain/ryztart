@@ -1,3 +1,0 @@
-pillow
-pyqt5
-pyqtwebengine

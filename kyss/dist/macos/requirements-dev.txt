@@ -1,9 +1,0 @@
-pillow==9.0.0
-psutil==5.9.0
-humanize==3.13.1
-xmltodict==0.12.0
-psutil==5.9.0
-pyobjc-framework-cocoa==8.1
-pyobjc-framework-webkit==8.1
-pyobjc-core==8.1
-pywebview==4.0
