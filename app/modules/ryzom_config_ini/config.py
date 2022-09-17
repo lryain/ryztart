@@ -14,14 +14,11 @@ import platform
 import traceback
 
 ## IMPORT from KYSS
-from kyssModule import KyssModule, KyssConfigIni
-from kyssUtils import KyssUtils
+from kyss.module import KyssModule
+from kyss.config import KyssConfig
 
 ## IMPORT from MODULE(s) FUNCTION(s) & CLASS(es)
 from os import path as p
-
-## INIT CLASS(es) for global use.
-k = KyssUtils("RyzomConfigIni")
 
 INI_LAST_VERSION = 3
 
@@ -66,7 +63,7 @@ class RyzomConfigIni(KyssModule):
 		# Constructing:  PATH(s)
 		self.ryzom_roaming_path = appdirs.user_data_dir(self.ryzom, "", roaming=True)
 		self.ryzom_user_path = appdirs.user_data_dir(self.ryzom, "", roaming=False)
-		self.config = KyssConfigIni(k.join(self.getLocationUser(), self.ryz_ini))
+		self.config = KyssConfig(p.join(self.getLocationUser(), self.ryz_ini))
 
 		# Sub-PATH for client_default on Mac.
 		self.macPathFix = ["Ryzom.app", "Contents", "Resources"]
@@ -117,7 +114,7 @@ class RyzomConfigIni(KyssModule):
 		i = 0
 		folder = f"{i}"
 		while True:
-			if k.isdir(profiles_path, folder):
+			if self.k.isdir(profiles_path, folder):
 				domain = self.getDomainFromClientCfg(self.getLocationFileUserCfg(folder))
 				self.log(f"Folder {folder} contain domain: {domain}")
 				if domain:
@@ -175,7 +172,7 @@ class RyzomConfigIni(KyssModule):
 			folder  = STRING  ← NAME of the PROFILE DIRECTORY to create.
 		'''
 		# Making sure to use DEFAULT PATH as it's not supposed to exist yet.
-		d = k.join(self.ryzom_roaming_path, folder)
+		d = p.join(self.ryzom_roaming_path, folder)
 		if not p.isdir(d):
 			os.makedirs(d)
 
@@ -223,9 +220,9 @@ class RyzomConfigIni(KyssModule):
 	def getDomainVersionsFromPath(self, path):
 		'''NOTE:  FOR FUTURE CONTENT !!
 		'''
-		if p.exists(k.join(path, self.client_default)) and p.exists(k.join(path, "unpack")):
+		if p.exists(p.join(path, self.client_default)) and p.exists(p.join(path, "unpack")):
 			versions = []
-			for x in glob.glob(k.join(path, "unpack", "ryzom_*.version")):
+			for x in glob.glob(p.join(path, "unpack", "ryzom_*.version")):
 				with open(x) as f:
 					versions.append((p.basename(x).replace(".version", ""), f.read()))
 			return versions
@@ -238,7 +235,7 @@ class RyzomConfigIni(KyssModule):
 		NOTE:  If NOT in quiet mode, raising FileNotFoundError and outputting to:  self.error(path, with_tb=False)
 		'''
 		for path in paths:
-			if k.isdir(path):
+			if self.k.isdir(path):
 				return path
 
 		## NOTE:  Only when no PATH was returned.
@@ -252,7 +249,7 @@ class RyzomConfigIni(KyssModule):
 		Returning PATH if is a FILE, else nothing.
 		NOTE:  If NOT in quiet mode, raising FileNotFoundError and outputting to:  self.error(path, with_tb=False)
 		'''
-		if k.isfile(path):
+		if self.k.isfile(path):
 			return path
 		elif not self.suppressExeptions:
 			self.error(path, with_tb=False)
@@ -268,7 +265,7 @@ class RyzomConfigIni(KyssModule):
 		server = self.getDomainName(shard)
 
 		# With OS taken into account, performing lookup of PATH.
-		cfgFile = k.join(path, server, self.client_default) if platform.system() != "Darwin" else k.join(path, *self.macPathFix, server, self.client_default)
+		cfgFile = p.join(path, server, self.client_default) if platform.system() != "Darwin" else p.join(path, *self.macPathFix, server, self.client_default)
 		path = self.getLocationFile(cfgFile)
 
 		return path if path else cfgFile
@@ -277,7 +274,7 @@ class RyzomConfigIni(KyssModule):
 		'''Detecting VALID, existing, client CFG.
 		Returning STRING with PATH, if failed to identify an existing CFG FILE -- Returning:  DEFAULT PATH
 		'''
-		cfgFile = k.join(self.getLocationUser(), folder, self.client)
+		cfgFile = p.join(self.getLocationUser(), folder, self.client)
 		path = self.getLocationFile(cfgFile)
 
 		return path if path else cfgFile
@@ -340,7 +337,7 @@ class RyzomConfigIni(KyssModule):
 				p_folder = profile[self.keys["folder"]]
 
 				# Fetching DOMAIN, lookup if not registered, for:  PROFILE_DIRECTORY_NAME
-				domain = domains.get(p_folder, self.getDomainFromClientCfg(k.join(profiles_path, p_folder, self.client)))
+				domain = domains.get(p_folder, self.getDomainFromClientCfg(p.join(profiles_path, p_folder, self.client)))
 
 				# If DOMAIN lookup failed registering ATYS as DOMAIN, plus updating INI and creating DIRECTORY as needed.
 				if not domain:
@@ -579,9 +576,9 @@ class RyzomConfigIni(KyssModule):
 		# Check ryzom_installer.ini
 		profiles = {}
 		profiles_path = self.getLocationUser()
-		if p.isfile(k.join(profiles_path, self.ryz_install)):
+		if p.isfile(p.join(profiles_path, self.ryz_install)):
 			self.log(f"{self.ryz_install} found at {profiles_path}")
-			config = KyssConfigIni(k.join(profiles_path, self.ryz_install))
+			config = KyssConfig(p.join(profiles_path, self.ryz_install))
 			self.log(f"Config = {config}")
 			if config.get("profiles", "size"):
 				profiles_size = int(config.get("profiles", "size"))
@@ -623,12 +620,16 @@ class RyzomConfigIni(KyssModule):
 				# Saving to INI if anything changed.
 				self.setConfig(self.delim.join([self.sKey, str(i)]), keys)
 
-	def preventReloadModule(self):
+	def preventReloadModule(self, state=None):
 		'''Returning TRUE when there's no need to reload the module.
 			Listening to:       self.lang                    ← Inherited from: app/kyssModule.py
 			Listening to BOOL:  self.module_prevent_reload
 		Returning TRUE if to prevent reload else FALSE to allow.
 		'''
+		
+		if state != None:
+			self.module_prevent_reload = state
+
 		# Ensuring module is reloaded IF language changed.
 		try:
 			self.langOld
@@ -720,7 +721,7 @@ class RyzomConfigIni(KyssModule):
 
 			if not versions:
 				# If no VERSION info, but TARGET PATH contains data- & cfg-DIRECTORIES as well as a client_default CFG, displaying related STRING.
-				if p.isdir(k.join(selected_path, "data")) and p.isdir(k.join(selected_path, "cfg")) and p.isfile(k.join(selected_path, self.client_default)):
+				if p.isdir(p.join(selected_path, "data")) and p.isdir(p.join(selected_path, "cfg")) and p.isfile(p.join(selected_path, self.client_default)):
 					## NOTE:  Misspelled path_containts_ryzom_install → path_contains_ryzom_install !
 					self.setE(sid, self._("path_containts_ryzom_install"))
 				else:
@@ -810,9 +811,9 @@ class RyzomConfigIni(KyssModule):
 					profile_folder = self.selected_profiles[profile_id]["folder"]
 
 					# If PROFILE_DIRECTORY exist, appending LINK as POSIX along with PROFILE_DIRECTORY_NAME and get DOMAIN_NAME from:  CFG
-					if k.isdir(profiles_path, profile_folder):
+					if self.k.isdir(profiles_path, profile_folder):
 						self.selected_profiles[profile_id]["folder_link?"] = {
-							"folder" : self.posixPath(k.join(profiles_path, profile_folder)),
+							"folder" : self.posixPath(p.join(profiles_path, profile_folder)),
 							"name"   : profile_folder
 						}
 						self.selected_profiles[profile_id]["domain"] = self.getDomainFromClientCfg(self.getLocationFileUserCfg(profile_folder))
@@ -869,9 +870,9 @@ class RyzomConfigIni(KyssModule):
 		# Depending on if SERVER(s) are detected, attempting to fetch them from the old INI of ryzom_installer and displaying message accordingly.
 		ryzom_intallation_path = ""
 		if not self.servers:
-			if k.isfile(default_path, self.ryz_install):
+			if self.k.isfile(default_path, self.ryz_install):
 				self.log(f"{self.ryz_install} found at {default_path}")
-				config = KyssConfigIni(k.join(default_path, self.ryz_install))
+				config = KyssConfig(p.join(default_path, self.ryz_install))
 				ryzom_intallation_path = config.get("common", "installation_directory")
 				if ryzom_intallation_path:
 					ryzom_intallation_path = ryzom_intallation_path.replace("\\", os.sep).replace("/", os.sep)
@@ -892,10 +893,10 @@ class RyzomConfigIni(KyssModule):
 			if self.servers and self.servers.get(shard):
 				path = self.servers[shard]
 			else:
-				path = k.join(ryzom_intallation_path, self.getDomainName(shard))
+				path = p.join(ryzom_intallation_path, self.getDomainName(shard))
 				self.setConfig(shard, {self.keys["location"] : path})
-			if not k.isdir(path):
-				path = k.join(default_path, self.getDomainName(shard))
+			if not self.k.isdir(path):
+				path = p.join(default_path, self.getDomainName(shard))
 			self.log(f"PATH {shard}:  {path}")
 
 			# Fetching VERSION for each DOMAIN and updating VIEW.
@@ -952,9 +953,9 @@ class RyzomConfigIni(KyssModule):
 
 
 				# If PROFILE_DIRECTORY exist, appending LINK as POSIX along with PROFILE_DIRECTORY_NAME and get DOMAIN_NAME from:  CFG
-				if k.isdir(profiles_path, profile_folder):
+				if self.k.isdir(profiles_path, profile_folder):
 					self.selected_shortcuts[shortcut_id]["folder_link?"] = {
-						"folder" : self.posixPath(k.join(profiles_path, profile_folder)),
+						"folder" : self.posixPath(p.join(profiles_path, profile_folder)),
 						"name"   : profile_name}
 					self.selected_shortcuts[shortcut_id]["domain"] = self.getDomainFromClientCfg(self.getLocationFileUserCfg(profile_folder))
 				# Else, appending to SHARED INDEX for LINK PROFILE_DIRECTORY_NAME and default DOMAIN_NAME.
@@ -1003,7 +1004,7 @@ class RyzomConfigIni(KyssModule):
 			i = 0
 			folder = f"{i}"
 			profiles_path = self.getLocationUser()
-			while k.isdir(profiles_path, folder):
+			while self.k.isdir(profiles_path, folder):
 				i += 1
 				folder = f"{i}"
 			profile = {"name": "", "folder": folder}
@@ -1205,7 +1206,7 @@ class RyzomConfigIni(KyssModule):
 					return False
 
 			# Returning FALSE if DIRECTORY exist.
-			if k.isdir(self.getLocationUser(), name):
+			if self.k.isdir(self.getLocationUser(), name):
 				return False
 
 			# ...otherwise assuming NAME is VALID and returning TRUE.
@@ -1250,7 +1251,7 @@ class RyzomConfigIni(KyssModule):
 			# Make sure to load USER and ROOT CFG if exist, and create DIRECTORY structure first if doesn't exist.
 			folder = self.config.get(profile_id, self.keys["folder"])
 			cfgname = self.getLocationFileUserCfg(folder)
-			if not k.isfile(cfgname):
+			if not self.k.isfile(cfgname):
 				self.createProfileFolder(folder)
 			self.updateShardInProfile(shard, folder)
 

@@ -8,10 +8,10 @@
 #     ┗┛┗━┛┗━┓┏┛┗━━┛┗━━┛
 #     ━━━━━┏━┛┃━━━━━━━━━
 #     ━━━━━┗━━┛━━━━━━━━━
-#     
+#
 # This file is part of the Kyss project (https://gitlab.com/ulukyn/kyss).
 # Copyright (c) 2020 Nuno Gonçalves (Ulukyn).
-# 
+#
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, version 3.
@@ -61,7 +61,7 @@ then
 
 elif [[ $action == "build" ]]
 then
-	
+
 	if [[ $option == "linux" ]]
 	then
 		bash kyss/dist/linux/build.sh

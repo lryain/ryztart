@@ -1,7 +1,8 @@
 import os
 import sys
+from screeninfo import get_monitors
 
-from kyssModule import KyssModule
+from kyss.module import KyssModule
 
 class RyzomCfgFile(KyssModule):
 
@@ -16,6 +17,7 @@ class RyzomCfgFile(KyssModule):
 		self.filename = filename
 		self.raw_content = content
 		self.content = self.parse(content, rootConfigFilename)
+		self.check(content == [])
 	
 	def appendValue(self, value, values):
 		value = value.strip()
@@ -109,8 +111,46 @@ class RyzomCfgFile(KyssModule):
 	def printvar(self, var):
 		return var+" "*(20-len(var))
 
+
+	def check(self, empty=False):
+		monitors = {}
+		primary_monitor = None
+		for monitor in get_monitors():
+			monitors[monitor.name] = monitor
+			if monitor.is_primary:
+				primary_monitor = monitor
+		if not primary_monitor:
+			primary_monitor = monitor
+		
+		if empty:
+			#Init client.cfg with default values
+			self.set("FullScreen", "0")
+			self.set("Width", primary_monitor.width)
+			self.set("Height", primary_monitor.height)
+			self.set("PositionX", primary_monitor.x)
+			self.set("PositionY", primary_monitor.y)
+			self.set("MonitorName", primary_monitor.name)
+		else:
+			#Check client.cfg values
+			self.log("\n\n\n\nCheck... "+self.filename)
+			if not self.get("MonitorName") in monitors:
+				self.set("MonitorName", primary_monitor.name)
+			used_monitor = monitors[self.get("MonitorName")]
+			if int(self.get("Width", 0)) < 800 or int(self.get("Width", 0)) > used_monitor.width:
+				self.set("Width", used_monitor.width)
+			if int(self.get("Height", 0)) < 600 or int(self.get("Height", 0)) > used_monitor.height:
+				self.set("Height", used_monitor.height)
+			if int(self.get("PositionX", 0)) < used_monitor.x or int(self.get("PositionX", 0)) > used_monitor.x + used_monitor.width:
+				self.set("PositionX", primary_monitor.x)
+			if int(self.get("PositionY", 0)) < used_monitor.y or int(self.get("PositionY", 0)) > used_monitor.y + used_monitor.height:
+				self.set("PositionY", primary_monitor.y)
+		self.remove("Frequency")
+		self.remove("Depth")
+		self.save()
+
 	def save(self):
 		final = []
+	
 		if not "RootConfigFilename" in self.content:
 			self.set("RootConfigFilename", self.rootconfig)
 
@@ -150,7 +190,8 @@ class RyzomCfgFile(KyssModule):
 		self.content[var] = value
 
 	def remove(self, var):
-		del(self.content[var])
+		if var in self.content:
+			del(self.content[var])
 
 	def printAll(self):
 		print(self.content)
