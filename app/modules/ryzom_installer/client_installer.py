@@ -357,7 +357,7 @@ class RyzomClientInstaller(KyssModule):
 				filebytes = BytesIO(client_zip)
 				myzipfile = zipfile.ZipFile(filebytes)
 				myzipfile.extractall(destination)
-			if platform.system() == "Linux":
+			if platform.system() != "Windows":
 				# made patcher exectuable
 				st = os.stat(patcher_exe)
 				os.chmod(patcher_exe, st.st_mode | stat.S_IEXEC)
