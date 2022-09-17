@@ -157,22 +157,23 @@ class RyzomCfgFile(KyssModule):
 		final.append("RootConfigFilename   = \""+self.get("RootConfigFilename")+"\"") # Very important and first line
 		for var, value in self.content.items():
 			if var != "RootConfigFilename":
-				if type(value) == str:
-					final.append(self.printvar(var)+" = \""+value+"\"")
-				elif type(value) == int:
-					final.append(self.printvar(var)+" = {}".format(value))
-				elif type(value) == float:
-					final.append(self.printvar(var)+" = {}".format(value, ".10f"))
-				else:
-					finalval = "\t"
-					for i in range(len(value)):
-						if i == len(value)-1:
-							finalval += "\""+value[i]+"\" "
-						else:
-							finalval += "\""+value[i]+"\", "
-						if (i+1) % 6 == 0:
-							finalval += "\n\t"
-					final.append(self.printvar(var)+" = {\n"+finalval+"\n}")
+				if value:
+					if type(value) == str:
+						final.append(self.printvar(var)+" = \""+value+"\"")
+					elif type(value) == int:
+						final.append(self.printvar(var)+" = {}".format(value))
+					elif type(value) == float:
+						final.append(self.printvar(var)+" = {}".format(value, ".10f"))
+					else:
+						finalval = "\t"
+						for i in range(len(value)):
+							if i == len(value)-1:
+								finalval += "\""+value[i]+"\" "
+							else:
+								finalval += "\""+value[i]+"\", "
+							if (i+1) % 6 == 0:
+								finalval += "\n\t"
+						final.append(self.printvar(var)+" = {\n"+finalval+"\n}")
 		with open(self.filename, "w") as f:
 			f.write(";\n".join(final)+";")
 
