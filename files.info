@@ -1,4 +1,4 @@
-data/app.ini 1365 1663438612
+data/app.ini 1365 1663453438
 data/bg/1.jpg 284878 1656511374
 data/bg/2.jpg 287015 1656511374
 data/bg/3.jpg 143503 1656511374
@@ -97,7 +97,7 @@ __init__.py 0 1656511374
 kyss.py 8446 1663286200
 modules/__init__.py 1265 1663151570
 modules/ryzom_cfg/__init__.py 53 1663151570
-modules/ryzom_cfg/ryzomcfg.py 5707 1663369600
+modules/ryzom_cfg/ryzomcfg.py 5737 1663453412
 modules/ryzom_config_ini/config.py 55127 1663325866
 modules/ryzom_config_ini/configuration.html 879 1663151570
 modules/ryzom_config_ini/edit_profile.html 1089 1663151570
