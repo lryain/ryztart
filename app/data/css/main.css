@@ -16,12 +16,15 @@ body {
 	display: flex;
 	flex-direction: column;
 	height: 100vh;
-	background-color: #303030;
 	font-family: Ubuntu Mono;
 	font-size: 1em;
 	margin: 0;
 	color: #ffffff;
-	background-position: center;
+	background: no-repeat center center fixed;
+	-webkit-background-size: cover;
+	-moz-background-size: cover;
+	-o-background-size: cover;
+	background-size: cover;
 }
 
 #header {
