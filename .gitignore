@@ -19,3 +19,7 @@ cache/
 *.swp
 # pycharm users
 .idea
+
+kyss/
+
+kyss.cfg
