@@ -157,7 +157,7 @@ class RyzomCfgFile(KyssModule):
 		final.append("RootConfigFilename   = \""+self.get("RootConfigFilename")+"\"") # Very important and first line
 		for var, value in self.content.items():
 			if var != "RootConfigFilename":
-				if value:
+				if value is not None:
 					if type(value) == str:
 						final.append(self.printvar(var)+" = \""+value+"\"")
 					elif type(value) == int:

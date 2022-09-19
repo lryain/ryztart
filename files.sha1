@@ -1,4 +1,4 @@
-8b5b0df2ea23cae0140113588f64f57b21db9711 data/app.ini
+190582b9cfa10339f10135c0b8fd1075929db4da data/app.ini
 2b06c9567509513e4c849e13abc22d76450ef602 data/bg/1.jpg
 f431229597d670c104bc38d5fee1cdb0ac1c6453 data/bg/2.jpg
 f2c5bd04ed420817dd7c1f3d4419c13c9f4a3e9f data/bg/3.jpg
@@ -97,7 +97,7 @@ da39a3ee5e6b4b0d3255bfef95601890afd80709 __init__.py
 20c5fb284151faeb5d6231d0a17485c70f98d022 kyss.py
 6d0e1a40b58e3fb425a94d32a8cb3e0746c13e4a modules/__init__.py
 272b8535638598fd46163be1121999eb88ec0d1e modules/ryzom_cfg/__init__.py
-d936e8c901df030c1e0efa2d04a08f58bd87f367 modules/ryzom_cfg/ryzomcfg.py
+8a823f1f07b76f57085660a4bd4c5b29e667fb89 modules/ryzom_cfg/ryzomcfg.py
 2acbf5b1dc768fd2069390769d1a519718588f37 modules/ryzom_config_ini/config.py
 a742280f58552a87e4b09aa0cdabdb1aa2c12bc2 modules/ryzom_config_ini/configuration.html
 46991846888a177a1483bf7ccedc8d135ecfc395 modules/ryzom_config_ini/edit_profile.html
