@@ -259,7 +259,7 @@ class RyzomClientInstaller(KyssModule):
 				else:
 					dest = destination
 				
-				result = subprocess.run([dest+"/"+getPatcherName(), "-p", dest+"/unpack/"+filename+".patch", "-s", dest+"/data/"+filename, "-d", dest+"/unpack/"+filename], capture_output=True)
+				result = subprocess.run([dest+"/"+getPatcherName(dest), "-p", dest+"/unpack/"+filename+".patch", "-s", dest+"/data/"+filename, "-d", dest+"/unpack/"+filename], capture_output=True)
 				if result.returncode == 0:
 					try:
 						os.remove(destination+"/unpack/"+filename+".patch")
@@ -301,13 +301,13 @@ class RyzomClientInstaller(KyssModule):
 					dest = destination.encode("utf-8").decode("cp1252")
 				else:
 					dest = destination
-				result = subprocess.call([d(dest, getPatcherName()), "-u", d(dest, "unpack", filename), "-d", d(dest, "unpack" , "tmp")])
+				result = subprocess.call([d(dest, getPatcherName(dest)), "-u", d(dest, "unpack", filename), "-d", d(dest, "unpack" , "tmp")])
 			else:
 				if platform.system() == "Windows":
 					dest = destination.encode("utf-8").decode("cp1252")
 				else:
 					dest = destination
-				result = subprocess.call([d(dest, getPatcherName()), "-u", d(dest, "unpack", filename), "-d", dest+unpack_to[1:]])
+				result = subprocess.call([d(dest, getPatcherName(dest)), "-u", d(dest, "unpack", filename), "-d", dest+unpack_to[1:]])
 		except:
 			self.error("Can't unpack {}".format(filename))
 			result = 1
@@ -347,7 +347,7 @@ class RyzomClientInstaller(KyssModule):
 		self.main.setState("checking")
 		self.setE("#-button", self._("please_wait"))
 		
-		patcher_exe = d(destination, getPatcherName())
+		patcher_exe = d(destination, getPatcherName(destination))
 		if not p.isfile(patcher_exe):
 			if platform.machine().endswith("64"):
 				client_zip = self.downloadFile("https://dl.ryzom.com/client_"+self.ryzom_platforms[platform.system()]+"64.zip")
@@ -357,10 +357,6 @@ class RyzomClientInstaller(KyssModule):
 				filebytes = BytesIO(client_zip)
 				myzipfile = zipfile.ZipFile(filebytes)
 				myzipfile.extractall(destination)
-			if platform.system() != "Windows":
-				# made patcher exectuable
-				st = os.stat(patcher_exe)
-				os.chmod(patcher_exe, st.st_mode | stat.S_IEXEC)
 
 		self.log("Cheking update in folder {} for {}".format(destination, domain))
 		if not p.isdir(destination):

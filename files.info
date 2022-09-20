@@ -1,10 +1,10 @@
-data/app.ini 1365 1663600871
+data/app.ini 1365 1663708347
 data/bg/1.jpg 284878 1656511374
 data/bg/2.jpg 287015 1656511374
 data/bg/3.jpg 143503 1656511374
 data/bg/4.jpg 333062 1656511374
 data/css/fonts.css 6193 1656511374
-data/css/main.css 5931 1663600839
+data/css/main.css 5981 1663603879
 data/html/ask.html 439 1656511374
 data/html/flat.html 446 1656511374
 data/html/footer.html 12 1663333732
@@ -114,7 +114,7 @@ modules/ryzom_content_manager/content_manager.py 123 1663329642
 modules/ryzom_content_manager/__init__.py 79 1663151570
 modules/ryzom_content_manager/main.css 145 1663151570
 modules/ryzom_content_manager/menu.html 1028 1663151570
-modules/ryzom_installer/client_installer.py 22350 1663438592
+modules/ryzom_installer/client_installer.py 22222 1663707947
 modules/ryzom_installer/error_running_ryzom.html 270 1663271459
 modules/ryzom_installer/footer.html 1474 1663352891
 modules/ryzom_installer/header.html 1575 1663151570
@@ -126,7 +126,7 @@ modules/ryzom_installer/profiles.html 739 1663151570
 modules/ryzom_installer/progression.html 137 1663151570
 modules/ryzom_installer/RyzomClientPatcher 3954208 1663151570
 modules/ryzom_installer/shortcuts.html 226 1663151570
-modules/ryzom_installer/utils.py 1174 1663326278
+modules/ryzom_installer/utils.py 1493 1663708287
 modules/ryzom_mods/__init__.py 47 1663151570
 modules/ryzom_mods/main.css 0 1663151570
 modules/ryzom_mods/main.html 788 1663151570

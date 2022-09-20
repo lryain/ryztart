@@ -1,3 +1,5 @@
+import os
+import stat
 import platform
 
 INI_LAST_VERSION = 2
@@ -33,14 +35,25 @@ def getConfiguratorName():
 	return "ryzom_configuration_qt_r.exe"
 
 
-def getPatcherName():
+def getPatcherName(dest=""):
+	if platform.system() == "Windows":
+		return "ryzom_client_patcher.exe"
+	
+	patcher_exe = ""
 	if platform.system() == "Darwin":
-		return "RyzomClientPatcher"
+		patcher_exe =  "RyzomClientPatcher"
 
 	if platform.system() == "Linux":
-		return "ryzom_client_patcher"
+		patcher_exe = "ryzom_client_patcher"
 	
-	return "ryzom_client_patcher.exe"
+	
+	if patcher_exe and dest:
+		# made patcher exectuable
+		st = os.stat(dest+"/"+patcher_exe)
+		if not bool(st.st_mode & stat.S_IEXEC):
+			os.chmod(dest+"/"+patcher_exe, st.st_mode | stat.S_IEXEC)
+	
+	return patcher_exe
 
 def getShardName(name, default="Atys"):
 		domains = {"ryzom_live" : "Atys", "ryzom_dev" : "Yubo", "ryzom_test" : "Gingo", "ryzom_staging" : "Rendor", "ryzom_beta": "Atys <span style='color: orange'>(Beta Test)</span>"}
