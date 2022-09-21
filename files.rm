@@ -158,3 +158,4 @@ modules/ryzom_installer/ryzom_client_patcher.exe
 ../kyss/dist/windows/nsis/start.nsi
 ../kyss/dist/windows/requirements-dev.txt
 ../kyss/dist/windows/requirements.txt
+../start.bat

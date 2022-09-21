@@ -37,21 +37,21 @@ def getConfiguratorName():
 
 def getPatcherName(dest=""):
 	if platform.system() == "Windows":
-		return "ryzom_client_patcher.exe"
+		return os.path.join(dest, "ryzom_client_patcher.exe")
 	
 	patcher_exe = ""
 	if platform.system() == "Darwin":
-		patcher_exe =  "RyzomClientPatcher"
+		patcher_exe =  os.path.join("modules", "ryzom_installer", "RyzomClientPatcher")
 
 	if platform.system() == "Linux":
-		patcher_exe = "ryzom_client_patcher"
+		patcher_exe = os.path.join(dest, "ryzom_client_patcher")
 	
 	
-	if patcher_exe and dest:
+	if patcher_exe:
 		# made patcher exectuable
-		st = os.stat(dest+"/"+patcher_exe)
+		st = os.stat(patcher_exe)
 		if not bool(st.st_mode & stat.S_IEXEC):
-			os.chmod(dest+"/"+patcher_exe, st.st_mode | stat.S_IEXEC)
+			os.chmod(patcher_exe, st.st_mode | stat.S_IEXEC)
 	
 	return patcher_exe
 
