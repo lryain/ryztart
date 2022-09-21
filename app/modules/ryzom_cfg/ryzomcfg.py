@@ -136,9 +136,9 @@ class RyzomCfgFile(KyssModule):
 			if not self.get("MonitorName") in monitors:
 				self.set("MonitorName", primary_monitor.name)
 			used_monitor = monitors[self.get("MonitorName")]
-			if int(self.get("Width", 0)) < 800 or int(self.get("Width", 0)) > used_monitor.width:
+			if int(self.get("Width", 0)) < 1024:
 				self.set("Width", used_monitor.width)
-			if int(self.get("Height", 0)) < 600 or int(self.get("Height", 0)) > used_monitor.height:
+			if int(self.get("Height", 0)) < 600:
 				self.set("Height", used_monitor.height)
 			if int(self.get("PositionX", 0)) < used_monitor.x or int(self.get("PositionX", 0)) > used_monitor.x + used_monitor.width:
 				self.set("PositionX", primary_monitor.x)
