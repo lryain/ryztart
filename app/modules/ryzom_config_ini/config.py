@@ -82,23 +82,23 @@ class RyzomConfigIni(KyssModule):
 		'''Fetching USER INFO from SERVER, if USER is logged in.
 		Returning DICTIONARY with USER INFO if successful, else EMPTY DICTIONARY.
 		'''
-		self.userInfos = {}
+		self.userInfos = {"name": "", "result": "ko", "message": "bad json"}
 
 		# Fetching ACCESS TOKEN, and downloading USER INFO from SERVER if valid.
 		token = self.getConfig("me", "token")
-		if token:
+		if token and token != "skip":
 			infos = self.downloadFile(f"https://me.ryzom.com/api/oauth/user?access_token={token}")
 			if infos:
 				try:
 					self.userInfos = json.loads(infos)
 				except Exception as e:
 					self.error(e)
-					pass
 
 		# Returning DICTIONARY with USER INFO if successful, else EMPTY DICTIONARY.
 		return self.userInfos
 
-
+	def getUserInfos(self):
+		return self.userInfos
 
 	def addDefaultProfile(self, pi, name, shard):
 		'''Creating a DEFAULT PROFILE in INI and disk.
@@ -371,7 +371,7 @@ class RyzomConfigIni(KyssModule):
 
 				# If SHARD_NAME is registered, preventing creation of a new PROFILE if PROFILE_ID is already registered, else making sure SHARD_NAME exist as KEY for creation.
 				if self.profiles.get(shard):
-					add_profile = bool(self.profiles[shard].get(section))
+					add_profile = not bool(self.profiles[shard].get(section))
 				else:
 					self.profiles[shard] = {}
 
@@ -428,7 +428,6 @@ class RyzomConfigIni(KyssModule):
 		Returning:  self.shortcuts  --  Or filtered version.
 		'''
 		# Making sure to work with EMPTY DICTIONARIES and fetching SECTION(s) from:  INI
-		self._getUserInfos()
 		self.shortcuts = {}
 		sections = self.config.getSections()
 
@@ -851,7 +850,6 @@ class RyzomConfigIni(KyssModule):
 		'''Constructing SERVER's VIEW.
 		'''
 		# Preparing indexes and caching DEFAULT ROOT PATH.
-		self._getUserInfos()
 		self.getProfilesFromIni()
 		self.getServersFromIni()
 		default_path = self.getLocationRoot()
@@ -1098,6 +1096,7 @@ class RyzomConfigIni(KyssModule):
 		# Saving to INI and reloading SHORTCUT's VIEW.
 		self.config.save()
 		self.call_DisplayConfigShortcuts()
+		self.getModule("ryzom_installer").setup()
 
 	def call_ReloadModule(self, display=""):
 		'''Force complete MODULE reload.
@@ -1113,6 +1112,7 @@ class RyzomConfigIni(KyssModule):
 		confirm = confirm == "1"
 		self.doRemove(profile_id, confirm)
 		self.call_DisplayConfigProfiles(force=confirm)
+		self.getModule("ryzom_installer").setup()
 
 	def call_RemoveShortcut(self, args):
 		'''Remove SHORTCUT and reload SHORTCUT's VIEW.
@@ -1122,6 +1122,7 @@ class RyzomConfigIni(KyssModule):
 		confirm = confirm == "1"
 		self.doRemove(shortcut_id, confirm)
 		self.call_DisplayConfigShortcuts()
+		self.getModule("ryzom_installer").setup()
 
 	def call_SelectRyzomPath(self, shard):
 		'''Display a BROWSE DIALOGUE and evaluating VALID PATH, invalid set DEFAULT PATH, and updating PATH FIELD.
@@ -1159,8 +1160,7 @@ class RyzomConfigIni(KyssModule):
 				# Only updating INI if the PATH was indeed changed.
 				self.setConfig(shard, {self.keys["location"] : new_path})
 
-		# Refreshing installer, displaying PLAY VIEW.
-		self.getModule("app").call_ShowMainPage("play")
+		# Refreshing installer
 		self.getModule("ryzom_installer").setup()
 
 	def call_ValidateRyzomProfiles(self):
@@ -1184,6 +1184,7 @@ class RyzomConfigIni(KyssModule):
 
 		# Reloading.
 		self.setup()
+		self.getModule("ryzom_installer").setup()
 
 	def call_ValidateEditProfile(self, profile_id, external_id=False):
 		'''Verifying NEW or EDITED PROFILE is VALID and updating INI & CFG accordingly.
@@ -1265,7 +1266,8 @@ class RyzomConfigIni(KyssModule):
 			self.setConfig(profile_id, keys)
 			self.updateLangInProfile(shard, self.lang, folder)
 			self.call_DisplayConfigProfiles(force=True)
-
+			self.getModule("ryzom_installer").setup()
+			
 		# Hiding popup DIALOGUE.
 		if not external_id:
 			self.hideE("popup")
@@ -1318,6 +1320,7 @@ class RyzomConfigIni(KyssModule):
 				shortcut_id = self.delim.join([self.sKey, name])
 			self.setConfig(shortcut_id, keys)
 			self.call_DisplayConfigShortcuts()
+			self.getModule("ryzom_installer").setup()
 
 		# Hiding popup DIALOGUE.
 		if not external_id:

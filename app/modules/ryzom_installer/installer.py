@@ -440,14 +440,9 @@ class RyzomInstaller(KyssModule):
 
 		token = self.getConfig("me", "token")
 		self.userInfos = {"name": "", "result": "ko", "message": "bad json"}
-		if token and token != "skip":
-			self.log("Getting access token...")
-			userInfos = self.downloadFile("https://me.ryzom.com/api/oauth/user?access_token="+token)
-			try:
-				self.userInfos = json.loads(userInfos)
-			except Exception as e:
-				self.error(e)
-				pass
+		
+		rci = self.getModule("ryzom_config_ini")
+		self.userInfos = rci.getUserInfos()
 
 		if self.userInfos["result"] == "ko" and  token != "skip":
 			if self.first_login:
@@ -468,7 +463,7 @@ class RyzomInstaller(KyssModule):
 		elif self.state == "running":
 			self.setState("waiting")
 
-		rci = self.getModule("ryzom_config_ini")
+
 		rci.config.refresh()
 		## Load saved servers and profiles from ryzom.ini
 		try:
@@ -502,7 +497,6 @@ class RyzomInstaller(KyssModule):
 		cfg_ini = self.getModule("ryzom_config_ini")
 		shard = "Atys"
 		servers = cfg_ini.getServersFromIni()
-		print(servers)
 
 		if shard in servers and type(servers[shard]) == str:
 			server_location = servers[shard]
