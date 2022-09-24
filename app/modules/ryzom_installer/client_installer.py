@@ -436,8 +436,9 @@ class RyzomClientInstaller(KyssModule):
 							if len(sh) == 3:
 								remote_sha1 = sh[0]
 								unpack_file = sh[2]
-								if p.isfile(d(destination+unpack_to[1:], unpack_file)):
-									with open(d(destination+unpack_to[1:], unpack_file), "rb") as f:
+								self.log("check... "+os.path.abspath(d(destination+unpack_to[1:], unpack_file)))
+								if p.isfile(os.path.abspath(d(destination+unpack_to[1:], unpack_file))):
+									with open(os.path.abspath(d(destination+unpack_to[1:], unpack_file)), "rb") as f:
 										local_sha1 = hashlib.sha1(f.read()).hexdigest()
 										if local_sha1 != remote_sha1:
 											uncorrect_file = True
