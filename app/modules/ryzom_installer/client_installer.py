@@ -335,7 +335,7 @@ class RyzomClientInstaller(KyssModule):
 					elif platform.system() == "Darwin":
 						if unpacked_file == "ryzom.zip":
 							with zipfile.ZipFile(destination+"/ryzom.zip", "r") as z:
-								z.extractall(destination+"/../..")
+								z.extractall(destination+"/../../..")
 		else:
 			#TODO: self.setE("#_status_%d" % eid, "<span style='color: red'>&#9632;</span><span class='tooltip'>%s</span>" % filename)
 			pass
