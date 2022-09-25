@@ -1,4 +1,4 @@
-data/app.ini 1365 1664034838
+data/app.ini 1365 1664106314
 data/bg/1.jpg 284878 1656511374
 data/bg/2.jpg 287015 1656511374
 data/bg/3.jpg 143503 1656511374
@@ -114,7 +114,7 @@ modules/ryzom_content_manager/content_manager.py 123 1663329642
 modules/ryzom_content_manager/__init__.py 79 1663151570
 modules/ryzom_content_manager/main.css 145 1663151570
 modules/ryzom_content_manager/menu.html 1028 1663151570
-modules/ryzom_installer/client_installer.py 22472 1664034825
+modules/ryzom_installer/client_installer.py 22504 1664106295
 modules/ryzom_installer/error_running_ryzom.html 270 1663271459
 modules/ryzom_installer/footer.html 1474 1663352891
 modules/ryzom_installer/header.html 1575 1663151570
