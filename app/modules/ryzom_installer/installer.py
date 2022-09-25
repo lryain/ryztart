@@ -302,6 +302,8 @@ class RyzomInstaller(KyssModule):
 			os.chmod(ryzom_path+"/"+client_name, st.st_mode | stat.S_IEXEC)
 			shell = False
 		elif platform.system() == "Darwin":
+			st = os.stat(ryzom_path+"/"+client_name)
+			os.chmod(ryzom_path+"/"+client_name, st.st_mode | stat.S_IEXEC)
 			shell = False
 
 		client_args.append("--nopatch")
