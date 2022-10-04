@@ -225,7 +225,7 @@ class RyzomInstaller(KyssModule):
 		try:
 			self.logoutWindow.events.loaded += self.onLoadedLogoutWindow
 		except:
-			self.logoutWindow.events.loaded += self.onLoadedLogoutWindow
+			self.logoutWindow.loaded += self.onLoadedLogoutWindow
 
 	def call_LogIn(self):
 		try:
@@ -391,6 +391,8 @@ class RyzomInstaller(KyssModule):
 			self.logoutWindow.destroy()
 		except:
 			pass
+		rci = self.getModule("ryzom_config_ini")
+		rci._init()
 		self.setup()
 
 	def onLoadedAuthWindow(self):
