@@ -47,7 +47,7 @@ def getPatcherName(dest=""):
 		patcher_exe = os.path.join(dest, "ryzom_client_patcher")
 	
 	
-	if patcher_exe:
+	if patcher_exe and os.path.isfile(patcher_exe):
 		# made patcher exectuable
 		st = os.stat(patcher_exe)
 		if not bool(st.st_mode & stat.S_IEXEC):
