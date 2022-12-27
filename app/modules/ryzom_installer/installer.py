@@ -506,8 +506,7 @@ class RyzomInstaller(KyssModule):
 			server_location = servers[shard]
 		else:
 			server_location = ""
-			
-		print("-------------", server_location)
+		
 		tmpl = self.getTemplateV2("footer", {"have_ryzom_installed?" : p.isdir(server_location), "button_label": self._("ryzom_client_installer.checking")})
 		self.setZone("footer", tmpl)
 		self.showZone("footer")

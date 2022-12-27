@@ -7,11 +7,14 @@
 		</span>
 	</div>
 	{{/have_ryzom_installed?}}
-	<div class="vbox flex1" id="ryzom_installer-infos-vbox">
-		<div id="ryzom_installer-infos"></div>
+	<div id="ryzom_installer-infos-vbox" class="vbox flex1">
 		{{#have_ryzom_installed?}}
-		<a id="ryzom_installer-check-button" href="#" onclick="pywebview.api.run('ryzom_installer', 'CheckNeedUpdate'); return false">{{>check_installation}}</a>
+		<div id="ryzom_installer-infos-hbox" class="hbox flex1">
+			<a id="ryzom_installer-check-button" href="#" onclick="pywebview.api.run('ryzom_installer', 'CheckNeedUpdate'); return false">{{>check_installation}}</a>&nbsp;&nbsp;
+			<div id="ryzom_installer-version"></div>
+		</div>
 		{{/have_ryzom_installed?}}
+		<div id="ryzom_installer-infos"></div>
 	</div>
 	{{#have_ryzom_installed?}}
 	<div id="ryzom_installer-bar" class="hbox">

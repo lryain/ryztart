@@ -41,7 +41,7 @@ def getPatcherName(dest=""):
 	
 	patcher_exe = ""
 	if platform.system() == "Darwin":
-		patcher_exe =  os.path.join("modules", "ryzom_installer", "RyzomClientPatcher")
+		patcher_exe =  os.path.join(dest, "RyzomClientPatcher")
 
 	if platform.system() == "Linux":
 		patcher_exe = os.path.join(dest, "ryzom_client_patcher")

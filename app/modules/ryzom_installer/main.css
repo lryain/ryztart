@@ -63,6 +63,10 @@
 	cursor: pointer;
 }
 
+#ryzom_installer-version {
+	color: lightgreen;
+}
+
 #ryzom_installer-button {
 	display: inline-block;
 	margin-left: 10px;

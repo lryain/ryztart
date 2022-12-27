@@ -293,23 +293,21 @@ class RyzomClientInstaller(KyssModule):
 				self.uncompress_queueB.put((eid, destination, filename, content, toRyzomPatchHex(last_version), unpack_to, last_version[XML_FILETIME]))
 
 	def _unpackFile(self, destination, filename, unpack_to):
+		if platform.system() == "Windows":
+			dest = destination.encode("utf-8").decode("cp1252")
+		else:
+			dest = destination
+
 		try:
 			if unpack_to:
 				if not p.isdir(d(destination, "unpack", "tmp")):
 					os.makedirs(d(destination, "unpack", "tmp"))
-				if platform.system() == "Windows":
-					dest = destination.encode("utf-8").decode("cp1252")
-				else:
-					dest = destination
 				result = subprocess.call([getPatcherName(dest), "-u", d(dest, "unpack", filename), "-d", d(dest, "unpack" , "tmp")])
 			else:
-				if platform.system() == "Windows":
-					dest = destination.encode("utf-8").decode("cp1252")
-				else:
-					dest = destination
 				result = subprocess.call([getPatcherName(dest), "-u", d(dest, "unpack", filename), "-d", dest+unpack_to[1:]])
 		except:
-			self.error("Can't unpack {}".format(filename))
+			self.error(sys.exc_info()[0])
+			self.error("Can't unpack {} -u {} -d {}".format(getPatcherName(dest), d(dest, "unpack", filename), dest+unpack_to[1:]))
 			result = 1
 
 		if result == 0:
@@ -370,9 +368,13 @@ class RyzomClientInstaller(KyssModule):
 		# Check if need patch or not
 		self.patch_version = self._getPatchVersion(domain, destination)
 		self.local_version = self._getLocalPatchVersion(domain, destination)
+		self.setE("#-version", self._("checking"))
+		self.setupE("#-version", "style.color", "'yellow'")
 
 		self.log("Remote patch version: {}, Local patch version: {}".format(self.patch_version, self.local_version))
 		if (self.patch_version == self.local_version and not force) or self.main.state == "running":
+			self.setupE("#-version", "style.color", "'lightgreen'")
+			self.setE("#-version", self._("ryzom_uptodate")+" v{}".format(self.local_version))
 			self._setReadyToPlay(domain)
 			return
 
@@ -515,12 +517,16 @@ class RyzomClientInstaller(KyssModule):
 			self.setE("#-button", self._("update"))
 			self.setE("#-tooltip", self._("need_update"))
 			self.main.setState("need_update")
-			patch_change = "to v{}".format(self.patch_version)
+			patch_change = "➡️ v{}".format(self.patch_version)
 			if current_version < self.patch_version:
-				patch_change = "from v{} ".format(current_version)+patch_change
-			self.setE("#-infos", ("<span class='message'>"+self._("patching")+" {}</span><br />{} "+self._("files_need_update")+". {} "+self._("patches_to_do")).format(patch_change, len(patches_to_do), total_patches))
+				patch_change = "v{} ".format(current_version)+patch_change
+			self.setE("#-infos", ("{} "+self._("files_need_update")+". {} "+self._("patches_to_do")).format(len(patches_to_do), total_patches))
+			self.setE("#-version", self._("patching")+" {}".format(patch_change))
+			self.setupE("#-version", "style.color", "'orange'")
 			self.setupE("#-button", "onclick", "function() {{ pywebview.api.run('{}', 'Update', '{}'); return false }}".format(self.html_id, domain))
 		else:
+			self.setupE("#-version", "style.color", "'lightgreen'")
+			self.setE("#-version", self._("ryzom_uptodate")+" v{}".format(self.local_version))
 			if self.patch_version != self.local_version:
 				with open(d(destination, "unpack", domain+".version"), "wb") as f:
 					f.write("{} {}".format(self.patch_version, self.patch_version).encode("utf-8"))
@@ -549,6 +555,8 @@ class RyzomClientInstaller(KyssModule):
 		
 		with open(self.patch_destination+"/unpack/%s.version" % domain, "w") as f:
 			f.write("{} {}".format(self.patch_version, self.patch_version))
+		self.setupE("#-version", "style.color", "'lightgreen'")
+		self.setE("#-version", self._("ryzom_uptodate")+" v{}".format(self.patch_version))
 		self._setReadyToPlay(domain)
 
 
