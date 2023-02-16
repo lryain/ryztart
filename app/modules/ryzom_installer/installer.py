@@ -229,9 +229,9 @@ class RyzomInstaller(KyssModule):
 
 	def call_LogIn(self):
 		try:
-			self.authWindow = KyssModule.webview.create_window("Ryzom "+self._("login"),  width=1024, height=650, icon="data/icon", url="https://me.ryzom.com/api/oauth/authorize?response_type=code&client_id=ryztart&redirect_uri=https%3A%2F%2Fme.ryzom.com%2Fapi%2Foauth%2Fcallback&scope=ryztart&state=ryztart&lang="+KyssModule.lang)
+			self.authWindow = KyssModule.webview.create_window("Ryzom "+self._("login"),  width=520, height=520, icon="data/icon", url="https://me.ryzom.com/api/oauth/authorize?response_type=code&client_id=ryztart&redirect_uri=https%3A%2F%2Fme.ryzom.com%2Fapi%2Foauth%2Fcallback&scope=ryztart&state=ryztart&lang="+KyssModule.lang)
 		except:
-			self.authWindow = KyssModule.webview.create_window("Ryzom "+self._("login"),  width=1024, height=650,  url="https://me.ryzom.com/api/oauth/authorize?response_type=code&client_id=ryztart&redirect_uri=https%3A%2F%2Fme.ryzom.com%2Fapi%2Foauth%2Fcallback&scope=ryztart&state=ryztart&lang="+KyssModule.lang)
+			self.authWindow = KyssModule.webview.create_window("Ryzom "+self._("login"),  width=520, height=520,  url="https://me.ryzom.com/api/oauth/authorize?response_type=code&client_id=ryztart&redirect_uri=https%3A%2F%2Fme.ryzom.com%2Fapi%2Foauth%2Fcallback&scope=ryztart&state=ryztart&lang="+KyssModule.lang)
 
 		try:
 			self.authWindow.events.closed += self.onCloseAuthWindow

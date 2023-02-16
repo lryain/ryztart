@@ -240,7 +240,7 @@ class RyzomConfigIni(KyssModule):
 
 		## NOTE:  Only when no PATH was returned.
 		if not self.suppressExeptions:
-			self.error(path, with_tb=False)
+			self.error(path)
 			raise NotADirectoryError
 
 	def getLocationFile(self, path):
@@ -252,7 +252,7 @@ class RyzomConfigIni(KyssModule):
 		if self.k.isfile(path):
 			return path
 		elif not self.suppressExeptions:
-			self.error(path, with_tb=False)
+			self.error(path)
 			raise FileNotFoundError
 
 	def getLocationFileRootCfg(self, shard, optRoot=None):
