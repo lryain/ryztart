@@ -36,10 +36,12 @@ class RyzomInstaller(KyssModule):
 
 	def _init(self):
 		self.state = "waiting"
+		self.selected_shard = "atys"
 		self.first_login = True
 		self.logged = False
 		self.servers = None
 		self.profiles = None
+		self.checkThread = None
 		#self.need_setup_main = False
 		self.ryzom_roaming_path = appdirs.user_data_dir("Ryzom", "", roaming=True)
 		self.ryzom_user_path = appdirs.user_data_dir("Ryzom", "", roaming=False)
@@ -78,8 +80,9 @@ class RyzomInstaller(KyssModule):
 	def showMissingRyzomInstallation(self):
 		self.setE("#-infos", "")
 		self.setE("#-button", "<div class='h'><img style='margin:0; padding: 0 5px; width:32px' src='file:data/icon_install.png' /><div style='line-height: 15px'>"+self._("install")+"</div></div>")
-		self.setE("#-tooltip", self._("start_play_ryzom"))
+		self.setE("#-tooltip", self._("install"))
 		self.setupE("#-button", "onclick", "function() { pywebview.api.run('"+self.html_id+"', 'Install'); return false }")
+		self.call_Install()
 
 	def start(self):
 		self.config.refresh()
@@ -155,7 +158,8 @@ class RyzomInstaller(KyssModule):
 			self.server_location = server_location+"/Ryzom.app/Contents/Resources"
 		else:
 			self.server_location = server_location
-
+		self.log("Selecting shard {}".format(shard))
+		self.log("Selecting domain {}".format(domain))
 		self.selected_shard = shard
 		self.domain = domain
 		self.log(self.server_location)
@@ -324,14 +328,35 @@ class RyzomInstaller(KyssModule):
 
 		self.updateClientsRunning()
 
+	def checkShardStatus(self, status):
+		shard_status = status
+		while shard_status != "ds_open":
+			print("check 1", status, shard_status)
+			while shard_status == status:
+				print("check loop", status, shard_status)
+				shard_status = json.loads(self.downloadFile("https://app.ryzom.com/app_arcc/get_services_status.php?command=status&shard="+self.selected_shard+"&lang="+KyssModule.lang))[0]
+				time.sleep(5)
+			status = shard_status
+			self.call_CheckNeedUpdate()
+
 	def updateClientsRunning(self):
-		self.running_clients = self.getRunningClients()
-		if len(self.running_clients) == 0:
-			self.setState("waiting")
-			self.setE("#-infos", self._("ready_to_play")+"<br />")
+		shard_status = json.loads(self.downloadFile("https://app.ryzom.com/app_arcc/get_services_status.php?command=status&shard="+self.selected_shard+"&lang="+KyssModule.lang))
+		print(self.selected_shard, shard_status)
+		if shard_status[0] != "ds_open":
+			self.setState("updating")
+			self.setE("#-button", self._("please_wait"))
+			self.setE("#-infos", "<a style='color: orange' href='https://app.ryzom.com/app_arcc/get_services_status.php?shard="+self.selected_shard+"&lang="+KyssModule.lang+"' target='_blank'>"+shard_status[1]+" "+self.selected_shard+"</a> - "+self._(shard_status[0]))
+			if not self.checkThread or not self.checkThread.is_alive():
+				self.checkThread = Thread(target=self.checkShardStatus, args=(shard_status[0],))
+				self.checkThread.start()
 		else:
-			self.setState("running")
-			self.setE("#-infos", self._("running_clients", len(self.running_clients))+"<br />")
+			self.running_clients = self.getRunningClients()
+			if len(self.running_clients) == 0:
+				self.setState("waiting")
+				self.setE("#-infos", shard_status[1]+" "+shard_status[2]+" - "+self._("ready_to_play"))
+			else:
+				self.setState("running")
+				self.setE("#-infos", shard_status[1]+" "+shard_status[2]+" - "+self._("running_clients", len(self.running_clients))+"<br />")
 
 	def call_Configure(self):
 		cfg_ini = self.getModule("ryzom_config_ini")
@@ -477,7 +502,7 @@ class RyzomInstaller(KyssModule):
 			servers = rci.getServersFromIni()
 
 		if self.userInfos["result"] == "ok":
-			if self.userInfos["subscription"]:
+			if self.userInfos["subscription"] and "end" in self.userInfos["subscription"]:
 				subtime = humanize.naturaldelta(parser.parse(self.userInfos["subscription"]["end"]) - dt.datetime.now())
 			else:
 				subtime = ""

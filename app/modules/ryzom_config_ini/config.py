@@ -55,9 +55,10 @@ class RyzomConfigIni(KyssModule):
 		self.keys = {'name' : 'name', 'shard' : 'shard', 'folder' : 'folder', 'args' : 'args', 'disabled' : 'disabled', 'location' : 'location', 'profile' : self.pKey, 'shortcut' : self.sKey}
 
 		# Naming:  DOMAIN(s) & SHARD(s)
-		self.dAtys, self.dYubo, self.dGingo = "ryzom_live", "ryzom_dev", "ryzom_test"
-		self.sAtys, self.sYubo, self.sGingo = "Atys", "Yubo", "Gingo"
-		self.domains = {self.dAtys : self.sAtys, self.dYubo : self.sYubo, self.dGingo : self.sGingo}
+		# Todo: Rendor must be enabled only for devs
+		self.dAtys, self.dYubo, self.dGingo, self.dRendor = "ryzom_live", "ryzom_dev", "ryzom_test", "ryzom_staging"
+		self.sAtys, self.sYubo, self.sGingo, self.sRendor = "Atys", "Yubo", "Gingo", "Rendor"
+		self.domains = {self.dAtys : self.sAtys, self.dYubo : self.sYubo, self.dGingo : self.sGingo, self.dRendor : self.sRendor}
 		self.shards = {v : k for k,v in self.domains.items()}
 
 		# Constructing:  PATH(s)
@@ -625,7 +626,7 @@ class RyzomConfigIni(KyssModule):
 			Listening to BOOL:  self.module_prevent_reload
 		Returning TRUE if to prevent reload else FALSE to allow.
 		'''
-		
+
 		if state != None:
 			self.module_prevent_reload = state
 
@@ -1267,7 +1268,7 @@ class RyzomConfigIni(KyssModule):
 			self.updateLangInProfile(shard, self.lang, folder)
 			self.call_DisplayConfigProfiles(force=True)
 			self.getModule("ryzom_installer").setup()
-			
+
 		# Hiding popup DIALOGUE.
 		if not external_id:
 			self.hideE("popup")
