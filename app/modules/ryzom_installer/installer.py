@@ -341,7 +341,6 @@ class RyzomInstaller(KyssModule):
 
 	def updateClientsRunning(self):
 		shard_status = json.loads(self.downloadFile("https://app.ryzom.com/app_arcc/get_services_status.php?command=status&shard="+self.selected_shard+"&lang="+KyssModule.lang))
-		print(self.selected_shard, shard_status)
 		if shard_status[0] != "ds_open":
 			self.setState("updating")
 			self.setE("#-button", self._("please_wait"))
