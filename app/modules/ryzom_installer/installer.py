@@ -500,11 +500,13 @@ class RyzomInstaller(KyssModule):
 			time.sleep(2)
 			servers = rci.getServersFromIni()
 
+		subtime = ""
 		if self.userInfos["result"] == "ok":
 			if self.userInfos["subscription"] and "end" in self.userInfos["subscription"]:
-				subtime = humanize.naturaldelta(parser.parse(self.userInfos["subscription"]["end"]) - dt.datetime.now())
-			else:
-				subtime = ""
+				try:
+					subtime = humanize.naturaldelta(parser.parse(self.userInfos["subscription"]["end"]) - dt.datetime.now())
+				except:
+					subtime = ""
 			tmpl = self.getTemplateV2("header", {
 				"username": self.userInfos["name"],
 				"f2p?": self.userInfos["premium"] == "f2p",
