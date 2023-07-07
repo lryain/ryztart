@@ -42,49 +42,51 @@ url = "https://gitlab.com/ulukyn/kyss/-/raw/main/setup.cfg"
 try:
 	response = http.request("GET", url, preload_content=False)
 except:
-	print("Error downloding {}".format(url))
+	print("Error downloading {}".format(url))
 else:
 	if not response.status == 200:
 		print("Error Downloading {}".format(url))
+		remote_kyss_config.read("kyss.cfg")
 	else:
 		data = response.read().decode()
 		response.release_conn()
 		remote_kyss_config.read_string(data)
-		remote_version = float(remote_kyss_config["metadata"]["version"])
+	remote_version = float(remote_kyss_config["metadata"]["version"])
 
-		try:
-			local_kyss_config.read("kyss.cfg")
-			local_version = float(local_kyss_config["metadata"]["version"])
-		except:
-			local_version = 0
+try:
+	local_kyss_config.read("kyss.cfg")
+	local_version = float(local_kyss_config["metadata"]["version"])
+except:
+	local_version = 0
 
-		print("Kyss version : {} vs {}".format(local_version, remote_version))
-		if local_version < remote_version: 
-			with open("kyss.cfg", "w") as f:
-				f.write(data)
-				kyss_config = remote_kyss_config
-			if platform.system() == "Darwin":
-				subprocess.run(["curl", "https://gitlab.com/ulukyn/kyss/-/archive/main/kyss-main.zip", "--output", "kyss.zip"])
-				subprocess.run(["rm", "-rf", "kyss-main"])
-				subprocess.run(["unzip", "kyss.zip"])
-				os.chdir("kyss-main")
-				os.remove("setup.cfg")
-				subprocess.run([sys.executable, "setup.py", "install", "--force"])
-				os.chdir("..")
-				subprocess.run(["rm", "-rf", "kyss-main"])
-			else:
-				subprocess.run([sys.executable, "-m", "pip", "uninstall", "-y", "kyss"])
-				subprocess.run([sys.executable, "-m", "pip", "install", "--upgrade", "https://gitlab.com/ulukyn/kyss/-/archive/main/kyss-main.zip"])
-		else:
-			kyss_config = local_kyss_config
+print("Kyss version : {} vs {}".format(local_version, remote_version))
+if local_version < remote_version: 
+	with open("kyss.cfg", "w") as f:
+		f.write(data)
+		kyss_config = remote_kyss_config
+	if platform.system() == "Darwin":
+		subprocess.run(["curl", "https://gitlab.com/ulukyn/kyss/-/archive/main/kyss-main.zip", "--output", "kyss.zip"])
+		subprocess.run(["rm", "-rf", "kyss-main"])
+		subprocess.run(["unzip", "kyss.zip"])
+		os.chdir("kyss-main")
+		os.remove("setup.cfg")
+		subprocess.run([sys.executable, "setup.py", "install", "--force"])
+		os.chdir("..")
+		subprocess.run(["rm", "-rf", "kyss-main"])
+	else:
+		subprocess.run([sys.executable, "-m", "pip", "uninstall", "-y", "kyss"])
+		subprocess.run([sys.executable, "-m", "pip", "install", "--upgrade", "https://gitlab.com/ulukyn/kyss/-/archive/main/kyss-main.zip"])
+else:
+	kyss_config = local_kyss_config
 
 local_config = configparser.ConfigParser()
 remote_config = configparser.ConfigParser()
+
 url = "https://gitlab.com/ryzom/ryztart/-/raw/main/setup.cfg"
 try:
 	response = http.request("GET", url, preload_content=False)
 except:
-	print("Error downloding {}".format(url))
+	print("Error downloading A {}".format(url))
 else:
 	if not response.status == 200:
 		print("Error Downloading {}".format(url))
@@ -92,21 +94,22 @@ else:
 		data = response.read().decode()
 		response.release_conn()
 		remote_config.read_string(data)
-		remote_version = float(remote_config["metadata"]["version"])
 
-		try:
-			local_config.read("setup.cfg")
-			local_version = float(local_config["metadata"]["version"])
-		except:
-			local_version = 0
+remote_version = float(remote_config["metadata"]["version"])
 
-		print("App version : {} vs {}".format(local_version, remote_version))
-		if local_version < remote_version: 
-			with open("setup.cfg", "w") as f:
-				f.write(data)
-			config = remote_config
-		else:
-			config = local_config
+try:
+	local_config.read("setup.cfg")
+	local_version = float(local_config["metadata"]["version"])
+except:
+	local_version = 0
+
+print("App version : {} vs {}".format(local_version, remote_version))
+if local_version < remote_version: 
+	with open("setup.cfg", "w") as f:
+		f.write(data)
+	config = remote_config
+else:
+	config = local_config
 
 os.chdir("app")
 sys.path.append(os.getcwd())
