@@ -103,7 +103,9 @@ try:
 except:
 	local_version = 0
 
-print(local_config["metadata"]["name"], "version : {} vs {}".format(local_version, remote_version))
+app_name = local_config["metadata"]["name"]
+app_name = app_name[0].upper()+app_name[1:]
+print(app_name, "version : {} vs {}".format(local_version, remote_version))
 if local_version < remote_version: 
 	with open("setup.cfg", "w") as f:
 		f.write(data)
