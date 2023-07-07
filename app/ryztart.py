@@ -88,9 +88,11 @@ try:
 	response = http.request("GET", url, preload_content=False)
 except:
 	print("Error downloading A {}".format(url))
+	remote_config.read("setup.cfg")
 else:
 	if not response.status == 200:
 		print("Error Downloading {}".format(url))
+		remote_config.read("setup.cfg")
 	else:
 		data = response.read().decode()
 		response.release_conn()
