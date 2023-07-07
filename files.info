@@ -1,4 +1,4 @@
-data/app.ini 1365 1688759202
+data/app.ini 1365 1688760713
 data/bg/1.jpg 284878 1650271181
 data/bg/2.jpg 287015 1650271181
 data/bg/3.jpg 143503 1650271181
@@ -95,7 +95,6 @@ data/Ryztart.exe 123628 1650271181
 data/Ryztart.ico 16958 1650271181
 data/Uninstall.ico 22630 1650271181
 __init__.py 0 1650271181
-kyss.py 8418 1688759171
 modules/__init__.py 1265 1650271181
 modules/ryzom_cfg/__init__.py 53 1650271181
 modules/ryzom_cfg/ryzomcfg.py 5648 1664894184
