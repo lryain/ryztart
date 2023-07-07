@@ -43,6 +43,7 @@ try:
 	response = http.request("GET", url, preload_content=False)
 except:
 	print("Error downloading {}".format(url))
+	remote_kyss_config.read("kyss.cfg")
 else:
 	if not response.status == 200:
 		print("Error Downloading {}".format(url))

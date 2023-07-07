@@ -1,4 +1,4 @@
-9f7ca678b8b033f88bccc25da42b740e89d08dde data/app.ini
+ffc72e325a91565256c268b17db6473f29461b1f data/app.ini
 2b06c9567509513e4c849e13abc22d76450ef602 data/bg/1.jpg
 f431229597d670c104bc38d5fee1cdb0ac1c6453 data/bg/2.jpg
 f2c5bd04ed420817dd7c1f3d4419c13c9f4a3e9f data/bg/3.jpg
@@ -134,4 +134,4 @@ bf9c0ec390b581699aa8ec932ee734d63ceb4876 modules/ryzom_mods/main.html
 051eaa63a6a0676e079ec7a46457249b53b4c7a9 modules/ryzom_news/__init__.py
 5ac64b1d105b64d35c6ae95a4b6262a3225a021f modules/ryzom_news/main.css
 75cfee295101e4f912101f6a7ebfb1cd7b7af8f5 modules/ryzom_news/news.py
-ed6f657993193c53fb35b8d5b53c6c1be3e4f5ef ryztart.py
+ac0faf8cda042f6754bb1b04858784fbf3709c1e ryztart.py
