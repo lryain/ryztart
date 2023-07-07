@@ -1,7 +1,5 @@
 ../LICENSE
 ../Readme.md
-kyss.py
 ../config.sh
 ../dev.sh
-../files.rm
 ../setup.py
