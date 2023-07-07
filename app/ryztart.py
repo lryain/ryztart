@@ -51,7 +51,7 @@ else:
 		data = response.read().decode()
 		response.release_conn()
 		remote_kyss_config.read_string(data)
-	remote_version = float(remote_kyss_config["metadata"]["version"])
+remote_version = float(remote_kyss_config["metadata"]["version"])
 
 try:
 	local_kyss_config.read("kyss.cfg")
