@@ -114,7 +114,7 @@
 	display: flex;
 	flex-direction: column;
 	flex: 1;
-	height: calc(100vh - 65px);
+	height: calc(100vh - 123px);
 	background-color: #0009;
 	overflow: auto;
 	text-align: center;
