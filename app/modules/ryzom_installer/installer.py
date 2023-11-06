@@ -79,7 +79,7 @@ class RyzomInstaller(KyssModule):
 
 	def showMissingRyzomInstallation(self):
 		self.setE("#-infos", "")
-		self.setE("#-button", "<div class='h'><img style='margin:0; padding: 0 5px; width:32px' src='file:data/icon_install.png' /><div style='line-height: 15px'>"+self._("install")+"</div></div>")
+		self.setE("#-button", "<div class='h'><img style='margin:0; padding: 0; width:32px' src='file:data/icon_install.png' /><div style='padding: 0 5px'>"+self._("install")+"</div></div>")
 		self.setE("#-tooltip", self._("install"))
 		self.setupE("#-button", "onclick", "function() { pywebview.api.run('"+self.html_id+"', 'Install'); return false }")
 		self.call_Install()
@@ -90,6 +90,7 @@ class RyzomInstaller(KyssModule):
 		self.selected_profile = ""
 		self.setE("#-select-profiles", "")
 		self.hideE("#-select-profiles")
+		self.hideE("#-userfolder-button")
 
 		cfg_ini = self.getModule("ryzom_config_ini")
 
@@ -173,12 +174,14 @@ class RyzomInstaller(KyssModule):
 		self.setE("#-select-shortcuts", "")
 		self.hideE("#-select-shortcuts")
 		selected_shard = "Atys"
+		selected_profile_folder = -1
 		cfg_ini = self.getModule("ryzom_config_ini")
 		self.selected_profile = profile
 		all_profiles = cfg_ini.getProfilesFromIni()
 		for shard_name, shard_profiles in all_profiles.items():
 			if profile in shard_profiles:
 				selected_shard = shard_name
+				selected_profile_folder = shard_profiles[profile][1]
 
 		shortcuts = cfg_ini.getShortcutsFromIni(profile, selected_shard, skip_disabled=True)
 		
@@ -201,7 +204,21 @@ class RyzomInstaller(KyssModule):
 				self.setE("#-select-shortcuts", self.getTemplateV2("shortcuts", {"shortcuts": shortcuts}))
 				self.showE("#-select-shortcuts")
 
+		if selected_profile_folder != -1:
+			self.showE("#-userfolder-button")
+		
+
 		self.call_SelectShard(selected_shard)
+
+
+	def call_OpenUserFolder(self):
+		cfg_ini = self.getModule("ryzom_config_ini")
+		all_profiles = cfg_ini.getProfilesFromIni()
+		selected_profile_folder = -1
+		for shard_name, shard_profiles in all_profiles.items():
+			if self.selected_profile in shard_profiles:
+				selected_profile_folder = shard_profiles[self.selected_profile][1]
+		self.app.call_OpenFolder(cfg_ini.posixPath(cfg_ini.getLocationUser())+"/"+selected_profile_folder)
 
 	def call_SelectShortcut(self, shortcut):
 		self.selected_shortcut = shortcut

@@ -29,6 +29,14 @@
 			</span>
 		</div>
 	</div>
+	<div class="tooltip-hover">
+		<a id="ryzom_installer-userfolder-button" class="imgbutton" href="#" onclick="pywebview.api.run('ryzom_installer', 'OpenUserFolder'); return false">
+			<div class="h">
+				<img style="width: 32px" src="file:data/icons/folder.svg" />
+			</div>
+		</a>
+		<span class="tooltip" >{{>open_user_folder}}</span>
+	</div>
 	{{/have_ryzom_installed?}}
 	<div class="tooltip-hover">
 		<a id="ryzom_installer-button" class="imgbutton" href="file:#">{{button_label}}</a>

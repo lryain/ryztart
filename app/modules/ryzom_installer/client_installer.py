@@ -126,7 +126,7 @@ class RyzomClientInstaller(KyssModule):
 
 	def _setReadyToPlay(self, domain):
 		self.main.setState("waiting")
-		self.setE("#-button", "<div class='h'><img style='margin:0; padding: 0 5px; width: 32px' src='file:data/icons/play.png' /><div style='line-height: 15px'>"+self._("play")+"</div></div>")
+		self.setE("#-button", "<div class='h'><img style='margin:0; padding: 0; width: 32px' src='file:data/icons/play.png' /><div style='padding: 5px'>"+self._("play")+"</div></div>")
 		self.setE("#-tooltip", self._("start_play_ryzom"))
 		self.setupE("#-button", "onclick", "function() { pywebview.api.run('"+self.html_id+"', 'Play'); return false }")
 		self.setE("#-infos", "{} - ".format(getShardName(domain))+self._("ryzom_uptodate")+" {}".format(self.patch_version))
