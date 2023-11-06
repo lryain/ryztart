@@ -2,7 +2,7 @@ da39a3ee5e6b4b0d3255bfef95601890afd80709 __init__.py
 82e1e100b8dbf8a1cc00aa14b0001742047d9b4e data/Ryztart.exe
 3c7682ffbce83a87f2a051e6ae6fb4b2fc1858be data/Ryztart.ico
 3587b6541ac6f2c3c20f33e751d5d1840861b9ff data/Uninstall.ico
-0fa95b1f5d908565e0beb8a1ee9284bf91990a76 data/app.ini
+721e7f5bda18bc955ed3b5862b8e37bbb38d95a8 data/app.ini
 2b06c9567509513e4c849e13abc22d76450ef602 data/bg/1.jpg
 f431229597d670c104bc38d5fee1cdb0ac1c6453 data/bg/2.jpg
 f2c5bd04ed420817dd7c1f3d4419c13c9f4a3e9f data/bg/3.jpg
@@ -72,6 +72,7 @@ e093ff70adce154398898f3f212095be5801e12f data/icons/en.svg
 e904141c267ba0cdb379f04b11ab603ce0eab8d0 data/icons/es.svg
 86a978fb2284f371f062b1c05dde3fc97fe7f1b6 data/icons/eye.png
 9e10e27466be612ce5a857fae4a1f1426ef0c56f data/icons/f2p.png
+217997e37dea88c15ec170acc7c14fccc0fac887 data/icons/folder.svg
 6bf13226168e573bff7673385352b787f8881cb1 data/icons/fr.svg
 48f191ef98df6da5e8fac1bcfecb0a2bb2617d2f data/icons/menu.png
 7bba481fa408699132936e72a21fac85abe92b84 data/icons/mods.svg
