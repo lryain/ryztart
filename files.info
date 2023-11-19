@@ -2,7 +2,7 @@ __init__.py 0 1650271181
 data/Ryztart.exe 123628 1650271181
 data/Ryztart.ico 16958 1650271181
 data/Uninstall.ico 22630 1650271181
-data/app.ini 1365 1699276091
+data/app.ini 1365 1700433819
 data/bg/1.jpg 284878 1650271181
 data/bg/2.jpg 287015 1650271181
 data/bg/3.jpg 143503 1650271181
@@ -94,7 +94,7 @@ data/icons/warning.svg 17237 1650271181
 data/installer.jpg 79781 1650271181
 data/modern-header.bmp 34254 1650271181
 data/modern-wizard.bmp 46290 1650271181
-data/modules.ini 508 1686220502
+data/modules.ini 508 1700433644
 data/pub.pem 451 1650271181
 modules/__init__.py 1265 1650271181
 modules/ryzom_cfg/__init__.py 53 1650271181
@@ -121,7 +121,7 @@ modules/ryzom_installer/client_installer.py 23049 1699275285
 modules/ryzom_installer/error_running_ryzom.html 270 1664894184
 modules/ryzom_installer/footer.html 1942 1699275285
 modules/ryzom_installer/header.html 1600 1686223191
-modules/ryzom_installer/installer.py 18614 1699275285
+modules/ryzom_installer/installer.py 18693 1700400556
 modules/ryzom_installer/main.css 3669 1699275285
 modules/ryzom_installer/not_valid_path.html 210 1650271181
 modules/ryzom_installer/profiles.html 739 1664894184
@@ -131,7 +131,7 @@ modules/ryzom_installer/utils.py 1558 1672139214
 modules/ryzom_mods/__init__.py 47 1650271181
 modules/ryzom_mods/main.css 0 1650271181
 modules/ryzom_mods/main.html 788 1686223191
-modules/ryzom_mods/mods.py 543 1664894184
+modules/ryzom_mods/mods.py 596 1700433769
 modules/ryzom_news/__init__.py 47 1650271181
 modules/ryzom_news/main.css 123 1664894184
 modules/ryzom_news/news.py 579 1686222480

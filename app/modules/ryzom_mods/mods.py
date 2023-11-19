@@ -11,6 +11,7 @@ class RyzomMods(KyssModule):
 		checked = self.getE("#-beta-state", "checked")
 		self.setConfig("mods", "beta_test", "1" if checked else "0")
 		self.saveConfig()
+		self.app.run("ryzom_installer", "CheckNeedUpdate")
 	
 	def setup(self):
 		self.log("Setup Mods")

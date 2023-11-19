@@ -162,10 +162,10 @@ class RyzomInstaller(KyssModule):
 		self.log("Selecting shard {}".format(shard))
 		self.log("Selecting domain {}".format(domain))
 		self.selected_shard = shard
-		self.domain = domain
+		self.selected_domain = domain
 		self.log(self.server_location)
 
-		self.clientInstaller.checkNeedUpdate(self.server_location, self.domain)
+		self.clientInstaller.checkNeedUpdate(self.server_location, self.selected_domain)
 		self.setState("waiting")
 
 	def call_SelectProfile(self, profile):
@@ -227,16 +227,17 @@ class RyzomInstaller(KyssModule):
 	def call_Setup(self):
 		self.setup()
 
-	def call_Update(self, domain):
+	def call_Update(self, domain=""):
 		if self.state == "updating" or self.state == "checking" or self.state == "running":
 			return
-
+		if not domain:
+			domain = self.selected_domain
 		self.setE("#-button", self._("please_wait"))
 		self.setState("updating")
 		self.clientInstaller.udpateFiles(domain)
 
 	def call_CheckNeedUpdate(self):
-		self.clientInstaller.checkNeedUpdate(self.server_location, self.domain, True)
+		self.clientInstaller.checkNeedUpdate(self.server_location, self.selected_domain, True)
 
 	def call_OpenLoginPopup(self, token):
 		self.switchE("#-menu-content")
