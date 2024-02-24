@@ -33,7 +33,7 @@ class RyzomClientInstaller(KyssModule):
 
 	def _init(self):
 		self.html_id = "ryzom_installer"
-		self.clientInstaller.parent_module_path = os.path.relpath(__file__, os.getcwd())
+		self.parent_module_path = os.path.relpath(__file__, os.getcwd())
 
 		self.download_queue = Queue(0)
 		self.uncompress_queueA = Queue(0)
