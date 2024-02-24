@@ -1,4 +1,5 @@
 import os
+import platform
 
 # Clean files
 for file in ["AppRun", "app/kyss.py", "app/data/app.ini"]:
