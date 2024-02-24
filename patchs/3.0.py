@@ -1,4 +1,5 @@
 import os
+import sys
 import platform
 
 # Clean files
@@ -9,3 +10,4 @@ for file in ["AppRun", "app/kyss.py", "app/data/app.ini"]:
 # Restart
 if platform.system() == "Linux":
 	os.execvp("../ryztart", ["ryztart"])
+	sys.exit(0)
