@@ -79,7 +79,7 @@ class RyzomInstaller(KyssModule):
 
 	def showMissingRyzomInstallation(self):
 		self.setE("#-infos", "")
-		self.setE("#-button", "<div class='h'><img style='margin:0; padding: 0; width:32px' src='file:data/icon_install.png' /><div style='padding: 0 5px'>"+self._("install")+"</div></div>")
+		self.setE("#-button", "<div class='h'><img style='margin:0; padding: 0; width:32px' src='data/icon_install.png' /><div style='padding: 0 5px'>"+self._("install")+"</div></div>")
 		self.setE("#-tooltip", self._("install"))
 		self.setupE("#-button", "onclick", "function() { pywebview.api.run('"+self.html_id+"', 'Install'); return false }")
 		self.call_Install()

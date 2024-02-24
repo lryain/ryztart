@@ -10,10 +10,10 @@
 <span class="domain {{disabled}} cycle-{{cycle}}">{{shard}} {{#folder_link?}}({{domain}}){{/folder_link?}}</span>
 <span class="total {{disabled}} cycle-{{cycle}}">{{total_shortcuts}}</span>
 <span class="action cycle-{{cycle}}">
-	<a href="#" onclick="pywebview.api.run('ryzom_config_ini', 'EditProfile', '{{__id__}}'); return false"><img src="file:data/icons/edit.png" /></a>
+	<a href="#" onclick="pywebview.api.run('ryzom_config_ini', 'EditProfile', '{{__id__}}'); return false"><img src="data/icons/edit.png" /></a>
 </span>
 <span class="action cycle-{{cycle}}">
 	{{#deletable?}}
-	<a href="#" onclick="pywebview.api.run('ryzom_config_ini', 'AskRemoveProfile', ['{{__id__}}', '{{name}}']); return false"><img src="file:data/icons/remove.png" /></a>
+	<a href="#" onclick="pywebview.api.run('ryzom_config_ini', 'AskRemoveProfile', ['{{__id__}}', '{{name}}']); return false"><img src="data/icons/remove.png" /></a>
 	{{/deletable?}}
 </span>

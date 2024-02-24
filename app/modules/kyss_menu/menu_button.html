@@ -1,7 +1,7 @@
 {{#view?}}
 <div id="menu-{{name}}" class="tooltip-hover">
 	<a href="#" onclick="pywebview.api.run('app', 'ShowPage', '{{action}}')">
-		<img class="menu-icon" src="file:data/icons/{{icon}}" />
+		<img class="menu-icon" src="data/icons/{{icon}}" />
 	</a>
 	<span class="tooltip">{{tooltip}}</span>
 </div>
@@ -10,7 +10,7 @@
 {{#window?}}
 <div id="menu-{{name}}" class="tooltip-hover">
 	<a href="#" onclick="pywebview.api.run('app', 'ShowUrlInNewWindow', '{{action}}')">
-		<img class="menu-icon" src="file:data/icons/{{icon}}" />
+		<img class="menu-icon" src="data/icons/{{icon}}" />
 	</a>
 	<span class="tooltip">{{tooltip}}</span>
 </div>
@@ -19,7 +19,7 @@
 {{#spawn?}}
 <div id="menu-{{name}}" class="tooltip-hover">
 	<a href="#" onclick="pywebview.api.run('app', 'LoadModuleInNewWindow', '{{action}}', '{{tooltip}}')">
-		<img class="menu-icon" src="file:data/icons/{{icon}}" />
+		<img class="menu-icon" src="data/icons/{{icon}}" />
 	</a>
 	<span class="tooltip">{{tooltip}}</span>
 </div>
@@ -28,7 +28,7 @@
 {{#open?}}
 <div id="menu-{{name}}" class="tooltip-hover">
 	<a href="{{action}}" target="_blank">
-		<img class="menu-icon" src="file:data/icons/{{icon}}" />
+		<img class="menu-icon" src="data/icons/{{icon}}" />
 	</a>
 	<span class="tooltip">{{tooltip}}</span>
 </div>
@@ -37,7 +37,7 @@
 {{#exit?}}
 <div id="menu-exit" class="tooltip-hover">
 	<a href="#" onclick="pywebview.api.run('app', 'Exit')">
-		<img class="menu-icon" src="file:data/icons/exit.svg" />
+		<img class="menu-icon" src="data/icons/exit.svg" />
 	</a>
 	<span class="tooltip">{{>exit}}</span>
 </div>
