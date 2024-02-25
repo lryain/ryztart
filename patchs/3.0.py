@@ -18,7 +18,7 @@ if platform.system() == "Linux":
 elif platform.system() == "Windows":
 	if not os.path.isdir("../python/tcl/") or not os.path.isdir("../python/tkinter/"):
 		http = urllib3.PoolManager(cert_reqs="CERT_REQUIRED",  ca_certs=certifi.where())
-		url = "https://gitlab.com/kyss/kyss/-/raw/dev/files/tkinter-3.8.zip?inline=false"
+		url = "https://gitlab.com/kyss/kyss/-/raw/4.0/files/tkinter-3.8.zip?inline=false"
 		try:
 			response = http.request("GET", url, preload_content=False)
 		except:
