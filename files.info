@@ -1,4 +1,4 @@
-__init__.py 0 1650271181
+data/app.ini 1365 1709221232
 data/Ryztart.exe 123628 1650271181
 data/Ryztart.ico 16958 1650271181
 data/Uninstall.ico 22630 1650271181
@@ -99,7 +99,7 @@ data/pub.pem 451 1650271181
 modules/__init__.py 1265 1650271181
 modules/ryzom_cfg/__init__.py 53 1650271181
 modules/ryzom_cfg/ryzomcfg.py 5648 1664894184
-modules/ryzom_config_ini/__init__.py 56 1650271181
+modules/ryzom_config_ini/config.py 55713 1709220975
 modules/ryzom_config_ini/config.py 55484 1686223446
 modules/ryzom_config_ini/configuration.html 879 1650271181
 modules/ryzom_config_ini/edit_profile.html 1089 1654641092
