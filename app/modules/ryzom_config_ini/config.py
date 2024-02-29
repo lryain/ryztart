@@ -1,5 +1,5 @@
 ## AUTHOR:  Nuno Gonçalves (Ulukyn)
-## OVERHAUL & DOCUMENTATION:  ... (Revs)
+## OVERHAUL & DOCUMENTATION: (Revs)
 
 ## IMPORT Python module(s)
 import os
