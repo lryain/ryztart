@@ -518,7 +518,7 @@ class RyzomConfigIni(KyssModule):
 					profile_name = self.delim.join([shard, self.userInfos[self.keys["name"]]])
 					full_profile_name = self.delim.join([self.pKey, profile_name])
 
-					login, password = (self.userInfos["game_access"][token] for token in ['tokenA', 'tokenB'])
+					login, password = (self.userInfos["game_access"][token] for token in ["tokenA", "tokenB"])
 					args = f"{login} {password} "
 
 					# Making sure the PROFILE is registered as KEY to work with.
