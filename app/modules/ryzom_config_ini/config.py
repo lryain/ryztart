@@ -1,5 +1,5 @@
 ## AUTHOR:  Nuno Gonçalves (Ulukyn)
-## OVERHAUL & DOCUMENTATION:  ... (Revs)
+## OVERHAUL & DOCUMENTATION: (Revs)
 
 ## IMPORT Python module(s)
 import os
@@ -474,7 +474,9 @@ class RyzomConfigIni(KyssModule):
 
 				# Registering an ENABLED ALL_CHARACTERS SHORTCUT with remaining ARG(s), if any.
 				if args:
-					shortcuts[self.delim.join([self.sKey, filter_profile, self.allChars])] = ("*", args, False)
+					all_chars_shortcut = self.delim.join([self.sKey]+filter_profile.split(self.delim)[1:]+[self.allChars])
+					if not all_chars_shortcut in shortcuts:
+						shortcuts[all_chars_shortcut] = ("*", args, False)
 			# Else, making sure to assign an EMPTY DICTIONARY.
 			else:
 				shortcuts = {}
@@ -487,7 +489,7 @@ class RyzomConfigIni(KyssModule):
 			if self.userInfos.get(shard.lower()) and self.userInfos.get("game_access") and self.userInfos.get(self.keys["name"]):
 				# Constructing PROFILE_ID.
 				profile_name = self.delim.join([shard, self.userInfos[self.keys["name"]]])
-
+				
 				# If matching the PROFILE to be filtered out...
 				if filter_profile == self.delim.join([self.pKey, profile_name]):
 					# Constructing SHORTCUT_ID for ALL_CHARACTERS, and ARGS holding ACCESS_DATA.
@@ -514,28 +516,29 @@ class RyzomConfigIni(KyssModule):
 				if self.userInfos.get(shard.lower()) and self.userInfos.get("game_access") and self.userInfos.get(self.keys["name"]):
 					# Constructing PROFILE_ID and ARGS holding ACCESS_DATA.
 					profile_name = self.delim.join([shard, self.userInfos[self.keys["name"]]])
+					full_profile_name = self.delim.join([self.pKey, profile_name])
+
 					login, password = (self.userInfos["game_access"][token] for token in ["tokenA", "tokenB"])
 					args = f"{login} {password} "
 
 					# Making sure the PROFILE is registered as KEY to work with.
-					if not self.shortcuts.get(profile_name):
-						self.shortcuts[profile_name] = {}
+					if not self.shortcuts.get(full_profile_name):
+						self.shortcuts[full_profile_name] = {}
 
 					# Constructing SHORTCUT_ID for ALL_CHARACTERS.
 					shortcut = self.delim.join([self.sKey, profile_name, self.allChars])
-
-					if not self.shortcuts[profile_name].get(shortcut):
+					if not self.shortcuts[full_profile_name].get(shortcut):
 						# Setting SHORTCUT_DATA for write-out to:  INI
 						keys = {
 							self.keys["name"]     : "*",
-							self.keys["profile"]  : profile_name,
+							self.keys["profile"]  : full_profile_name,
 							self.keys["args"]     : args,
 							self.keys["disabled"] : "0"
 						}
 						self.setConfig(shortcut, keys)
 
 						# Registering SHORTCUT in index.
-						self.shortcuts[profile_name][shortcut] = ("*", args , False)
+						self.shortcuts[full_profile_name][shortcut] = ("*", args , False)
 
 					userInfos = self.userInfos[shard.lower()]
 					if userInfos:
@@ -544,18 +547,18 @@ class RyzomConfigIni(KyssModule):
 							shortcut = self.delim.join([self.sKey, profile_name, str(i)])
 							fullargs = f"{args}slot {i}"
 							# If SHORTCUT is already registered...
-							if self.shortcuts[profile_name].get(shortcut):
+							if self.shortcuts[full_profile_name].get(shortcut):
 								# Removing if CHARACTER has no NAME or updating NAME if has changed.
 								if not char:
 									self.config.remove(shortcut)
 									self.config.save()
-								elif self.shortcuts[profile_name][shortcut][0] != char:
+								elif self.shortcuts[full_profile_name][shortcut][0] != char:
 									# If something was changed or added, saving to:  INI
 									self.setConfig(shortcut, {self.keys["name"] : char})
-									self.shortcuts[profile_name][shortcut][0] = char
-								elif self.shortcuts[profile_name][shortcut][2] != fullargs:
+									self.shortcuts[full_profile_name][shortcut][0] = char
+								elif self.shortcuts[full_profile_name][shortcut][2] != fullargs:
 									self.setConfig(shortcut, {self.keys["args"] : fullargs})
-									self.shortcuts[profile_name][shortcut][2] = fullargs
+									self.shortcuts[full_profile_name][shortcut][2] = fullargs
 							elif char :
 								keys = {
 									self.keys["name"]     : char,
@@ -567,7 +570,7 @@ class RyzomConfigIni(KyssModule):
 								self.setConfig(shortcut, keys)
 
 								# Registering SHORTCUT in index.
-								self.shortcuts[profile_name][shortcut] = (char, keys[self.keys["args"]], False)
+								self.shortcuts[full_profile_name][shortcut] = (char, keys[self.keys["args"]], False)
 
 		# Returning created index.
 		return self.shortcuts
