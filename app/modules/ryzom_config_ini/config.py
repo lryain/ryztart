@@ -545,6 +545,7 @@ class RyzomConfigIni(KyssModule):
 						for i, char in enumerate(userInfos):
 							# Constructing SHORTCUT_ID for CHARACTER_SLOT.
 							shortcut = self.delim.join([self.sKey, profile_name, str(i)])
+							fullargs = f"{args}slot {i}"
 							# If SHORTCUT is already registered...
 							if self.shortcuts[full_profile_name].get(shortcut):
 								# Removing if CHARACTER has no NAME or updating NAME if has changed.
@@ -555,11 +556,14 @@ class RyzomConfigIni(KyssModule):
 									# If something was changed or added, saving to:  INI
 									self.setConfig(shortcut, {self.keys["name"] : char})
 									self.shortcuts[full_profile_name][shortcut][0] = char
+								elif self.shortcuts[full_profile_name][shortcut][2] != fullargs:
+									self.setConfig(shortcut, {self.keys["args"] : fullargs})
+									self.shortcuts[full_profile_name][shortcut][2] = fullargs
 							elif char :
 								keys = {
 									self.keys["name"]     : char,
 									self.keys["profile"]  : self.delim.join([self.pKey, profile_name]),
-									self.keys["args"]     : f"{args}slot {i}",
+									self.keys["args"]     : fullargs,
 									self.keys["disabled"] : "0"
 								}
 								# If something was changed or added, saving to:  INI
