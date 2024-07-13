@@ -523,7 +523,7 @@ class RyzomConfigIni(KyssModule):
 
 					# Making sure the PROFILE is registered as KEY to work with.
 					if not self.shortcuts.get(full_profile_name):
-						self.shortcuts[full_profile_name] = {}
+						self.shortcuts[full_profile_name] = {} 
 
 					# Constructing SHORTCUT_ID for ALL_CHARACTERS.
 					shortcut = self.delim.join([self.sKey, profile_name, self.allChars])
