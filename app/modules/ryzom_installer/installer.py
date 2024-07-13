@@ -469,6 +469,8 @@ class RyzomInstaller(KyssModule):
 				self.setConfig("me", "uid", userInfos["id"])
 				self.setConfig("me", "token", token)
 				rci = self.getModule("ryzom_config_ini")
+				rci.userInfos = userInfos
+				rci.module_prevent_reload = False
 				rci.setup()
 				try:
 					self.authWindow.destroy()
