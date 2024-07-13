@@ -100,7 +100,7 @@ modules/__init__.py 1265 1720566290
 modules/ryzom_cfg/__init__.py 53 1720566290
 modules/ryzom_cfg/ryzomcfg.py 5648 1720566290
 modules/ryzom_config_ini/__init__.py 56 1720566290
-modules/ryzom_config_ini/config.py 55941 1720832496
+modules/ryzom_config_ini/config.py 55941 1720833684
 modules/ryzom_config_ini/configuration.html 879 1720566290
 modules/ryzom_config_ini/edit_profile.html 1089 1720566290
 modules/ryzom_config_ini/edit_shortcut.html 2155 1720832383

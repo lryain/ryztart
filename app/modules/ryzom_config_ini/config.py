@@ -456,7 +456,7 @@ class RyzomConfigIni(KyssModule):
 					shortcut[self.keys["disabled"]] = "0"
 
 				# Registering:  SHORTCUT
-				self.shortcuts[profile][section] = (shortcut[self.keys["name"]], shortcut[self.keys["args"]], shortcut[self.keys["disabled"]] == "1")
+				self.shortcuts[profile][section] = [shortcut[self.keys["name"]], shortcut[self.keys["args"]], shortcut[self.keys["disabled"]] == "1"]
 
 		if filter_profile:
 			# If filter_profile got SHORTCUT(s)...
@@ -538,7 +538,7 @@ class RyzomConfigIni(KyssModule):
 						self.setConfig(shortcut, keys)
 
 						# Registering SHORTCUT in index.
-						self.shortcuts[full_profile_name][shortcut] = ("*", args , False)
+						self.shortcuts[full_profile_name][shortcut] = ["*", args , False]
 
 					userInfos = self.userInfos[shard.lower()]
 					if userInfos:
@@ -570,7 +570,7 @@ class RyzomConfigIni(KyssModule):
 								self.setConfig(shortcut, keys)
 
 								# Registering SHORTCUT in index.
-								self.shortcuts[full_profile_name][shortcut] = (char, keys[self.keys["args"]], False)
+								self.shortcuts[full_profile_name][shortcut] = [char, keys[self.keys["args"]], False]
 
 		# Returning created index.
 		return self.shortcuts
