@@ -89,9 +89,8 @@ class RyzomConfigIni(KyssModule):
 		# Fetching ACCESS TOKEN, and downloading USER INFO from SERVER if valid.
 		token = self.getConfig("me", "token")
 		hostname =  urllib.parse.quote_plus(platform.node())
-		print(f"https://me.ryzom.com/api/oauth/user?access_token={token}&hostname={hostname}")
 		if token and token != "skip":
-			infos = self.downloadFile(f"https://me.ryzom.com:8081/api/oauth/user?access_token={token}&hostname={hostname}")
+			infos = self.downloadFile(f"https://me.ryzom.com/api/oauth/user?access_token={token}&hostname={hostname}")
 			if infos:
 				try:
 					self.userInfos = json.loads(infos)
