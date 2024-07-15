@@ -8,6 +8,7 @@ import glob
 import json
 import shutil
 import random
+import urllib
 import appdirs
 import humanize
 import platform
@@ -87,8 +88,9 @@ class RyzomConfigIni(KyssModule):
 
 		# Fetching ACCESS TOKEN, and downloading USER INFO from SERVER if valid.
 		token = self.getConfig("me", "token")
+		hostname =  urllib.parse.quote_plus(platform.node())
 		if token and token != "skip":
-			infos = self.downloadFile(f"https://me.ryzom.com/api/oauth/user?access_token={token}")
+			infos = self.downloadFile(f"https://me.ryzom.com/api/oauth/user?access_token={token}&hostname={hostname}")
 			if infos:
 				try:
 					self.userInfos = json.loads(infos)
@@ -389,6 +391,13 @@ class RyzomConfigIni(KyssModule):
 					folder = self.addDefaultProfile(self.sAtys.lower(), self.sAtys, shard)
 					self.profiles[shard][self.sAtys.lower()] = (self.sAtys, folder, shard)
 
+				if self.userInfos.get("game_access") and len(self.userInfos["game_access"]) > 1:
+					profile_name = self.delim.join([self.pKey,  self.delim.join([self.sAtys, "_Shared_"])])
+					if not self.profiles[shard].get(profile_name):
+						for profile_id, profile in self.profiles[shard].items():
+							self.profiles[shard][profile_name] = ("- Shared -", profile[1], shard)
+							break
+
 		# Listing PROFILE(s) by SHARD and registering index of which PROFILE(s) belongs to which PROFILE_DIRECTORY_NAME:  {PROFILE_DIRECTORY_NAME : [(SHARD_NAME, PROFILE_ID), ...]}
 		self.profileDirs = {}
 		for shard, profiles in self.profiles.items():
@@ -429,7 +438,8 @@ class RyzomConfigIni(KyssModule):
 		Returning:  self.shortcuts  --  Or filtered version.
 		'''
 		# Making sure to work with EMPTY DICTIONARIES and fetching SECTION(s) from:  INI
-		self.shortcuts = {}
+		if self.shortcuts is None:
+			self.shortcuts = {}
 		sections = self.config.getSections()
 
 		# For each SECTION which is a:  SHORTCUT_ID
@@ -457,7 +467,7 @@ class RyzomConfigIni(KyssModule):
 
 				# Registering:  SHORTCUT
 				self.shortcuts[profile][section] = [shortcut[self.keys["name"]], shortcut[self.keys["args"]], shortcut[self.keys["disabled"]] == "1"]
-
+	
 		if filter_profile:
 			# If filter_profile got SHORTCUT(s)...
 			if self.shortcuts.get(filter_profile):
@@ -475,7 +485,7 @@ class RyzomConfigIni(KyssModule):
 				# Registering an ENABLED ALL_CHARACTERS SHORTCUT with remaining ARG(s), if any.
 				if args:
 					all_chars_shortcut = self.delim.join([self.sKey]+filter_profile.split(self.delim)[1:]+[self.allChars])
-					if not all_chars_shortcut in shortcuts:
+					if not all_chars_shortcut in shortcuts and filter_profile[-8:] != "_Shared_":
 						shortcuts[all_chars_shortcut] = ("*", args, False)
 			# Else, making sure to assign an EMPTY DICTIONARY.
 			else:
@@ -483,7 +493,10 @@ class RyzomConfigIni(KyssModule):
 
 			# Attempting to assign PROFILE SHARD, falling back on:  filter_shard
 			profile_infos = self.config.get(filter_profile)
-			shard = profile_infos.get(self.keys["shard"], filter_shard)
+			if profile_infos:
+				shard = profile_infos.get(self.keys["shard"], filter_shard)
+			else:
+				shard = filter_shard
 
 			# If SHARD and ACCESS_DATA is available in:  self.userInfos
 			if self.userInfos.get(shard.lower()) and self.userInfos.get("game_access") and self.userInfos.get(self.keys["name"]):
@@ -508,8 +521,6 @@ class RyzomConfigIni(KyssModule):
 							si = self.delim.join([self.sKey, profile_name, str(i)])
 							if char and (not skip_disabled or self.config.get(si, self.keys["disabled"]) != "1"):
 								shortcuts[si] = (char, f"{args}slot {i}", self.config.get(si, self.keys["disabled"]) == "1")
-
-			# Returning filtered:  SHORTCUT(s)
 			return shortcuts
 		else:
 			for shard in self.shards:
@@ -518,7 +529,7 @@ class RyzomConfigIni(KyssModule):
 					profile_name = self.delim.join([shard, self.userInfos[self.keys["name"]]])
 					full_profile_name = self.delim.join([self.pKey, profile_name])
 
-					login, password = (self.userInfos["game_access"][token] for token in ["tokenA", "tokenB"])
+					login, password = (self.userInfos["game_access"][0][token] for token in ["tokenA", "tokenB"])
 					args = f"{login} {password} "
 
 					# Making sure the PROFILE is registered as KEY to work with.
@@ -539,6 +550,10 @@ class RyzomConfigIni(KyssModule):
 
 						# Registering SHORTCUT in index.
 						self.shortcuts[full_profile_name][shortcut] = ["*", args , False]
+					elif self.shortcuts[full_profile_name][shortcut][1] != args:
+						self.setConfig(shortcut, {self.keys["args"] : args})
+						self.shortcuts[full_profile_name][shortcut][1] = args
+
 
 					userInfos = self.userInfos[shard.lower()]
 					if userInfos:
@@ -556,9 +571,9 @@ class RyzomConfigIni(KyssModule):
 									# If something was changed or added, saving to:  INI
 									self.setConfig(shortcut, {self.keys["name"] : char})
 									self.shortcuts[full_profile_name][shortcut][0] = char
-								elif self.shortcuts[full_profile_name][shortcut][2] != fullargs:
+								elif self.shortcuts[full_profile_name][shortcut][1] != fullargs:
 									self.setConfig(shortcut, {self.keys["args"] : fullargs})
-									self.shortcuts[full_profile_name][shortcut][2] = fullargs
+									self.shortcuts[full_profile_name][shortcut][1] = fullargs
 							elif char :
 								keys = {
 									self.keys["name"]     : char,
@@ -571,7 +586,20 @@ class RyzomConfigIni(KyssModule):
 
 								# Registering SHORTCUT in index.
 								self.shortcuts[full_profile_name][shortcut] = [char, keys[self.keys["args"]], False]
-
+				
+				if shard == "Atys" and  self.userInfos.get("game_access") :
+					profile_name = self.delim.join([self.pKey, "Atys__Shared_"])
+					if not self.shortcuts.get(profile_name):
+						self.shortcuts[profile_name] = {} 
+					tokens = self.userInfos["game_access"][1:]
+					for token in tokens:
+						chars = token["chars"]
+						args = f"{token['tokenA']} {token['tokenB']} "
+						for slot, char in enumerate(chars):
+							if char :
+								shortcut = self.delim.join([self.sKey, "Atys__Shared_", char])
+								fullargs = f"{args}slot {slot}"
+								self.shortcuts[profile_name][shortcut] = [char, fullargs, False]
 		# Returning created index.
 		return self.shortcuts
 

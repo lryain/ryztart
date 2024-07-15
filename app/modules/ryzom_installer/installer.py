@@ -9,6 +9,7 @@ import psutil
 import shutil
 import locale
 import appdirs
+import urllib
 import hashlib
 import zipfile
 import platform
@@ -250,10 +251,11 @@ class RyzomInstaller(KyssModule):
 			self.logoutWindow.loaded += self.onLoadedLogoutWindow
 
 	def call_LogIn(self):
+		auth_url = "https://me.ryzom.com/api/oauth/authorize?response_type=code&client_id=ryztart&redirect_uri=https%3A%2F%2Fme.ryzom.com%2Fapi%2Foauth%2Fcallback&scope=ryztart&state=ryztart&lang="+KyssModule.lang
 		try:
-			self.authWindow = KyssModule.webview.create_window("Ryzom "+self._("login"),  width=520, height=440, icon="data/icon", url="https://me.ryzom.com/api/oauth/authorize?response_type=code&client_id=ryztart&redirect_uri=https%3A%2F%2Fme.ryzom.com%2Fapi%2Foauth%2Fcallback&scope=ryztart&state=ryztart&lang="+KyssModule.lang)
+			self.authWindow = KyssModule.webview.create_window("Ryzom "+self._("login"),  width=520, height=440, icon="data/icon", url=auth_url)
 		except:
-			self.authWindow = KyssModule.webview.create_window("Ryzom "+self._("login"),  width=520, height=440,  url="https://me.ryzom.com/api/oauth/authorize?response_type=code&client_id=ryztart&redirect_uri=https%3A%2F%2Fme.ryzom.com%2Fapi%2Foauth%2Fcallback&scope=ryztart&state=ryztart&lang="+KyssModule.lang)
+			self.authWindow = KyssModule.webview.create_window("Ryzom "+self._("login"),  width=520, height=440,  url=auth_url)
 
 		try:
 			self.authWindow.events.closed += self.onCloseAuthWindow
@@ -349,9 +351,7 @@ class RyzomInstaller(KyssModule):
 	def checkShardStatus(self, status):
 		shard_status = status
 		while shard_status != "ds_open":
-			print("check 1", status, shard_status)
 			while shard_status == status:
-				print("check loop", status, shard_status)
 				shard_status = json.loads(self.downloadFile("https://app.ryzom.com/app_arcc/get_services_status.php?command=status&shard="+self.selected_shard+"&lang="+KyssModule.lang))[0]
 				time.sleep(10)
 			status = shard_status
@@ -461,7 +461,8 @@ class RyzomInstaller(KyssModule):
 				except KeyError:
 					return
 				
-				userInfos = self.downloadFile("https://me.ryzom.com/api/oauth/user?access_token="+token)
+				hostname =  urllib.parse.quote_plus(platform.node())
+				userInfos = self.downloadFile(f"https://me.ryzom.com/api/oauth/user?access_token={token}&hostname={hostname}")
 				try:
 					userInfos = json.loads(userInfos)
 				except:
