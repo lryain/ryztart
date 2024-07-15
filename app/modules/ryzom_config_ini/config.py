@@ -366,6 +366,7 @@ class RyzomConfigIni(KyssModule):
 		# Appending PROFILE(s) from:  USER_INFO
 		for shard in self.shards:
 			# If USER_INFO contains:  SHARD_NAME & PROFILE_NAME
+			have_atys = False
 			if self.userInfos.get(shard.lower()) and self.userInfos.get(self.keys["name"]):
 				# Constructing PROFILE_ID and setting defaults.
 				section = self.delim.join([self.pKey, shard, self.userInfos[self.keys["name"]]])
@@ -384,9 +385,11 @@ class RyzomConfigIni(KyssModule):
 					pname = f'{self.userInfos[self.keys["name"]]} ({shard})'
 					folder = self.addDefaultProfile(section, self.userInfos[self.keys["name"]] if shard == self.sAtys else pname, shard)
 					self.profiles[shard][section] = (pname, folder, shard)
+					if shard == self.sAtys:
+						have_atys = True
 			# Else, if current SHARD_NAME is ATYS and SHARD_NAME is not yet registered in PROFILE(s), appending:  DEFAULT_PROFILE
-			elif shard == self.sAtys:
-				if not shard in self.profiles:
+			if shard == self.sAtys:
+				if not have_atys and not shard in self.profiles:
 					self.profiles[shard] = {}
 					folder = self.addDefaultProfile(self.sAtys.lower(), self.sAtys, shard)
 					self.profiles[shard][self.sAtys.lower()] = (self.sAtys, folder, shard)
@@ -407,6 +410,7 @@ class RyzomConfigIni(KyssModule):
 				self.profileDirs[pTup[1]] = self.profileDirs.get(pTup[1], [])
 				self.profileDirs[pTup[1]].append((shard, profile))
 
+		print("PROFILES", self.profiles)
 		return self.profiles
 
 	def getServersFromIni(self):
@@ -591,6 +595,7 @@ class RyzomConfigIni(KyssModule):
 					if not self.shortcuts.get(profile_name):
 						self.shortcuts[profile_name] = {} 
 					tokens = self.userInfos["game_access"][1:]
+					print(tokens)
 					for token in tokens:
 						chars = token["chars"]
 						args = f"{token['tokenA']} {token['tokenB']} "
@@ -600,6 +605,7 @@ class RyzomConfigIni(KyssModule):
 								fullargs = f"{args}slot {slot}"
 								self.shortcuts[profile_name][shortcut] = [char, fullargs, False]
 		# Returning created index.
+		print(self.shortcuts)
 		return self.shortcuts
 
 	def getUsedZones(self):
