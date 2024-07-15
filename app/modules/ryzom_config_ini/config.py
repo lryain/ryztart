@@ -25,7 +25,7 @@ INI_LAST_VERSION = 3
 
 class RyzomConfigIni(KyssModule):
 	'''Providing interface and management of:  SHARD(s), PROFILE(s) & SHORTCUT(s)
-	NOTE:  Also capable of translating old Ryzom Launcher INI file to current version.
+	Also capable of translating old Ryzom Launcher INI file to current version.
 	'''
 
 	def _init(self, quiet=True):
