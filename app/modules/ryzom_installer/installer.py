@@ -351,9 +351,7 @@ class RyzomInstaller(KyssModule):
 	def checkShardStatus(self, status):
 		shard_status = status
 		while shard_status != "ds_open":
-			print("check 1", status, shard_status)
 			while shard_status == status:
-				print("check loop", status, shard_status)
 				shard_status = json.loads(self.downloadFile("https://app.ryzom.com/app_arcc/get_services_status.php?command=status&shard="+self.selected_shard+"&lang="+KyssModule.lang))[0]
 				time.sleep(10)
 			status = shard_status

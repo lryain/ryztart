@@ -601,7 +601,6 @@ class RyzomConfigIni(KyssModule):
 								shortcut = self.delim.join([self.sKey, "Atys__Shared_", char])
 								fullargs = f"{args}slot {slot}"
 								self.shortcuts[profile_name][shortcut] = [char, fullargs, False]
-							print("----")
 		# Returning created index.
 		return self.shortcuts
 
