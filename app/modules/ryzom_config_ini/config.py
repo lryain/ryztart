@@ -507,9 +507,8 @@ class RyzomConfigIni(KyssModule):
 				if filter_profile == self.delim.join([self.pKey, profile_name]):
 					# Constructing SHORTCUT_ID for ALL_CHARACTERS, and ARGS holding ACCESS_DATA.
 					shortcut = self.delim.join([self.sKey, profile_name, self.allChars])
-					login, password = (self.userInfos["game_access"][token] for token in ["tokenA", "tokenB"])
+					login, password = (self.userInfos["game_access"][0][token] for token in ["tokenA", "tokenB"])
 					args = f"{login} {password} "
-
 					# Potentially appending:  ALL_CHARACTERS
 					if not skip_disabled or self.config.get(shortcut, self.keys["disabled"]) != "1":
 						shortcuts[shortcut] = ("*", args, self.config.get(shortcut, self.keys["disabled"]) == "1")
