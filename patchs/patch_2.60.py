@@ -1,3 +1,3 @@
 import shutil
 
-shutil.copy("data/ryztart-main/app/ryztart.py", "ryztart.py")
+shutil.copy("ryztart-main/app/ryztart.py", "../ryztart.py")
