@@ -31,7 +31,7 @@ class RyzomMods(KyssModule):
 			for m in t.getmembers():
 				if m.name == dll:
 					dll_file = t.extractfile(m)
-					if not os.path.isdir("cache")):
+					if not os.path.isdir("cache"):
 						os.makedirs("cache")
 					open("cache/d3d9.dll", "wb").write(dll_file.read())
 		self.setConfig("mods", "dxvk", "1" if checked else "0")
