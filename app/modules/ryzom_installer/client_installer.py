@@ -58,7 +58,7 @@ class RyzomClientInstaller(KyssModule):
 
 		if platform.system() == "Darwin":
 			exedll_name = "exedll_osx.bnp"
-		elif platform.machine().endswith("64"):
+		elif sys.maxsize > 2**32:
 			exedll_name = "exedll_"+self.ryzom_platforms[platform.system()]+"64.bnp"
 		else:
 			exedll_name = "exedll_"+self.ryzom_platforms[platform.system()]+"32.bnp"
@@ -352,7 +352,7 @@ class RyzomClientInstaller(KyssModule):
 		
 		patcher_exe = getPatcherName(destination)
 		if not p.isfile(patcher_exe):
-			if platform.machine().endswith("64"):
+			if sys.maxsize > 2**32:
 				client_zip = self.downloadFile("https://dl.ryzom.com/client_"+self.ryzom_platforms[platform.system()]+"64.zip")
 			else:
 				client_zip = self.downloadFile("https://dl.ryzom.com/client_"+self.ryzom_platforms[platform.system()]+"32.zip")

@@ -150,7 +150,6 @@ class RyzomInstaller(KyssModule):
 		if domain == "ryzom_live" and self.getConfig("mods", "beta_test") == "1":
 			domain = "ryzom_beta"
 
-
 		self.updateClientsRunning()
 		
 		if len(self.getRunningClients()) > 0:
@@ -167,6 +166,15 @@ class RyzomInstaller(KyssModule):
 		self.log(self.server_location)
 
 		self.clientInstaller.checkNeedUpdate(self.server_location, self.selected_domain)
+		
+		if platform.system() == "Windows" and self.getConfig("mods", "dxvk") == "1":
+			print("Using DxVK")
+			if not os.path.isfile(d(server_location, "d3d9.dll" )):
+				shutil.copyfile(d("data", "d3d9.dll"), d(server_location, "d3d9.dll" ))
+		else:
+			if os.path.isfile(d(server_location, "d3d9.dll" )):
+				os.unlink(d(server_location, "d3d9.dll" ))
+		
 		self.setState("waiting")
 
 	def call_SelectProfile(self, profile):
