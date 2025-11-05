@@ -488,6 +488,18 @@ class RyzomInstaller(KyssModule):
 			else:
 				time.sleep(1)
 
+	def cli(self, args):
+		if self.clientInstaller.patches_to_do:
+			return True
+		if type(args) == str:
+			args = args.split(":")
+			self.selected_shard = args[0]
+			self.selected_profile = args[1]
+			self.selected_shortcut = args[2]
+			self.call_Play()
+		return False
+		
+
 	def setup(self):
 		self.log("Setup Ryzom Installer")
 		try:

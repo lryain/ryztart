@@ -119,7 +119,9 @@ body {
 	flex-direction: column;
 	flex: 1;
 	border-radius: 2px;
+	max-width: none !important;
 }
+
 
 #main > div {
 	overflow: auto;
