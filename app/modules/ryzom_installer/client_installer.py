@@ -340,6 +340,7 @@ class RyzomClientInstaller(KyssModule):
 			pass
 
 	def checkNeedUpdate(self, destination, domain, force=False):
+		self.patches_to_do = None
 		if not (self.download_queue.empty() and self.uncompress_queueA.empty() and self.uncompress_queueB.empty() and self.writedisk_queue.empty()):
 			return
 		

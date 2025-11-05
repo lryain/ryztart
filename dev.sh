@@ -36,7 +36,8 @@ fi
 if [[ $action == "run" ]]
 then
 	. env/bin/activate
-	kyss run
+	shift
+	kyss run $*
 elif [[ $action == "env" ]]
 then
 	if [[ ! -d "env" ]]
