@@ -170,7 +170,7 @@ class RyzomInstaller(KyssModule):
 		if platform.system() == "Windows" and self.getConfig("mods", "dxvk") == "1":
 			print("Using DxVK")
 			if not os.path.isfile(d(server_location, "d3d9.dll" )):
-				shutil.copyfile(d("data", "d3d9.dll"), d(server_location, "d3d9.dll" ))
+				shutil.copyfile(d("cache", "d3d9.dll"), d(server_location, "d3d9.dll" ))
 		else:
 			if os.path.isfile(d(server_location, "d3d9.dll" )):
 				os.unlink(d(server_location, "d3d9.dll" ))
