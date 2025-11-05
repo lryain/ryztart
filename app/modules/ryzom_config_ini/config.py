@@ -1154,10 +1154,10 @@ class RyzomConfigIni(KyssModule):
 			shortcut_path = os.path.join(desktop, name+".lnk")
 
 			shortcut = shell.CreateShortcut(shortcut_path)
-			shortcut.TargetPath = "ryztart.exe"
-			shortcut.Arguments = command
 			shortcut.WorkingDirectory = os.path.abspath(os.path.join(os.getcwd(), ".."))
-			icon = "ryztart.exe"
+			shortcut.TargetPath = os.path.join(shortcut.WorkingDirectory, "ryztart.exe")
+			shortcut.Arguments = command
+			icon =  os.path.join(shortcut.WorkingDirectory, "app", "icon", "icon.ico")
 			shortcut.Save()
 
 
