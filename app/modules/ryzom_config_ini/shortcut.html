@@ -10,6 +10,9 @@
 <span class="domain {{disabled}} cycle-{{cycle}}">{{shard}} {{#folder_link?}}({{domain}}){{/folder_link?}}</span>
 <span id="ryzom_config_ini-shortcut-args-{{__id__}}" class="args {{disabled}} cycle-{{cycle}}">{{args}}</span>
 <span class="action cycle-{{cycle}}">
+	<a href="#" onclick="pywebview.api.run('ryzom_config_ini', 'CreateShortcut', '{{__id__}}'); return false"><img src="file:data/icons/shortcut.png" /></a>
+</span>
+<span class="action cycle-{{cycle}}">
 	<a href="#" onclick="pywebview.api.run('ryzom_config_ini', 'EditShortcut', '{{__id__}}'); return false"><img src="file:data/icons/edit.png" /></a>
 </span>
 <span class="action cycle-{{cycle}}">

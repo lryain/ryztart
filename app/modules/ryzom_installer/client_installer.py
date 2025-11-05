@@ -559,5 +559,3 @@ class RyzomClientInstaller(KyssModule):
 		self.setupE("#-version", "style.color", "'lightgreen'")
 		self.setE("#-version", self._("ryzom_uptodate")+" v{}".format(self.patch_version))
 		self._setReadyToPlay(domain)
-
-

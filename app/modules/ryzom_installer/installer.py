@@ -491,11 +491,12 @@ class RyzomInstaller(KyssModule):
 	def cli(self, args):
 		if self.clientInstaller.patches_to_do:
 			return True
-		args = args.split(":")
-		self.selected_shard = args[0]
-		self.selected_profile = args[1]
-		self.selected_shortcut = args[2]
-		self.call_Play()
+		if type(args) == str:
+			args = args.split(":")
+			self.selected_shard = args[0]
+			self.selected_profile = args[1]
+			self.selected_shortcut = args[2]
+			self.call_Play()
 		return False
 		
 

@@ -13,6 +13,8 @@ import appdirs
 import humanize
 import platform
 import traceback
+import platformdirs
+import pathvalidate
 
 ## IMPORT from KYSS
 from kyss.module import KyssModule
@@ -1137,6 +1139,57 @@ class RyzomConfigIni(KyssModule):
 		self.config.save()
 		self.call_DisplayConfigShortcuts()
 		self.getModule("ryzom_installer").setup()
+
+	def createShortcut(self, name, command):
+		system = platform.system()
+
+		if system == "Windows":
+			try:
+				import win32com.client
+			except ImportError:
+				return
+
+			shell = win32com.client.Dispatch("WScript.Shell")
+			desktop = shell.SpecialFolders("Desktop")
+			shortcut_path = os.path.join(desktop, name+".lnk")
+
+			shortcut = shell.CreateShortcut(shortcut_path)
+			shortcut.TargetPath = "ryztart.exe"
+			shortcut.Arguments = command
+			shortcut.WorkingDirectory = os.getcwd()
+			icon = os.path.join(os.getcwd(), "data", "icon.ico")
+			shortcut.Save()
+
+
+		elif system == "Linux":
+			desktop = platformdirs.user_desktop_dir()
+			shortcut_path = os.path.join(desktop, name+".desktop")
+			icon = os.path.join(os.getcwd(), "data", "icon.png")
+			command = os.path.abspath(os.getcwd()+"/../ryztart")+" "+command
+			with open(shortcut_path, "w") as f:
+				f.write(f"""[Desktop Entry]
+Type=Application
+Name={name}
+Exec={command}
+Icon={icon}
+""")
+			os.chmod(shortcut_path, 0o755)
+
+		elif system == "Darwin":
+			desktop = os.path.join(os.path.expanduser("~"), "Desktop")
+			shortcut_path = os.path.join(desktop, name+".command")
+			with open(shortcut_path, "w") as f:
+				f.write(f"#!/bin/bash\n{command}\n")
+			os.chmod(shortcut_path, 0o755)
+
+	def call_CreateShortcut(self, shortcut_id=""):
+		if shortcut_id and self.selected_shortcuts.get(shortcut_id):
+			shortcut = self.selected_shortcuts[shortcut_id]
+			print(shortcut)
+			system = platform.system()
+			command = "-n 1 -a ryzom_installer "+shortcut["shard"]+":"+shortcut["profile"]+":"+shortcut["__id__"]
+			name = shortcut["name"] if shortcut["name"] != "*" else shortcut["__id__"].replace("shortcut_", "")
+			self.createShortcut(pathvalidate.sanitize_filename(name), command)
 
 	def call_ReloadModule(self, display=""):
 		'''Force complete MODULE reload.
