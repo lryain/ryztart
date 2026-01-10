@@ -342,7 +342,7 @@ class RyzomClientInstaller(KyssModule):
 			pass
 
 	def checkNeedUpdate(self, destination, domain, force=False):
-		if domain == self.checked_domain:
+		if not force and domain == self.checked_domain:
 			return
 		self.checked_domain = domain
 		self.patches_to_do = None

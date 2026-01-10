@@ -1406,7 +1406,7 @@ Icon={icon}
 		'''
 		# If called from external module, using it as prefix instead of SELF for fetching DATA from FIELD(s).
 		id = external_id if external_id and isinstance(external_id, str) and len(external_id) else "#"
-
+		check_need_update = False
 		# Fetch data from FIELD(s), issue warning and skip if invalid:  SHORTCUT_NAME
 		name = self.getE(f"{id}-edit-name", "value")
 		if not name:
@@ -1447,11 +1447,14 @@ Icon={icon}
 				shortcut_id = self.delim.join([self.sKey, name])
 			self.setConfig(shortcut_id, keys)
 			self.call_DisplayConfigShortcuts()
-			self.getModule("ryzom_installer").setup()
+			check_need_update = True
 
-		# Hiding popup DIALOGUE.
+
 		if not external_id:
 			self.hideE("popup")
+		
+		if check_need_update:
+			self.app.run("ryzom_installer", "CheckNeedUpdate")
 
 
 
