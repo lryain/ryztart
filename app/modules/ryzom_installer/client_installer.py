@@ -53,6 +53,8 @@ class RyzomClientInstaller(KyssModule):
 		self.uncompress_workerA.start()
 		self.uncompress_workerB.start()
 		self.writedisk_worker.start()
+		
+		self.checked_domain = ""
 
 		self.ryzom_platforms = {"Linux": "linux", "Darwin" : "osx", "Windows": "win"}
 
@@ -340,6 +342,9 @@ class RyzomClientInstaller(KyssModule):
 			pass
 
 	def checkNeedUpdate(self, destination, domain, force=False):
+		if not force and domain == self.checked_domain:
+			return
+		self.checked_domain = domain
 		self.patches_to_do = None
 		if not (self.download_queue.empty() and self.uncompress_queueA.empty() and self.uncompress_queueB.empty() and self.writedisk_queue.empty()):
 			return

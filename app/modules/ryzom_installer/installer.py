@@ -38,6 +38,7 @@ class RyzomInstaller(KyssModule):
 	def _init(self):
 		self.state = "waiting"
 		self.selected_shard = "atys"
+		self.selected_domain = ""
 		self.first_login = True
 		self.logged = False
 		self.servers = None
@@ -96,7 +97,7 @@ class RyzomInstaller(KyssModule):
 		cfg_ini = self.getModule("ryzom_config_ini")
 
 		all_profiles = cfg_ini.getProfilesFromIni()
-		
+
 		profiles_atys = profiles_yubo = profiles_gingo = profiles_rendor = []
 		if "Atys" in all_profiles:
 			profiles_atys = self.templatize(all_profiles["Atys"], ("name", "shard", "folder"))
@@ -106,12 +107,12 @@ class RyzomInstaller(KyssModule):
 			profiles_gingo = self.templatize(all_profiles["Gingo"], ("name", "shard", "folder"))
 		if "Rendor" in all_profiles:
 			profiles_rendor = self.templatize(all_profiles["Rendor"], ("name", "shard", "folder"))
-				
+
 		if profiles_atys:
 			selected_profile = profiles_atys[0]["_id_"]
 		else:
 			selected_profile = ""
-			
+
 		self.setE("#-select-profiles", self.getTemplateV2("profiles", {
 			"profiles_atys": profiles_atys,
 			"profiles_yubo": profiles_yubo,
@@ -151,7 +152,7 @@ class RyzomInstaller(KyssModule):
 			domain = "ryzom_beta"
 
 		self.updateClientsRunning()
-		
+
 		if len(self.getRunningClients()) > 0:
 			self.setE("#-infos", self._("patch_warning_client_running"))
 
@@ -166,7 +167,7 @@ class RyzomInstaller(KyssModule):
 		self.log(self.server_location)
 
 		self.clientInstaller.checkNeedUpdate(self.server_location, self.selected_domain)
-		
+
 		if platform.system() == "Windows" and self.getConfig("mods", "dxvk") == "1":
 			print("Using DxVK")
 			if not os.path.isfile(d(server_location, "d3d9.dll" )):
@@ -174,7 +175,7 @@ class RyzomInstaller(KyssModule):
 		else:
 			if os.path.isfile(d(server_location, "d3d9.dll" )):
 				os.unlink(d(server_location, "d3d9.dll" ))
-		
+
 		self.setState("waiting")
 
 	def call_SelectProfile(self, profile):
@@ -193,7 +194,7 @@ class RyzomInstaller(KyssModule):
 				selected_profile_folder = shard_profiles[profile][1]
 
 		shortcuts = cfg_ini.getShortcutsFromIni(profile, selected_shard, skip_disabled=True)
-		
+
 		if profile and shortcuts:
 			shortcuts = self.templatize(shortcuts, ("name", "args"))
 			if self.config.get(profile, "last_shortcut"):
@@ -202,7 +203,7 @@ class RyzomInstaller(KyssModule):
 			elif shortcuts:
 				self.selected_shortcut = shortcuts[0]["_id_"]
 				self.log("Select shortcut {}".format(self.selected_shortcut))
-			
+
 			for i in range(len(shortcuts)):
 				if shortcuts[i]["_id_"] == self.selected_shortcut:
 					shortcuts[i]["selected"] = "selected=\"selected\""
@@ -215,7 +216,7 @@ class RyzomInstaller(KyssModule):
 
 		if selected_profile_folder != -1:
 			self.showE("#-userfolder-button")
-		
+
 
 		self.call_SelectShard(selected_shard)
 
@@ -231,7 +232,6 @@ class RyzomInstaller(KyssModule):
 
 	def call_SelectShortcut(self, shortcut):
 		self.selected_shortcut = shortcut
-
 
 	def call_Setup(self):
 		self.setup()
@@ -272,12 +272,12 @@ class RyzomInstaller(KyssModule):
 			self.authWindow.closed += self.onCloseAuthWindow
 			self.authWindow.loaded += self.onLoadedAuthWindow
 
-	
+
 	def call_Play(self):
 		cfg_ini = self.getModule("ryzom_config_ini")
-		
+
 		self.log("Selected [{}] [{}] [{}]".format(self.selected_shard, self.selected_profile, self.selected_shortcut))
-		
+
 		all_profiles = cfg_ini.getProfilesFromIni()
 		profiles = {}
 		for shard_name, shard_profiles in all_profiles.items():
@@ -302,17 +302,17 @@ class RyzomInstaller(KyssModule):
 			self.showMissingRyzomInstallation()
 			return
 
-		
+
 		if self.selected_shortcut in shortcuts:
 			args = shortcuts[self.selected_shortcut][1]
 		else:
 			args = ""
-	
+
 		cfg_ini.updateLangInProfile(shard, KyssModule.lang, folder)
-	
+
 		client_name = getClientName()
 		client_args = [client_name]
-		
+
 		if folder != "":
 			client_args.append("--profile")
 			client_args.append(folder)
@@ -370,7 +370,7 @@ class RyzomInstaller(KyssModule):
 		if shard_status[0] != "ds_open":
 			self.setState("updating")
 			self.setE("#-button", self._("please_wait"))
-			self.setE("#-infos", "<a style='color: orange' href='https://app.ryzom.com/app_arcc/get_services_status.php?shard="+self.selected_shard+"&lang="+KyssModule.lang+"' target='_blank'>"+shard_status[1]+" "+self.selected_shard+"</a> - "+self._(shard_status[0]))
+			self.setE("#-infos", "<a style='color: orange' href='https://app.ryzom.com/app_arcc/get_services_status.php?shard="+self.selected_shard+"&lang="+KyssModule.lang+"' target='_blank'>"+shard_status[1]+" "+self.selected_shard+" "+shard_status[2]+"</a> - "+self._(shard_status[0]))
 			if not self.checkThread or not self.checkThread.is_alive():
 				self.checkThread = Thread(target=self.checkShardStatus, args=(shard_status[0],))
 				self.checkThread.start()
@@ -378,10 +378,10 @@ class RyzomInstaller(KyssModule):
 			self.running_clients = self.getRunningClients()
 			if len(self.running_clients) == 0:
 				self.setState("waiting")
-				self.setE("#-infos", shard_status[1]+" "+shard_status[2]+" - "+self._("ready_to_play"))
+				self.setE("#-infos", shard_status[1]+" "+self.selected_shard+" <span style='color: orange'>("+self.selected_domain+")</span> "+shard_status[2]+" - "+self._("ready_to_play"))
 			else:
 				self.setState("running")
-				self.setE("#-infos", shard_status[1]+" "+shard_status[2]+" - "+self._("running_clients", len(self.running_clients))+"<br />")
+				self.setE("#-infos", shard_status[1]+" "+self.selected_shard+" <span style='color: orange'>("+self.selected_domain+")</span> "+shard_status[2]+" - "+self._("running_clients", len(self.running_clients))+"<br />")
 
 	def call_Configure(self):
 		cfg_ini = self.getModule("ryzom_config_ini")
@@ -414,11 +414,11 @@ class RyzomInstaller(KyssModule):
 
 		client_name = getConfiguratorName()
 		client_args = [client_name]
-		
+
 		if folder != "":
 			client_args.append("--profile")
 			client_args.append(folder)
-				
+
 		shell = True
 		if platform.system() == "Linux":
 			# made client exectuable
@@ -435,7 +435,7 @@ class RyzomInstaller(KyssModule):
 		rci = self.getModule("ryzom_config_ini")
 		rci._init()
 		self.setup()
-	
+
 	def onLoadedLogoutWindow(self):
 		try:
 			self.logoutWindow.destroy()
@@ -451,7 +451,7 @@ class RyzomInstaller(KyssModule):
 				url = self.authWindow.get_current_url()
 			except KeyError:
 				return
-				
+
 			if not url:
 				return
 
@@ -468,7 +468,7 @@ class RyzomInstaller(KyssModule):
 					token = self.authWindow.get_current_url().split("=")[1]
 				except KeyError:
 					return
-				
+
 				hostname =  urllib.parse.quote_plus(platform.node())
 				userInfos = self.downloadFile(f"https://me.ryzom.com/api/oauth/user?access_token={token}&hostname={hostname}")
 				try:
@@ -498,7 +498,7 @@ class RyzomInstaller(KyssModule):
 			self.selected_shortcut = args[2]
 			self.call_Play()
 		return False
-		
+
 
 	def setup(self):
 		self.log("Setup Ryzom Installer")
@@ -509,7 +509,7 @@ class RyzomInstaller(KyssModule):
 
 		token = self.getConfig("me", "token")
 		self.userInfos = {"name": "", "result": "ko", "message": "bad json"}
-		
+
 		rci = self.getModule("ryzom_config_ini")
 		self.userInfos = rci.getUserInfos()
 
@@ -522,6 +522,7 @@ class RyzomInstaller(KyssModule):
 			self.first_login = False
 
 		self.running_clients = self.getRunningClients()
+
 		if self.state == "updating" or self.state == "checking":
 			self.warning("State are {}. Bypassing...".format(self.state))
 			return
@@ -573,7 +574,7 @@ class RyzomInstaller(KyssModule):
 			server_location = servers[shard]
 		else:
 			server_location = ""
-		
+
 		tmpl = self.getTemplateV2("footer", {"have_ryzom_installed?" : p.isdir(server_location), "button_label": self._("ryzom_client_installer.checking")})
 		self.setZone("footer", tmpl)
 		self.showZone("footer")
