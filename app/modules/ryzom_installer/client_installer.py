@@ -54,12 +54,14 @@ class RyzomClientInstaller(KyssModule):
 		self.uncompress_workerA.start()
 		self.uncompress_workerB.start()
 		self.writedisk_worker.start()
+		
+		self.checked_domain = ""
 
 		self.ryzom_platforms = {"Linux": "linux", "Darwin" : "osx", "Windows": "win"}
 
 		if platform.system() == "Darwin":
 			exedll_name = "exedll_osx.bnp"
-		elif platform.machine().endswith("64"):
+		elif sys.maxsize > 2**32:
 			exedll_name = "exedll_"+self.ryzom_platforms[platform.system()]+"64.bnp"
 		else:
 			exedll_name = "exedll_"+self.ryzom_platforms[platform.system()]+"32.bnp"
@@ -341,6 +343,10 @@ class RyzomClientInstaller(KyssModule):
 			pass
 
 	def checkNeedUpdate(self, destination, domain, force=False):
+		if not force and domain == self.checked_domain:
+			return
+		self.checked_domain = domain
+		self.patches_to_do = None
 		if not (self.download_queue.empty() and self.uncompress_queueA.empty() and self.uncompress_queueB.empty() and self.writedisk_queue.empty()):
 			return
 		
@@ -353,7 +359,7 @@ class RyzomClientInstaller(KyssModule):
 		
 		patcher_exe = getPatcherName(destination)
 		if not p.isfile(patcher_exe):
-			if platform.machine().endswith("64"):
+			if sys.maxsize > 2**32:
 				client_zip = self.downloadFile("https://dl.ryzom.com/client_"+self.ryzom_platforms[platform.system()]+"64.zip")
 			else:
 				client_zip = self.downloadFile("https://dl.ryzom.com/client_"+self.ryzom_platforms[platform.system()]+"32.zip")
@@ -559,5 +565,3 @@ class RyzomClientInstaller(KyssModule):
 		self.setupE("#-version", "style.color", "'lightgreen'")
 		self.setE("#-version", self._("ryzom_uptodate")+" v{}".format(self.patch_version))
 		self._setReadyToPlay(domain)
-
-

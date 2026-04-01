@@ -13,6 +13,8 @@ import appdirs
 import humanize
 import platform
 import traceback
+import platformdirs
+import pathvalidate
 
 ## IMPORT from KYSS
 from kyss.module import KyssModule
@@ -20,6 +22,7 @@ from kyss.config import KyssConfig
 
 ## IMPORT from MODULE(s) FUNCTION(s) & CLASS(es)
 from os import path as p
+from pathlib import Path
 
 INI_LAST_VERSION = 3
 
@@ -1138,6 +1141,90 @@ class RyzomConfigIni(KyssModule):
 		self.call_DisplayConfigShortcuts()
 		self.getModule("ryzom_installer").setup()
 
+	def createShortcut(self, name, command):
+		system = platform.system()
+
+		if system == "Windows":
+			try:
+				import win32com.client
+			except ImportError:
+				return
+
+			shell = win32com.client.Dispatch("WScript.Shell")
+			desktop = shell.SpecialFolders("Desktop")
+			shortcut_path = os.path.join(desktop, name+".lnk")
+
+			shortcut = shell.CreateShortcut(shortcut_path)
+			shortcut.WorkingDirectory = os.path.abspath(os.path.join(os.getcwd(), ".."))
+			shortcut.TargetPath = os.path.join(shortcut.WorkingDirectory, "ryztart.exe")
+			shortcut.Arguments = command
+			icon =  os.path.join(shortcut.WorkingDirectory, "app", "icon", "icon.ico")
+			shortcut.Save()
+
+
+		elif system == "Linux":
+			desktop = platformdirs.user_desktop_dir()
+			shortcut_path = os.path.join(desktop, name+".desktop")
+			icon = os.path.join(os.getcwd(), "data", "icon.png")
+			command = os.path.abspath(os.getcwd()+"/../ryztart")+" "+command
+			with open(shortcut_path, "w") as f:
+				f.write(f"""[Desktop Entry]
+Type=Application
+Name={name}
+Exec={command}
+Icon={icon}
+""")
+			os.chmod(shortcut_path, 0o755)
+
+		elif system == "Darwin":
+			desktop = os.path.join(os.path.expanduser("~"), "Desktop")
+			shortcut_path = os.path.join(desktop, name+".command")
+
+			dest = Path(desktop, name+".app").resolve().as_posix()
+
+			if Path(dest).exists():
+				shutil.rmtree(dest)
+
+			os.mkdir(dest)
+			os.mkdir(Path(dest, "Contents"))
+			os.mkdir(Path(dest, "Contents", "MacOS"))
+			os.mkdir(Path(dest, "Contents", "Resources"))
+
+			info = f"""<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple Computer//DTD PLIST 1.0//EN"
+"http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <dict>
+  <key>CFBundleGetInfoString</key> <string>Ryzom Shortcut</string>
+  <key>CFBundleName</key> <string>{name}</string>
+  <key>CFBundleExecutable</key> <string>{name}</string>
+  <key>CFBundleIconFile</key> <string>{name}</string>
+  <key>CFBundlePackageType</key> <string>APPL</string>
+  </dict>
+</plist>
+"""
+			with open(Path(dest, "Contents", "Info.plist"), "w") as fout:
+				fout.write(info)
+
+			ascript_name = Path(dest, "Contents", "MacOS", name).as_posix()
+			with open(ascript_name, "w") as fout:
+				fout.write(f"#!/bin/bash\nOpen -a Ryztart.app --args {command}\n")
+			os.chmod(ascript_name, 0o755)
+
+			icon_dest = Path(dest, "Contents", "Resources", name + ".icns").as_posix()
+			if not os.path.isfile(os.path.join(os.getcwd(), "..", "Ryztart.icns")):
+				shutil.copy(os.path.join(os.getcwd(), "..", "appIcon.icns"), os.path.join(os.getcwd(), "..", "Ryztart.icns"))
+			shutil.copy(os.path.join(os.getcwd(), "..", "Ryztart.icns"), icon_dest)
+
+	def call_CreateShortcut(self, shortcut_id=""):
+		if shortcut_id and self.selected_shortcuts.get(shortcut_id):
+			shortcut = self.selected_shortcuts[shortcut_id]
+			print(shortcut)
+			system = platform.system()
+			command = "-n 1 -a ryzom_installer "+shortcut["shard"]+":"+shortcut["profile"]+":"+shortcut["__id__"]
+			name = shortcut["name"] if shortcut["name"] != "*" else shortcut["__id__"].replace("shortcut_", "")
+			self.createShortcut(pathvalidate.sanitize_filename(name), command)
+
 	def call_ReloadModule(self, display=""):
 		'''Force complete MODULE reload.
 			display  = STRING  ← Optional, accepting "profiles" or "servers" to select starting VIEW - default:  SHORTCUT's VIEW
@@ -1319,7 +1406,7 @@ class RyzomConfigIni(KyssModule):
 		'''
 		# If called from external module, using it as prefix instead of SELF for fetching DATA from FIELD(s).
 		id = external_id if external_id and isinstance(external_id, str) and len(external_id) else "#"
-
+		check_need_update = False
 		# Fetch data from FIELD(s), issue warning and skip if invalid:  SHORTCUT_NAME
 		name = self.getE(f"{id}-edit-name", "value")
 		if not name:
@@ -1360,11 +1447,14 @@ class RyzomConfigIni(KyssModule):
 				shortcut_id = self.delim.join([self.sKey, name])
 			self.setConfig(shortcut_id, keys)
 			self.call_DisplayConfigShortcuts()
-			self.getModule("ryzom_installer").setup()
+			check_need_update = True
 
-		# Hiding popup DIALOGUE.
+
 		if not external_id:
 			self.hideE("popup")
+		
+		if check_need_update:
+			self.app.run("ryzom_installer", "CheckNeedUpdate")
 
 
 

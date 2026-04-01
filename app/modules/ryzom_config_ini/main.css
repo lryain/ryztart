@@ -8,26 +8,27 @@
 .ryzom_config_ini-profiles {
 	display: grid;
 	align-content: start;
-	grid-template-columns: 1fr auto 1fr 2fr auto auto;
+	grid-template-columns: 1fr 1fr 1fr 2fr .2fr .2fr;
 	grid-row-gap: 0;
-	overflow-y: auto;
 	margin: 0 10px;
-	text-align: left;
 	background-color: #00000099;
 	border-radius: 5px;
 }
 
 
+
 .ryzom_config_ini-shortcuts {
 	display: grid;
 	align-content: start;
-	grid-template-columns: 1fr auto 1fr 2fr auto auto auto;
+	grid-template-columns: 1fr 1fr 1fr 2fr 1fr .2fr .2fr .2fr;
 	grid-row-gap: 0;
-	overflow-y: auto;
 	margin: 0 10px;
-	text-align: left;
 	background-color: #00000099;
 	border-radius: 5px;
+}
+
+.ryzom_config_ini-elements {
+	overflow-y: auto;
 }
 
 .ryzom_config_ini-elements span {
