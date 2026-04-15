@@ -52,10 +52,10 @@ os.unlink(tmp_path)
 os.chdir("..")
 if platform.system() == "Windows":
 	subprocess.Popen(["Ryztart.exe"], creationflags=subprocess.CREATE_NEW_PROCESS_GROUP)
-	sys.exit(0)
 if platform.system() == "Darwin":
 	os.execv("Ryztart", ["Ryztart"])
 else:
 	print(os.listdir("."))
 	os.execv("ryztart", ["ryztart"])
 
+sys._exit(0)
