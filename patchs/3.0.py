@@ -54,6 +54,9 @@ os.chdir(Path(sys.executable).parent)
 if platform.system() == "Windows":
 	subprocess.Popen(["Ryztart.exe"], creationflags=subprocess.CREATE_NEW_PROCESS_GROUP)
 	sys.exit(0)
-else:
+if platform.system() == "Darwin":
 	os.execv("Ryztart", ["Ryztart"])
+else:
+	print(os.listdir("."))
+	os.execv("ryztart", ["ryztart"])
 
