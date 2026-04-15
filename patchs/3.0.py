@@ -6,6 +6,7 @@ import certifi
 import urllib3
 import tempfile
 import platform
+import subprocess
 from io import BytesIO
 
 http = urllib3.PoolManager(cert_reqs="CERT_REQUIRED",  ca_certs=certifi.where())
