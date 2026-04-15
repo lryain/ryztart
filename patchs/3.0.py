@@ -4,6 +4,7 @@ import shutil
 import zipfile
 import certifi
 import urllib3
+import tempfile
 import platform
 from io import BytesIO
 
