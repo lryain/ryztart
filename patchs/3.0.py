@@ -8,6 +8,8 @@ import tempfile
 import platform
 from io import BytesIO
 
+http = urllib3.PoolManager(cert_reqs="CERT_REQUIRED",  ca_certs=certifi.where())
+
 # Clean files
 for file in ["AppRun", "app/kyss.py", "app/data/app.ini"]:
 	if os.path.isfile(".."+os.sep+file):
