@@ -48,3 +48,11 @@ with open(tmp_path, "wb") as f:
 
 subprocess.run([sys.executable, "-m", "pip", "install", f"{tmp_path}[DIST]"])
 os.unlink(tmp_path)
+
+os.chdir(Path(sys.executable).parent)
+if platform.system() == "Windows":
+	subprocess.Popen(["Ryztart.exe"], creationflags=subprocess.CREATE_NEW_PROCESS_GROUP)
+	sys.exit(0)
+else:
+	os.execv(["Ryztart"], ["Ryztart"])
+
