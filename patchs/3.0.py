@@ -8,6 +8,7 @@ import tempfile
 import platform
 import subprocess
 from io import BytesIO
+from pathlib import Path
 
 http = urllib3.PoolManager(cert_reqs="CERT_REQUIRED",  ca_certs=certifi.where())
 
