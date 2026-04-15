@@ -351,7 +351,7 @@ class RyzomInstaller(KyssModule):
 
 		proc = subprocess.run(client_args, cwd=ryzom_path, shell=shell, capture_output=True)
 		if proc.returncode != 0:
-			self.setE("popup", self.getTemplateV2("error_running_ryzom", {"error": proc.stderr.decode()}))
+			self.setE("popup", self.getTemplateV2("error_running_ryzom", {"error": proc.stderr.decode(errors="replace")}))
 			self.showE("popup")
 
 		self.updateClientsRunning()
