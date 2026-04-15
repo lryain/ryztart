@@ -24,3 +24,23 @@ if platform.system() == "Windows":
 			filebytes = BytesIO(response.read())
 			myzipfile = zipfile.ZipFile(filebytes)
 			myzipfile.extractall("../python/")
+
+if platform.system() == "Darwin":
+	pip_conf = Path(sys.executable).parent / "pip.conf"
+	if not pip_conf.is_file():
+		pip_conf.write_text("[install]\nonly-binary = :all:\n")
+
+kyss_wheel = "https://kyss.ryzom.com/whl/v4.0"
+tmp_path = os.path.join(tempfile.gettempdir(), f"kyss-{remote_kyss_version}-py3-none-any.whl")
+with open(tmp_path, "wb") as f:
+	response = http.request("GET", kyss_wheel, preload_content=False)
+	if response.status != 200:
+		print(f"Error downloading {url}: HTTP {response.status}")
+	else:
+		for chunk in response.stream(8192):
+			print("ok")
+			f.write(chunk)
+		response.release_conn()
+
+subprocess.run([sys.executable, "-m", "pip", "install", f"{tmp_path}[DIST]"])
+os.unlink(tmp_path)
