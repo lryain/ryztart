@@ -55,5 +55,5 @@ if platform.system() == "Windows":
 	subprocess.Popen(["Ryztart.exe"], creationflags=subprocess.CREATE_NEW_PROCESS_GROUP)
 	sys.exit(0)
 else:
-	os.execv(["Ryztart"], ["Ryztart"])
+	os.execv("Ryztart", ["Ryztart"])
 
