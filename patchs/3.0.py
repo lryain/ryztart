@@ -32,7 +32,7 @@ if platform.system() == "Darwin":
 		pip_conf.write_text("[install]\nonly-binary = :all:\n")
 
 kyss_wheel = "https://kyss.ryzom.com/whl/v4.0"
-tmp_path = os.path.join(tempfile.gettempdir(), f"kyss-{remote_kyss_version}-py3-none-any.whl")
+tmp_path = os.path.join(tempfile.gettempdir(), f"kyss-4.0-py3-none-any.whl")
 with open(tmp_path, "wb") as f:
 	response = http.request("GET", kyss_wheel, preload_content=False)
 	if response.status != 200:
