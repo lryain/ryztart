@@ -47,8 +47,8 @@ kyss_wheel = "https://kyss.ryzom.com/whl/v4.0"
 tmp_path = os.path.join(tempfile.gettempdir(), f"kyss-4.0-py3-none-any.whl")
 with open(tmp_path, "wb") as f:
 	response = http.request("GET", kyss_wheel, preload_content=False)
-	if response.status == 200:
-		print(f"Error downloading {url}: HTTP {response.status}")
+	if response.status != 200:
+		print(f"Error downloading {kyss_wheel}: HTTP {response.status}")
 	else:
 		for chunk in response.stream(8192):
 			f.write(chunk)
