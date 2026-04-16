@@ -57,4 +57,11 @@ with open(tmp_path, "wb") as f:
 subprocess.run([sys.executable, "-m", "pip", "install", f"{tmp_path}[DIST]"])
 os.unlink(tmp_path)
 
+if platform.system() == "Darwin":
+	# Sign all .so files ad-hoc after install
+	site_packages = Path(sys.executable).parent / "lib" / f"python{sys.version_info.major}.{sys.version_info.minor}" / "site-packages"
+	for so in site_packages.rglob("*.so"):
+		subprocess.run(["codesign", "--force", "--sign", "-", str(so)], check=False)
+	subprocess.run(["xattr", "-rd", "com.apple.quarantine", str(site_packages)], check=False)
+
 print("[KYSS] >>> Restart")
