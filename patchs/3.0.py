@@ -48,4 +48,4 @@ with open(tmp_path, "wb") as f:
 subprocess.run([sys.executable, "-m", "pip", "install", f"{tmp_path}[DIST]"])
 os.unlink(tmp_path)
 
-print("Restart")
+print("[KYSS] >>> Restart")
