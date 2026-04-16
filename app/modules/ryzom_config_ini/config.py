@@ -1276,9 +1276,8 @@ Icon={icon}
 		# Checking PATH of each SHARD and compare OLD to NEW.
 		for shard in self.shards:
 			new_path = self.getE(f"#-{shard.lower()}-path")
-
-			if new_path and "value" in new_path:
-				new_path = new_path["value"]
+			if new_path:
+				new_path = new_path.value
 
 				# Always ensuring DIRECTORIES are created.
 				if not p.isdir(new_path):

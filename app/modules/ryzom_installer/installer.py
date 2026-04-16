@@ -127,7 +127,7 @@ class RyzomInstaller(KyssModule):
 		self.call_SelectProfile(selected_profile)
 
 	def call_Install(self):
-		self.getModule("app").call_ShowMainPage("config")
+		self.app.call_ShowPage("config")
 		self.getModule("ryzom_config_ini").preventReloadModule(False)
 		self.getModule("ryzom_config_ini").setup("servers")
 
