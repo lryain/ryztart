@@ -42,20 +42,10 @@ with open(tmp_path, "wb") as f:
 		print(f"Error downloading {url}: HTTP {response.status}")
 	else:
 		for chunk in response.stream(8192):
-			print("ok")
 			f.write(chunk)
 		response.release_conn()
 
 subprocess.run([sys.executable, "-m", "pip", "install", f"{tmp_path}[DIST]"])
 os.unlink(tmp_path)
 
-os.chdir("..")
-if platform.system() == "Windows":
-	subprocess.Popen(["Ryztart.exe"], creationflags=subprocess.CREATE_NEW_PROCESS_GROUP)
-if platform.system() == "Darwin":
-	os.execv("Ryztart", ["Ryztart"])
-else:
-	print(os.listdir("."))
-	os.execv("ryztart", ["ryztart"])
-
-sys._exit(0)
+print("Restart")
