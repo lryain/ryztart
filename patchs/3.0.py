@@ -36,7 +36,7 @@ if platform.system() == "Darwin":
 		pip_conf.write_text("[install]\nonly-binary = :all:\n")
 	pp = Path(sys.executable).parent
 	rm_dirs = [pp / "kyss", pp / "webview"]
-	rm_files = glob.glob(pp / "pywebview-*.egg-info")+glob.glob(pp / "lib/python3.9/site-packages/kyss-*.egg-info")
+	rm_files = glob.glob(str(pp / "pywebview-*.egg-info"))+glob.glob(str(pp / "lib/python3.9/site-packages/kyss-*.egg-info"))
 	for rm_dir in rm_dirs:
 		if rm_dir.exists():
 			print(f"Remove {rm_dir}...")
