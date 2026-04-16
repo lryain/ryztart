@@ -1,6 +1,5 @@
 import os
 import sys
-import glob
 import shutil
 import zipfile
 import certifi
@@ -34,9 +33,10 @@ if platform.system() == "Darwin":
 	pip_conf = Path(sys.executable).parent / "pip.conf"
 	if not pip_conf.is_file():
 		pip_conf.write_text("[install]\nonly-binary = :all:\n")
-	pp = Path(sys.executable).parent
+	pp = Path(sys.executable).parent / "lib" / "python3.9" / "site-packages" 
 	rm_dirs = [pp / "kyss", pp / "webview"]
-	rm_files = glob.glob(str(pp / "pywebview-*.egg-info"))+glob.glob(str(pp / "lib/python3.9/site-packages/kyss-*.egg-info"))
+	rm_files = list(pp.glob("pywebview-*.egg-info")) + list(pp.glob("kyss-*.egg-info"))
+
 	for rm_dir in rm_dirs:
 		if rm_dir.exists():
 			print(f"Remove {rm_dir}...")
@@ -45,8 +45,8 @@ if platform.system() == "Darwin":
 	for rm_file in rm_files:
 		if rm_file.exists():
 			print(f"Remove {rm_file}...")
-			os.remove(rm_file)
-
+			rm_file.unlink()
+			
 kyss_wheel = "https://kyss.ryzom.com/whl/v4.0"
 tmp_path = os.path.join(tempfile.gettempdir(), f"kyss-4.0-py3-none-any.whl")
 with open(tmp_path, "wb") as f:
