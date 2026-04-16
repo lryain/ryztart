@@ -33,12 +33,21 @@ if platform.system() == "Darwin":
 	pip_conf = Path(sys.executable).parent / "pip.conf"
 	if not pip_conf.is_file():
 		pip_conf.write_text("[install]\nonly-binary = :all:\n")
+	kyss_dir = Path(sys.executable).parent / "lib/python3.9/site-packages/kyss/"
+	kyss_egg_info = Path(sys.executable).parent / "lib/python3.9/site-packages/kyss-3.0-py3.9.egg-info"
+	if kyss_dir.exists():
+		print(f"Remove {kyss_dir}...")
+		shutil.rmtree(kyss_dir)
+
+	if kyss_egg_info.exists():
+		print(f"Remove {kyss_egg_info}...")
+		os.remove(kyss_egg_info)
 
 kyss_wheel = "https://kyss.ryzom.com/whl/v4.0"
 tmp_path = os.path.join(tempfile.gettempdir(), f"kyss-4.0-py3-none-any.whl")
 with open(tmp_path, "wb") as f:
 	response = http.request("GET", kyss_wheel, preload_content=False)
-	if response.status != 200:
+	if response.status == 200:
 		print(f"Error downloading {url}: HTTP {response.status}")
 	else:
 		for chunk in response.stream(8192):
