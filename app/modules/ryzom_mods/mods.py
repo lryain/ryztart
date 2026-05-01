@@ -16,7 +16,14 @@ class RyzomMods(KyssModule):
 		checked = self.getE("#-beta-state", "checked")
 		self.setConfig("mods", "beta_test", "1" if checked else "0")
 		self.saveConfig()
-		self.app.run("ryzom_installer", "CheckNeedUpdate")
+		# Re-select the current shard to re-evaluate the domain (live <-> beta).
+		# call_SelectShard contains the live->beta switching logic, updates
+		# self.selected_domain in the installer, refreshes the UI, and triggers
+		# a fresh checkNeedUpdate against the correct patch server.
+		# This avoids the need to restart the launcher after toggling beta mode.
+		installer = self.getModule("ryzom_installer")
+		if installer.selected_shard:
+			installer.call_SelectShard(installer.selected_shard)
 
 	def call_SwitchDXVK(self):
 		checked = self.getE("#-dxvk-state", "checked")
