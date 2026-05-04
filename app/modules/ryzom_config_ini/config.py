@@ -12,6 +12,7 @@ import urllib
 import appdirs
 import humanize
 import platform
+import subprocess
 import traceback
 import platformdirs
 import pathvalidate
@@ -1251,22 +1252,242 @@ Icon={icon}
 		self.call_DisplayConfigShortcuts()
 		self.getModule("ryzom_installer").setup()
 
+	def _openFolderDialogWithFallback(self, start_path=None):
+		'''Open a folder selection dialog with cross-platform fallbacks.
+
+		Strategy (in order):
+		  1. Kyss/pywebview built-in dialog - best UX when it works
+		  2. Native OS dialogs that reliably honor a starting directory:
+		     - Linux: yad, then kdialog
+		     - macOS: osascript "choose folder"
+		     - Windows: PowerShell FolderBrowserDialog
+		  3. Tkinter filedialog - cross-platform, in Python stdlib, reliably
+		     respects initialdir on every platform. On Linux distros it may
+		     require the system 'tk' package (e.g. 'pacman -S tk').
+		  4. Last-resort zenity (Linux only) - opens but on libadwaita systems
+		     cannot honor the starting directory, so users have to navigate
+		     manually.
+
+		start_path  = STRING (optional)  ← Initial directory shown in the dialog.
+
+		Returns a list with one path on success, or None on cancel/failure.
+		'''
+		# Sanitize starting path - only use if it actually exists.
+		if start_path and not os.path.isdir(start_path):
+			start_path = None
+
+		# 1) Kyss / pywebview built-in
+		try:
+			result = self.openFolderDialog()
+			if result:
+				return result
+		except (AttributeError, TypeError) as e:
+			self.warning("Kyss openFolderDialog failed ({}), using fallback".format(e))
+
+		system = platform.system()
+
+		# 2) Native OS dialog with reliable pre-fill (yad/kdialog/osascript/powershell)
+		native = self._tryNativeOsDialog(system, start_path)
+		if native is not None:
+			# A native tool was usable. Return its result (path list or None
+			# if the user cancelled).
+			return native if native else None
+
+		# 3) Tkinter - in stdlib, reliable initialdir handling
+		tk_result = self._tkinterFolderDialog(start_path)
+		if tk_result is not None:
+			return tk_result if tk_result else None
+
+		# 4) Last resort: zenity (Linux only). Opens but may not pre-fill on
+		# libadwaita systems where zenity is routed through xdg-desktop-portal.
+		if system == "Linux" and shutil.which("zenity") is not None:
+			self.warning("Falling back to zenity. Install 'tk' or 'yad' for pre-filled paths.")
+			cmd = ["zenity", "--file-selection", "--directory", "--title=Select Ryzom folder"]
+			if start_path:
+				cmd.append("--filename={}/".format(start_path))
+			cwd = start_path if start_path else None
+			try:
+				out = subprocess.run(
+					cmd, capture_output=True, text=True, timeout=300, cwd=cwd,
+				)
+				path = out.stdout.strip()
+				if out.returncode == 0 and path:
+					return [path]
+			except (subprocess.TimeoutExpired, OSError) as e:
+				self.error("zenity failed: {}".format(e))
+			return None
+
+		self.error("No working folder dialog available.")
+		return None
+
+	def _tryNativeOsDialog(self, system, start_path):
+		'''Try a platform-specific native folder dialog that reliably pre-fills.
+		Returns:
+		  list of [path]  - user selected a path
+		  []              - tool ran, user cancelled
+		  None            - no usable native tool found, caller should fall through
+		'''
+		subprocess_cwd = start_path if (start_path and os.path.isdir(start_path)) else None
+
+		if system == "Linux":
+			# yad and kdialog reliably respect the starting directory.
+			# zenity is intentionally excluded here - it goes via
+			# xdg-desktop-portal on libadwaita and ignores --filename.
+			yad_cmd = ["yad", "--file", "--directory", "--title=Select Ryzom folder"]
+			if start_path:
+				yad_cmd.append("--filename={}/".format(start_path))
+
+			kdialog_cmd = ["kdialog", "--getexistingdirectory", start_path or os.path.expanduser("~")]
+
+			for cmd in (yad_cmd, kdialog_cmd):
+				if shutil.which(cmd[0]) is None:
+					continue
+				try:
+					out = subprocess.run(
+						cmd,
+						capture_output=True, text=True, timeout=300,
+						cwd=subprocess_cwd,
+					)
+					path = out.stdout.strip()
+					if out.returncode == 0 and path:
+						return [path]
+					return []  # cancelled
+				except (subprocess.TimeoutExpired, OSError) as e:
+					self.warning("{} failed: {}".format(cmd[0], e))
+					continue
+			return None  # no tool worked
+
+		if system == "Darwin":
+			if shutil.which("osascript") is None:
+				return None
+			try:
+				if start_path:
+					safe = start_path.replace("\\", "\\\\").replace("\"", "\\\"")
+					script = (
+						'POSIX path of (choose folder with prompt "Select Ryzom folder" '
+						'default location (POSIX file "{}"))'
+					).format(safe)
+				else:
+					script = 'POSIX path of (choose folder with prompt "Select Ryzom folder")'
+				out = subprocess.run(
+					["osascript", "-e", script],
+					capture_output=True, text=True, timeout=300,
+				)
+				path = out.stdout.strip()
+				if out.returncode == 0 and path:
+					return [path]
+				return []  # cancelled
+			except (subprocess.TimeoutExpired, OSError) as e:
+				self.warning("osascript failed: {}".format(e))
+				return None
+
+		if system == "Windows":
+			if shutil.which("powershell") is None:
+				return None
+			selected = ""
+			if start_path:
+				safe = start_path.replace("'", "''")
+				selected = "$f.SelectedPath = '{}'; ".format(safe)
+			ps = (
+				"Add-Type -AssemblyName System.Windows.Forms; "
+				"$f = New-Object System.Windows.Forms.FolderBrowserDialog; "
+				"$f.Description = 'Select Ryzom folder'; "
+				+ selected +
+				"if ($f.ShowDialog() -eq 'OK') { Write-Output $f.SelectedPath }"
+			)
+			try:
+				out = subprocess.run(
+					["powershell", "-NoProfile", "-Command", ps],
+					capture_output=True, text=True, timeout=300,
+				)
+				path = out.stdout.strip()
+				if out.returncode == 0 and path:
+					return [path]
+				return []  # cancelled
+			except (subprocess.TimeoutExpired, OSError) as e:
+				self.warning("powershell failed: {}".format(e))
+				return None
+
+		return None
+
+	def _tkinterFolderDialog(self, start_path):
+		'''Tkinter folder dialog - in Python stdlib, reliably honors initialdir.
+
+		On Linux, requires the system tk package (e.g. on Arch/CachyOS:
+		'sudo pacman -S tk'). If tkinter cannot be imported, returns None
+		so the caller falls through to the next fallback.
+
+		Returns:
+		  list of [path]  - user selected a path
+		  []              - tkinter was usable but user cancelled
+		  None            - tkinter could not be loaded, try next fallback
+		'''
+		try:
+			import tkinter
+			from tkinter import filedialog
+		except ImportError as e:
+			self.warning("Tkinter not available ({}), trying next fallback".format(e))
+			return None
+
+		try:
+			root = tkinter.Tk()
+			root.withdraw()  # hide the empty parent window
+			# Force dialog above other windows; on Linux the launcher window
+			# can otherwise sit on top of the dialog.
+			root.attributes("-topmost", True)
+			try:
+				path = filedialog.askdirectory(
+					parent=root,
+					title="Select Ryzom folder",
+					initialdir=start_path or os.path.expanduser("~"),
+					mustexist=False,
+				)
+			finally:
+				root.destroy()
+			# askdirectory returns "" on cancel
+			return [path] if path else []
+		except Exception as e:
+			self.error("Tkinter folder dialog failed: {}".format(e))
+			return []
+
 	def call_SelectRyzomPath(self, shard):
 		'''Display a BROWSE DIALOGUE and evaluating VALID PATH, invalid set DEFAULT PATH, and updating PATH FIELD.
-			shard  = STRING  ← Representing the SHARD_NAME to handle.
+			shard  = STRING  ← Representing the SHARD_NAME to handle (lowercase, e.g. 'atys').
 		'''
-		# Query and evaluate PATH.
-		result = self.openFolderDialog()
+		# The button sends the shard name lowercased ('atys'), but self.shards
+		# is keyed by capitalized names ('Atys', 'Yubo', ...). Resolve the
+		# capitalized form so we can look up the current path in self.servers.
+		shard_key = next((s for s in self.shards if s.lower() == shard), None)
+
+		# Read current path directly from the in-memory config rather than
+		# from the DOM (self.getE), because querying the DOM during the
+		# button-click handler can return weird structures that have caused
+		# crashes ("tuple indices must be integers", "Dom Element not found").
+		current_path = None
+		if shard_key and self.servers:
+			current_path = self.servers.get(shard_key)
+		if current_path and not os.path.isdir(current_path):
+			# Path is configured but doesn't exist on disk - dialog will
+			# silently fall back to platform default rather than erroring.
+			current_path = None
+
+		# Show the browse dialog, pre-filled with the current path if available.
+		result = self._openFolderDialogWithFallback(start_path=current_path)
 		if result and len(result) > 0:
 			selected_path = result[0]
 		else:
-			selected_path = self.getE(f"#-{shard}-path")["value"]
+			# User cancelled - keep whatever was configured before.
+			selected_path = current_path
 			if not selected_path:
 				# Setting static DEFAULT PATH without fallback, as there's no guarantee it exists.
 				selected_path = self.ryzom_user_path
 
 		# Prepare and present PATH along with VERSION INFO if exist.
-		self.setupE(f"#-{shard}-path", "value", "{}".format(self.esc(selected_path).replace("\"", "\\\"")))
+		# IMPORTANT: setupE injects the value into JS verbatim, so the path
+		# MUST be wrapped in quotes - otherwise unquoted slashes (e.g.
+		# "/home/...") make the JS engine treat it as a regex literal and
+		# raise "Invalid regular expression flags".
+		self.setupE(f"#-{shard}-path", "value", f"\"{self.esc(selected_path)}\"")
 		versions = self.getDomainVersionsFromPath(selected_path)
 		self.updatePathInformations(shard, selected_path, versions)
 
