@@ -378,6 +378,17 @@ class RyzomClientInstaller(KyssModule):
 		self.setupE("#-version", "style.color", "'yellow'")
 
 		self.log("Remote patch version: {}, Local patch version: {}".format(self.patch_version, self.local_version))
+
+		# Guard: if the remote patch server returned no version (0), bail out
+		# instead of falling through to logic that would later display a bogus
+		# "v-1" or claim "up to date" against missing data.
+		if self.patch_version <= 0:
+			self.warning("Could not fetch remote patch version for domain {}".format(domain))
+			self.setupE("#-version", "style.color", "'red'")
+			self.setE("#-version", "v? ({})".format(domain))
+			self.main.setState("waiting")
+			return
+
 		if (self.patch_version == self.local_version and not force) or self.main.state == "running":
 			self.setupE("#-version", "style.color", "'lightgreen'")
 			self.setE("#-version", self._("ryzom_uptodate")+" v{}".format(self.local_version))
@@ -531,11 +542,16 @@ class RyzomClientInstaller(KyssModule):
 			self.setupE("#-version", "style.color", "'orange'")
 			self.setupE("#-button", "onclick", "function() {{ pywebview.api.run('{}', 'Update', '{}'); return false }}".format(self.html_id, domain))
 		else:
-			self.setupE("#-version", "style.color", "'lightgreen'")
-			self.setE("#-version", self._("ryzom_uptodate")+" v{}".format(self.local_version))
+			# Sync the local version file BEFORE displaying the version,
+			# so a fresh domain (e.g. switching to ryzom_beta for the first
+			# time, where ryzom_beta.version doesn't exist yet) doesn't show
+			# the sentinel "v-1" returned by _getLocalPatchVersion.
 			if self.patch_version != self.local_version:
 				with open(d(destination, "unpack", domain+".version"), "wb") as f:
 					f.write("{} {}".format(self.patch_version, self.patch_version).encode("utf-8"))
+				self.local_version = self.patch_version
+			self.setupE("#-version", "style.color", "'lightgreen'")
+			self.setE("#-version", self._("ryzom_uptodate")+" v{}".format(self.local_version))
 			self._setReadyToPlay(domain)
 	
 	def udpateFiles(self, domain):
