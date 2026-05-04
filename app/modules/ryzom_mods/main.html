@@ -10,6 +10,49 @@
 </div>
 {{/windows?}}
 
+<div id="ryzom_mods-maintenance" class="module-box">
+	<img width="24px" src="file:data/icons/options.svg" /> <strong>{{>maintenance_title}}</strong><br />
+	{{>maintenance_description}}<br />
+	<br />
+
+	<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px">
+		<a href="#"
+			onclick="pywebview.api.run('ryzom_mods', 'ClearProfileCache'); return false"
+			class="imgbutton-blue">{{>clear_profile_cache}}</a>
+	</div>
+
+	{{#has_shards?}}
+	<div style="margin-bottom: 4px">{{>clear_unpack_label}}</div>
+	<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px">
+		{{#shards}}
+		<a href="#"
+			title="{{shard_path}}/unpack"
+			onclick="pywebview.api.run('ryzom_mods', 'ClearUnpack', '{{shard_lower}}'); return false"
+			class="imgbutton-blue">{{shard_name}}</a>
+		{{/shards}}
+	</div>
+	{{/has_shards?}}
+
+	<br />
+	<span id="ryzom_mods-maintenance-status" class="message" style="display: none"></span>
+</div>
+
+<div id="ryzom_mods-support" class="module-box">
+	<img width="24px" src="file:data/icons/folder.svg" /> <strong>{{>support_title}}</strong><br />
+	{{>support_description}}<br />
+	<br />
+
+	<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+		<a href="#"
+			onclick="pywebview.api.run('ryzom_mods', 'SaveLogs'); return false"
+			class="imgbutton">{{>save_logs_and_crashes}}</a>
+		<span style="color: #aaa; font-size: 0.9em">{{>save_logs_hint}}</span>
+	</div>
+
+	<br />
+	<span id="ryzom_mods-support-status" class="message" style="display: none"></span>
+</div>
+
 <!--
 <div id="ryzom_mosd-custom" class="module-box">
 	<strong>{{>custom_bg_description}}</strong><br /><br />
