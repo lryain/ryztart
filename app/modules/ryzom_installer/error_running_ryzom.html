@@ -1,8 +1,20 @@
 <div id="popup-content">
-	<div id="ryzom_installer-warning" class="warning center">{{>error}}</div>
+	<div id="crashreport">
+		<div id="crashreport-toolbar" class="v">
+			<div class="h" style="width: 100%">
+				<h1 style="width: 100%">💣&nbsp;{{>crash_title}}&nbsp;💣</h1>
+				<a href="#" onclick="pywebview.api.run('ryzom_installer', 'sendReport'); return false">❌</a>
+			</div>
+			<div>{{{crash_report}}}</div>
+			<div class="h" style="width: 100%">
+				<textarea rows="5" id="user-report"></textarea>
+				<div class="v" style="width: 40vw">
+					<a id="crashreport-button" href="#" onclick="pywebview.api.run('ryzom_installer', 'sendReport'); return false">{{>crash_send_report}} 👍👍👍</a>
+				</div>
+			</div>
+		</div>
+		{{{error}}}
+	</div>
 	<br />
-	{{error}}
 	<br />
-	<br />
-	<a href="#" onclick="pywebview.api.run('ryzom_installer', 'ClosePopup'); return false" class="ryzom_installer-button">Close</a>
 </div>
