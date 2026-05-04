@@ -1,5 +1,5 @@
 ## AUTHOR:  Nuno Gonçalves (Ulukyn)
-## OVERHAUL & DOCUMENTATION:  ... (Revs)
+## OVERHAUL & DOCUMENTATION: (Revs)
 
 ## IMPORT Python module(s)
 import os
@@ -8,10 +8,13 @@ import glob
 import json
 import shutil
 import random
+import urllib
 import appdirs
 import humanize
 import platform
 import traceback
+import platformdirs
+import pathvalidate
 
 ## IMPORT from KYSS
 from kyss.module import KyssModule
@@ -19,12 +22,13 @@ from kyss.config import KyssConfig
 
 ## IMPORT from MODULE(s) FUNCTION(s) & CLASS(es)
 from os import path as p
+from pathlib import Path
 
 INI_LAST_VERSION = 3
 
 class RyzomConfigIni(KyssModule):
 	'''Providing interface and management of:  SHARD(s), PROFILE(s) & SHORTCUT(s)
-	NOTE:  Also capable of translating old Ryzom Launcher INI file to current version.
+	Also capable of translating old Ryzom Launcher INI file to current version.
 	'''
 
 	def _init(self, quiet=True):
@@ -55,9 +59,10 @@ class RyzomConfigIni(KyssModule):
 		self.keys = {'name' : 'name', 'shard' : 'shard', 'folder' : 'folder', 'args' : 'args', 'disabled' : 'disabled', 'location' : 'location', 'profile' : self.pKey, 'shortcut' : self.sKey}
 
 		# Naming:  DOMAIN(s) & SHARD(s)
-		self.dAtys, self.dYubo, self.dGingo = "ryzom_live", "ryzom_dev", "ryzom_test"
-		self.sAtys, self.sYubo, self.sGingo = "Atys", "Yubo", "Gingo"
-		self.domains = {self.dAtys : self.sAtys, self.dYubo : self.sYubo, self.dGingo : self.sGingo}
+		# Todo: Rendor must be enabled only for devs
+		self.dAtys, self.dYubo, self.dGingo, self.dRendor = "ryzom_live", "ryzom_dev", "ryzom_test", "ryzom_staging"
+		self.sAtys, self.sYubo, self.sGingo, self.sRendor = "Atys", "Yubo", "Gingo", "Rendor"
+		self.domains = {self.dAtys : self.sAtys, self.dYubo : self.sYubo, self.dGingo : self.sGingo, self.dRendor : self.sRendor}
 		self.shards = {v : k for k,v in self.domains.items()}
 
 		# Constructing:  PATH(s)
@@ -82,23 +87,24 @@ class RyzomConfigIni(KyssModule):
 		'''Fetching USER INFO from SERVER, if USER is logged in.
 		Returning DICTIONARY with USER INFO if successful, else EMPTY DICTIONARY.
 		'''
-		self.userInfos = {}
+		self.userInfos = {"name": "", "result": "ko", "message": "bad json"}
 
 		# Fetching ACCESS TOKEN, and downloading USER INFO from SERVER if valid.
 		token = self.getConfig("me", "token")
-		if token:
-			infos = self.downloadFile(f"https://me.ryzom.com/api/oauth/user?access_token={token}")
+		hostname =  urllib.parse.quote_plus(platform.node())
+		if token and token != "skip":
+			infos = self.downloadFile(f"https://me.ryzom.com/api/oauth/user?access_token={token}&hostname={hostname}")
 			if infos:
 				try:
 					self.userInfos = json.loads(infos)
 				except Exception as e:
 					self.error(e)
-					pass
 
 		# Returning DICTIONARY with USER INFO if successful, else EMPTY DICTIONARY.
 		return self.userInfos
 
-
+	def getUserInfos(self):
+		return self.userInfos
 
 	def addDefaultProfile(self, pi, name, shard):
 		'''Creating a DEFAULT PROFILE in INI and disk.
@@ -240,7 +246,7 @@ class RyzomConfigIni(KyssModule):
 
 		## NOTE:  Only when no PATH was returned.
 		if not self.suppressExeptions:
-			self.error(path, with_tb=False)
+			self.error(path)
 			raise NotADirectoryError
 
 	def getLocationFile(self, path):
@@ -252,7 +258,7 @@ class RyzomConfigIni(KyssModule):
 		if self.k.isfile(path):
 			return path
 		elif not self.suppressExeptions:
-			self.error(path, with_tb=False)
+			self.error(path)
 			raise FileNotFoundError
 
 	def getLocationFileRootCfg(self, shard, optRoot=None):
@@ -363,6 +369,7 @@ class RyzomConfigIni(KyssModule):
 		# Appending PROFILE(s) from:  USER_INFO
 		for shard in self.shards:
 			# If USER_INFO contains:  SHARD_NAME & PROFILE_NAME
+			have_atys = False
 			if self.userInfos.get(shard.lower()) and self.userInfos.get(self.keys["name"]):
 				# Constructing PROFILE_ID and setting defaults.
 				section = self.delim.join([self.pKey, shard, self.userInfos[self.keys["name"]]])
@@ -371,7 +378,7 @@ class RyzomConfigIni(KyssModule):
 
 				# If SHARD_NAME is registered, preventing creation of a new PROFILE if PROFILE_ID is already registered, else making sure SHARD_NAME exist as KEY for creation.
 				if self.profiles.get(shard):
-					add_profile = bool(self.profiles[shard].get(section))
+					add_profile = not bool(self.profiles[shard].get(section))
 				else:
 					self.profiles[shard] = {}
 
@@ -381,12 +388,21 @@ class RyzomConfigIni(KyssModule):
 					pname = f'{self.userInfos[self.keys["name"]]} ({shard})'
 					folder = self.addDefaultProfile(section, self.userInfos[self.keys["name"]] if shard == self.sAtys else pname, shard)
 					self.profiles[shard][section] = (pname, folder, shard)
+					if shard == self.sAtys:
+						have_atys = True
 			# Else, if current SHARD_NAME is ATYS and SHARD_NAME is not yet registered in PROFILE(s), appending:  DEFAULT_PROFILE
-			elif shard == self.sAtys:
-				if not shard in self.profiles:
+			if shard == self.sAtys:
+				if not have_atys and not shard in self.profiles:
 					self.profiles[shard] = {}
 					folder = self.addDefaultProfile(self.sAtys.lower(), self.sAtys, shard)
 					self.profiles[shard][self.sAtys.lower()] = (self.sAtys, folder, shard)
+
+				if self.userInfos.get("game_access") and len(self.userInfos["game_access"]) > 1:
+					profile_name = self.delim.join([self.pKey,  self.delim.join([self.sAtys, "_Shared_"])])
+					if not self.profiles[shard].get(profile_name):
+						for profile_id, profile in self.profiles[shard].items():
+							self.profiles[shard][profile_name] = ("- Shared -", profile[1], shard)
+							break
 
 		# Listing PROFILE(s) by SHARD and registering index of which PROFILE(s) belongs to which PROFILE_DIRECTORY_NAME:  {PROFILE_DIRECTORY_NAME : [(SHARD_NAME, PROFILE_ID), ...]}
 		self.profileDirs = {}
@@ -397,6 +413,7 @@ class RyzomConfigIni(KyssModule):
 				self.profileDirs[pTup[1]] = self.profileDirs.get(pTup[1], [])
 				self.profileDirs[pTup[1]].append((shard, profile))
 
+		print("PROFILES", self.profiles)
 		return self.profiles
 
 	def getServersFromIni(self):
@@ -428,8 +445,8 @@ class RyzomConfigIni(KyssModule):
 		Returning:  self.shortcuts  --  Or filtered version.
 		'''
 		# Making sure to work with EMPTY DICTIONARIES and fetching SECTION(s) from:  INI
-		self._getUserInfos()
-		self.shortcuts = {}
+		if self.shortcuts is None:
+			self.shortcuts = {}
 		sections = self.config.getSections()
 
 		# For each SECTION which is a:  SHORTCUT_ID
@@ -456,8 +473,8 @@ class RyzomConfigIni(KyssModule):
 					shortcut[self.keys["disabled"]] = "0"
 
 				# Registering:  SHORTCUT
-				self.shortcuts[profile][section] = (shortcut[self.keys["name"]], shortcut[self.keys["args"]], shortcut[self.keys["disabled"]] == "1")
-
+				self.shortcuts[profile][section] = [shortcut[self.keys["name"]], shortcut[self.keys["args"]], shortcut[self.keys["disabled"]] == "1"]
+	
 		if filter_profile:
 			# If filter_profile got SHORTCUT(s)...
 			if self.shortcuts.get(filter_profile):
@@ -474,27 +491,31 @@ class RyzomConfigIni(KyssModule):
 
 				# Registering an ENABLED ALL_CHARACTERS SHORTCUT with remaining ARG(s), if any.
 				if args:
-					shortcuts[self.delim.join([self.sKey, filter_profile, self.allChars])] = ("*", args, False)
+					all_chars_shortcut = self.delim.join([self.sKey]+filter_profile.split(self.delim)[1:]+[self.allChars])
+					if not all_chars_shortcut in shortcuts and filter_profile[-8:] != "_Shared_":
+						shortcuts[all_chars_shortcut] = ("*", args, False)
 			# Else, making sure to assign an EMPTY DICTIONARY.
 			else:
 				shortcuts = {}
 
 			# Attempting to assign PROFILE SHARD, falling back on:  filter_shard
 			profile_infos = self.config.get(filter_profile)
-			shard = profile_infos.get(self.keys["shard"], filter_shard)
+			if profile_infos:
+				shard = profile_infos.get(self.keys["shard"], filter_shard)
+			else:
+				shard = filter_shard
 
 			# If SHARD and ACCESS_DATA is available in:  self.userInfos
 			if self.userInfos.get(shard.lower()) and self.userInfos.get("game_access") and self.userInfos.get(self.keys["name"]):
 				# Constructing PROFILE_ID.
 				profile_name = self.delim.join([shard, self.userInfos[self.keys["name"]]])
-
+				
 				# If matching the PROFILE to be filtered out...
 				if filter_profile == self.delim.join([self.pKey, profile_name]):
 					# Constructing SHORTCUT_ID for ALL_CHARACTERS, and ARGS holding ACCESS_DATA.
 					shortcut = self.delim.join([self.sKey, profile_name, self.allChars])
-					login, password = (self.userInfos["game_access"][token] for token in ['tokenA', 'tokenB'])
+					login, password = (self.userInfos["game_access"][0][token] for token in ["tokenA", "tokenB"])
 					args = f"{login} {password} "
-
 					# Potentially appending:  ALL_CHARACTERS
 					if not skip_disabled or self.config.get(shortcut, self.keys["disabled"]) != "1":
 						shortcuts[shortcut] = ("*", args, self.config.get(shortcut, self.keys["disabled"]) == "1")
@@ -506,67 +527,88 @@ class RyzomConfigIni(KyssModule):
 							si = self.delim.join([self.sKey, profile_name, str(i)])
 							if char and (not skip_disabled or self.config.get(si, self.keys["disabled"]) != "1"):
 								shortcuts[si] = (char, f"{args}slot {i}", self.config.get(si, self.keys["disabled"]) == "1")
-
-			# Returning filtered:  SHORTCUT(s)
 			return shortcuts
 		else:
 			for shard in self.shards:
 				if self.userInfos.get(shard.lower()) and self.userInfos.get("game_access") and self.userInfos.get(self.keys["name"]):
 					# Constructing PROFILE_ID and ARGS holding ACCESS_DATA.
 					profile_name = self.delim.join([shard, self.userInfos[self.keys["name"]]])
-					login, password = (self.userInfos["game_access"][token] for token in ['tokenA', 'tokenB'])
+					full_profile_name = self.delim.join([self.pKey, profile_name])
+
+					login, password = (self.userInfos["game_access"][0][token] for token in ["tokenA", "tokenB"])
 					args = f"{login} {password} "
 
 					# Making sure the PROFILE is registered as KEY to work with.
-					if not self.shortcuts.get(profile_name):
-						self.shortcuts[profile_name] = {}
+					if not self.shortcuts.get(full_profile_name):
+						self.shortcuts[full_profile_name] = {} 
 
 					# Constructing SHORTCUT_ID for ALL_CHARACTERS.
 					shortcut = self.delim.join([self.sKey, profile_name, self.allChars])
-
-					if not self.shortcuts[profile_name].get(shortcut):
+					if not self.shortcuts[full_profile_name].get(shortcut):
 						# Setting SHORTCUT_DATA for write-out to:  INI
 						keys = {
 							self.keys["name"]     : "*",
-							self.keys["profile"]  : profile_name,
+							self.keys["profile"]  : full_profile_name,
 							self.keys["args"]     : args,
 							self.keys["disabled"] : "0"
 						}
 						self.setConfig(shortcut, keys)
 
 						# Registering SHORTCUT in index.
-						self.shortcuts[profile_name][shortcut] = ("*", args , False)
+						self.shortcuts[full_profile_name][shortcut] = ["*", args , False]
+					elif self.shortcuts[full_profile_name][shortcut][1] != args:
+						self.setConfig(shortcut, {self.keys["args"] : args})
+						self.shortcuts[full_profile_name][shortcut][1] = args
+
 
 					userInfos = self.userInfos[shard.lower()]
 					if userInfos:
 						for i, char in enumerate(userInfos):
 							# Constructing SHORTCUT_ID for CHARACTER_SLOT.
 							shortcut = self.delim.join([self.sKey, profile_name, str(i)])
-
+							fullargs = f"{args}slot {i}"
 							# If SHORTCUT is already registered...
-							if self.shortcuts[profile_name].get(shortcut):
+							if self.shortcuts[full_profile_name].get(shortcut):
 								# Removing if CHARACTER has no NAME or updating NAME if has changed.
 								if not char:
 									self.config.remove(shortcut)
 									self.config.save()
-								elif self.shortcuts[profile_name][shortcut][0] != char:
+								elif self.shortcuts[full_profile_name][shortcut][0] != char:
 									# If something was changed or added, saving to:  INI
 									self.setConfig(shortcut, {self.keys["name"] : char})
-									self.shortcuts[profile_name][shortcut][0] = char
+									self.shortcuts[full_profile_name][shortcut][0] = char
+								elif self.shortcuts[full_profile_name][shortcut][1] != fullargs:
+									self.setConfig(shortcut, {self.keys["args"] : fullargs})
+									self.shortcuts[full_profile_name][shortcut][1] = fullargs
 							elif char :
 								keys = {
 									self.keys["name"]     : char,
 									self.keys["profile"]  : self.delim.join([self.pKey, profile_name]),
-									self.keys["args"]     : f"{args}slot {i}",
+									self.keys["args"]     : fullargs,
 									self.keys["disabled"] : "0"
 								}
 								# If something was changed or added, saving to:  INI
 								self.setConfig(shortcut, keys)
 
 								# Registering SHORTCUT in index.
-								self.shortcuts[profile_name][shortcut] = (char, keys[self.keys["args"]], False)
-
+								self.shortcuts[full_profile_name][shortcut] = [char, keys[self.keys["args"]], False]
+				
+				if shard == "Atys" and  self.userInfos.get("game_access") :
+					profile_name = self.delim.join([self.pKey, "Atys__Shared_"])
+					if not self.shortcuts.get(profile_name):
+						self.shortcuts[profile_name] = {} 
+					tokens = self.userInfos["game_access"][1:]
+					print(tokens)
+					for token in tokens:
+						chars = token["chars"]
+						args = f"{token['tokenA']} {token['tokenB']} "
+						for slot, char in enumerate(chars):
+							if char :
+								shortcut = self.delim.join([self.sKey, "Atys__Shared_", char])
+								fullargs = f"{args}slot {slot}"
+								self.shortcuts[profile_name][shortcut] = [char, fullargs, False]
 		# Returning created index.
+		print(self.shortcuts)
 		return self.shortcuts
 
 	def getUsedZones(self):
@@ -626,7 +668,7 @@ class RyzomConfigIni(KyssModule):
 			Listening to BOOL:  self.module_prevent_reload
 		Returning TRUE if to prevent reload else FALSE to allow.
 		'''
-		
+
 		if state != None:
 			self.module_prevent_reload = state
 
@@ -851,7 +893,6 @@ class RyzomConfigIni(KyssModule):
 		'''Constructing SERVER's VIEW.
 		'''
 		# Preparing indexes and caching DEFAULT ROOT PATH.
-		self._getUserInfos()
 		self.getProfilesFromIni()
 		self.getServersFromIni()
 		default_path = self.getLocationRoot()
@@ -1098,6 +1139,91 @@ class RyzomConfigIni(KyssModule):
 		# Saving to INI and reloading SHORTCUT's VIEW.
 		self.config.save()
 		self.call_DisplayConfigShortcuts()
+		self.getModule("ryzom_installer").setup()
+
+	def createShortcut(self, name, command):
+		system = platform.system()
+
+		if system == "Windows":
+			try:
+				import win32com.client
+			except ImportError:
+				return
+
+			shell = win32com.client.Dispatch("WScript.Shell")
+			desktop = shell.SpecialFolders("Desktop")
+			shortcut_path = os.path.join(desktop, name+".lnk")
+
+			shortcut = shell.CreateShortcut(shortcut_path)
+			shortcut.WorkingDirectory = os.path.abspath(os.path.join(os.getcwd(), ".."))
+			shortcut.TargetPath = os.path.join(shortcut.WorkingDirectory, "ryztart.exe")
+			shortcut.Arguments = command
+			icon =  os.path.join(shortcut.WorkingDirectory, "app", "icon", "icon.ico")
+			shortcut.Save()
+
+
+		elif system == "Linux":
+			desktop = platformdirs.user_desktop_dir()
+			shortcut_path = os.path.join(desktop, name+".desktop")
+			icon = os.path.join(os.getcwd(), "data", "icon.png")
+			command = os.path.abspath(os.getcwd()+"/../ryztart")+" "+command
+			with open(shortcut_path, "w") as f:
+				f.write(f"""[Desktop Entry]
+Type=Application
+Name={name}
+Exec={command}
+Icon={icon}
+""")
+			os.chmod(shortcut_path, 0o755)
+
+		elif system == "Darwin":
+			desktop = os.path.join(os.path.expanduser("~"), "Desktop")
+			shortcut_path = os.path.join(desktop, name+".command")
+
+			dest = Path(desktop, name+".app").resolve().as_posix()
+
+			if Path(dest).exists():
+				shutil.rmtree(dest)
+
+			os.mkdir(dest)
+			os.mkdir(Path(dest, "Contents"))
+			os.mkdir(Path(dest, "Contents", "MacOS"))
+			os.mkdir(Path(dest, "Contents", "Resources"))
+
+			info = f"""<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple Computer//DTD PLIST 1.0//EN"
+"http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <dict>
+  <key>CFBundleGetInfoString</key> <string>Ryzom Shortcut</string>
+  <key>CFBundleName</key> <string>{name}</string>
+  <key>CFBundleExecutable</key> <string>{name}</string>
+  <key>CFBundleIconFile</key> <string>{name}</string>
+  <key>CFBundlePackageType</key> <string>APPL</string>
+  </dict>
+</plist>
+"""
+			with open(Path(dest, "Contents", "Info.plist"), "w") as fout:
+				fout.write(info)
+
+			ascript_name = Path(dest, "Contents", "MacOS", name).as_posix()
+			with open(ascript_name, "w") as fout:
+				fout.write(f"#!/bin/bash\nOpen -a Ryztart.app --args {command}\n")
+			os.chmod(ascript_name, 0o755)
+
+			icon_dest = Path(dest, "Contents", "Resources", name + ".icns").as_posix()
+			if not os.path.isfile(os.path.join(os.getcwd(), "..", "Ryztart.icns")):
+				shutil.copy(os.path.join(os.getcwd(), "..", "appIcon.icns"), os.path.join(os.getcwd(), "..", "Ryztart.icns"))
+			shutil.copy(os.path.join(os.getcwd(), "..", "Ryztart.icns"), icon_dest)
+
+	def call_CreateShortcut(self, shortcut_id=""):
+		if shortcut_id and self.selected_shortcuts.get(shortcut_id):
+			shortcut = self.selected_shortcuts[shortcut_id]
+			print(shortcut)
+			system = platform.system()
+			command = "-n 1 -a ryzom_installer "+shortcut["shard"]+":"+shortcut["profile"]+":"+shortcut["__id__"]
+			name = shortcut["name"] if shortcut["name"] != "*" else shortcut["__id__"].replace("shortcut_", "")
+			self.createShortcut(pathvalidate.sanitize_filename(name), command)
 
 	def call_ReloadModule(self, display=""):
 		'''Force complete MODULE reload.
@@ -1113,6 +1239,7 @@ class RyzomConfigIni(KyssModule):
 		confirm = confirm == "1"
 		self.doRemove(profile_id, confirm)
 		self.call_DisplayConfigProfiles(force=confirm)
+		self.getModule("ryzom_installer").setup()
 
 	def call_RemoveShortcut(self, args):
 		'''Remove SHORTCUT and reload SHORTCUT's VIEW.
@@ -1122,6 +1249,7 @@ class RyzomConfigIni(KyssModule):
 		confirm = confirm == "1"
 		self.doRemove(shortcut_id, confirm)
 		self.call_DisplayConfigShortcuts()
+		self.getModule("ryzom_installer").setup()
 
 	def call_SelectRyzomPath(self, shard):
 		'''Display a BROWSE DIALOGUE and evaluating VALID PATH, invalid set DEFAULT PATH, and updating PATH FIELD.
@@ -1159,8 +1287,7 @@ class RyzomConfigIni(KyssModule):
 				# Only updating INI if the PATH was indeed changed.
 				self.setConfig(shard, {self.keys["location"] : new_path})
 
-		# Refreshing installer, displaying PLAY VIEW.
-		self.getModule("app").call_ShowMainPage("play")
+		# Refreshing installer
 		self.getModule("ryzom_installer").setup()
 
 	def call_ValidateRyzomProfiles(self):
@@ -1184,6 +1311,7 @@ class RyzomConfigIni(KyssModule):
 
 		# Reloading.
 		self.setup()
+		self.getModule("ryzom_installer").setup()
 
 	def call_ValidateEditProfile(self, profile_id, external_id=False):
 		'''Verifying NEW or EDITED PROFILE is VALID and updating INI & CFG accordingly.
@@ -1265,6 +1393,7 @@ class RyzomConfigIni(KyssModule):
 			self.setConfig(profile_id, keys)
 			self.updateLangInProfile(shard, self.lang, folder)
 			self.call_DisplayConfigProfiles(force=True)
+			self.getModule("ryzom_installer").setup()
 
 		# Hiding popup DIALOGUE.
 		if not external_id:
@@ -1277,7 +1406,7 @@ class RyzomConfigIni(KyssModule):
 		'''
 		# If called from external module, using it as prefix instead of SELF for fetching DATA from FIELD(s).
 		id = external_id if external_id and isinstance(external_id, str) and len(external_id) else "#"
-
+		check_need_update = False
 		# Fetch data from FIELD(s), issue warning and skip if invalid:  SHORTCUT_NAME
 		name = self.getE(f"{id}-edit-name", "value")
 		if not name:
@@ -1318,10 +1447,14 @@ class RyzomConfigIni(KyssModule):
 				shortcut_id = self.delim.join([self.sKey, name])
 			self.setConfig(shortcut_id, keys)
 			self.call_DisplayConfigShortcuts()
+			check_need_update = True
 
-		# Hiding popup DIALOGUE.
+
 		if not external_id:
 			self.hideE("popup")
+		
+		if check_need_update:
+			self.app.run("ryzom_installer", "CheckNeedUpdate")
 
 
 

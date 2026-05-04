@@ -20,6 +20,7 @@ body {
 	font-size: 1em;
 	margin: 0;
 	color: #ffffff;
+	background-color: #000;
 	background: no-repeat center center fixed;
 	-webkit-background-size: cover;
 	-moz-background-size: cover;
@@ -44,9 +45,8 @@ body {
 	align-items: center;
 	padding: 0 10px;
 	font-weight: bold;
-	font-size: 16pt;
 	font-family: "Prosto One";
-	vertical-align: middle;
+	vertical-align: top;
 	color: orange;
 }
 
@@ -119,7 +119,9 @@ body {
 	flex-direction: column;
 	flex: 1;
 	border-radius: 2px;
+	max-width: none !important;
 }
+
 
 #main > div {
 	overflow: auto;
@@ -186,7 +188,7 @@ body {
 }
 
 #popup {
-	display: block;
+	display: none;
 	position: fixed;
 	z-index: 1;
 	left: 0;
@@ -336,7 +338,7 @@ background-color: #000000ff;
 .imgbutton {
 	color: black;
 	background-color: orange;
-	padding: 10px 20px;
+	padding: 10px 10px;
 	border-radius: 5px;
 	border: 1px solid #000;
 	text-decoration: none;
