@@ -1494,21 +1494,102 @@ Icon={icon}
 	def call_ValidateRyzomPaths(self):
 		'''Validating PATH(s) and creating DIRECTORY structure. Writing to INI if a path was changed. Finally loading PLAY view and refreshing installer.
 		'''
+		# Track whether anything actually changed so we know if a forced
+		# re-check of the patch state is needed downstream.
+		any_change = False
+
 		# Checking PATH of each SHARD and compare OLD to NEW.
 		for shard in self.shards:
-			new_path = self.getE(f"#-{shard.lower()}-path")
-			if new_path:
-				new_path = new_path.value
+			# Read the input's CURRENT value the same way every other Validate
+			# handler in this file does (cf. call_ValidateEditProfile and
+			# call_ValidateEditShortcut) — passing "value" as the second arg
+			# makes getE return the typed string directly. The previous form
+			# `self.getE(id)` and probing for a "value" key silently failed
+			# whenever the DOM bridge handed back something that wasn't a
+			# dict (tuples have been observed during button-click handlers,
+			# see the note in call_SelectRyzomPath), which meant the user's
+			# edits were thrown away without warning and the INI was never
+			# rewritten.
+			raw = self.getE(f"#-{shard.lower()}-path", "value")
+			# One-line trace so future regressions are obvious in the log.
+			self.log(f"ValidateRyzomPaths: {shard} raw={raw!r} (type={type(raw).__name__})")
+			new_path = raw
 
-				# Always ensuring DIRECTORIES are created.
-				if not p.isdir(new_path):
+			# Defensive: normalize whatever the bridge gave back to a clean
+			# string. Some pywebview/qt builds wrap values in a single-element
+			# tuple/list, others return None when the element is missing.
+			if isinstance(new_path, (list, tuple)) and new_path:
+				new_path = new_path[0]
+			if isinstance(new_path, dict):
+				# Last-ditch: if for some reason we got a dict (the old API
+				# shape), pull "value" out of it.
+				new_path = new_path.get("value", "")
+			if not isinstance(new_path, str):
+				new_path = ""
+			new_path = new_path.strip().strip('"').strip("'")
+
+			# If the input was empty (or unreadable) keep whatever was
+			# previously configured rather than wiping the INI entry.
+			if not new_path:
+				if self.servers and self.servers.get(shard):
+					new_path = self.servers[shard]
+				else:
+					continue
+
+			# Compare against the in-memory copy so we can decide whether the
+			# domain needs to be re-checked further down.
+			old_path = (self.servers or {}).get(shard, "")
+			path_changed = (old_path != new_path)
+
+			# Always ensuring DIRECTORIES are created — but never let a bad
+			# path (permission denied, invalid characters, ...) crash the
+			# whole Validate flow; surface the problem to the user instead.
+			if not p.isdir(new_path):
+				try:
 					os.makedirs(new_path)
+				except Exception as e:
+					self.warning(f"Could not create {new_path}: {e}")
+					self.setMessage(f"{self.esc(new_path)}: {self.esc(str(e))}", warning=True)
+					continue
 
-				# Only updating INI if the PATH was indeed changed.
-				self.setConfig(shard, {self.keys["location"] : new_path})
+			# Persist to INI (setConfig itself no-ops when the value is
+			# unchanged, but we still track the change for the installer
+			# refresh below).
+			if self.setConfig(shard, {self.keys["location"]: new_path}) or path_changed:
+				any_change = True
 
-		# Refreshing installer
-		self.getModule("ryzom_installer").setup()
+			# Keep the in-memory mirror in sync so subsequent reads (and the
+			# installer's getServersFromIni call) see the new value even
+			# before the file has been fully reloaded.
+			if self.servers is None:
+				self.servers = {}
+			self.servers[shard] = new_path
+
+		# Make absolutely sure the installer reads the freshly-written INI,
+		# not a cached copy.
+		self.config.refresh()
+
+		# Refreshing installer.
+		# Always clear the patcher's "last checked" marker — the whole point
+		# of clicking Validate is to re-check, so checkNeedUpdate must not
+		# early-return on `domain == self.checked_domain`. Without this the
+		# button stays stuck on "Checking..." and the next Play attempt hits
+		# "Patch / was not found." against a stale or never-completed check.
+		# We also reset the state so the "checking" guard inside
+		# checkNeedUpdate doesn't skip the call either.
+		installer = self.getModule("ryzom_installer")
+		try:
+			installer.clientInstaller.checked_domain = ""
+		except Exception as e:
+			self.warning(f"Could not reset checked_domain: {e}")
+		try:
+			if installer.state in ("checking", "updating"):
+				installer.setState("waiting")
+		except Exception:
+			pass
+
+		self.log(f"ValidateRyzomPaths done (changed={any_change}), refreshing installer")
+		installer.setup()
 
 	def call_ValidateRyzomProfiles(self):
 		'''Validating PROFILE ENTRY, making sure necessary parameters are set and saving to INI if anything changed, then reload.
