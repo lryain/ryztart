@@ -12,7 +12,10 @@
 	<div id="center">
 		<div id="left">{{left}}</div>
 		<div id="content">
-			<div id="popup" data-display="block"><div id="popup-content">{{popup}}</div></div>
+			<div id="popup" data-display="block">
+				<div id="popup-close" onclick="pywebview.api.run('app', 'ClosePopup'); return false">X</div>
+				<div id="popup-content">{{popup}}</div>
+			</div>
 			<div id="main">{{main}}</div>
 		</div>
 		<div id="right">{{right}}</div>

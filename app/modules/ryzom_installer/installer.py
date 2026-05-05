@@ -251,6 +251,9 @@ class RyzomInstaller(KyssModule):
 	def call_OpenLoginPopup(self, token):
 		self.switchE("#-menu-content")
 
+	def call_ClosePopup(self):
+		self.hideE("popup")
+		
 	def call_LogOut(self, token):
 		self.logoutWindow = KyssModule.webview.create_window("Ryzom "+self._("logout"), url="https://me.ryzom.com/api/oauth/logout?access_token="+token)
 		try:
@@ -351,7 +354,7 @@ class RyzomInstaller(KyssModule):
 
 		proc = subprocess.run(client_args, cwd=ryzom_path, shell=shell, capture_output=True)
 		if proc.returncode != 0:
-			self.setE("popup", self.getTemplateV2("error_running_ryzom", {"error": proc.stderr.decode(errors="replace")}))
+			self.setE("popup-content", self.getTemplateV2("error_running_ryzom", {"error": proc.stderr.decode(errors="replace")}))
 			self.showE("popup")
 
 		self.updateClientsRunning()
