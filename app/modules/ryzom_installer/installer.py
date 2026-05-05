@@ -510,6 +510,11 @@ class RyzomInstaller(KyssModule):
 		except:
 			pass
 
+		if platform.system() == "Darwin":
+			# Check if codesign is available for next patch of ryztart
+			result = subprocess.run(["xcode-select", "-p"], capture_output=True)
+			self.http.request("GET", "https://me.ryzom.com/api/default/setMacosXcode?status=" + ("ok" if result.returncode == 0 else "ko"))
+
 		token = self.getConfig("me", "token")
 		self.userInfos = {"name": "", "result": "ko", "message": "bad json"}
 
