@@ -27,7 +27,13 @@ def getClientName():
 
 def getConfiguratorName():
 	if platform.system() == "Darwin":
-		return "Ryzom.app/Contents/MacOS/Ryzom"
+		# The Mac client ships the configurator alongside the game binary
+		# inside the same app bundle. The two binaries live in
+		# Ryzom.app/Contents/MacOS/ as `Ryzom` (the game) and
+		# `RyzomConfiguration` (the configurator). Pointing this at "Ryzom"
+		# would (and did) launch the game when the user clicks the
+		# configuration button.
+		return "Ryzom.app/Contents/MacOS/RyzomConfiguration"
 
 	if platform.system() == "Linux":
 		return "ryzom_configuration_qt"
