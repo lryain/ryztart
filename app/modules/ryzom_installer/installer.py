@@ -5,13 +5,17 @@ import json
 import stat
 import lzma
 import time
+import uuid
+import glob
 import psutil
 import shutil
 import locale
-import appdirs
+import random
 import urllib
+import appdirs
 import hashlib
 import zipfile
+import requests
 import platform
 import humanize
 import xmltodict
@@ -217,7 +221,6 @@ class RyzomInstaller(KyssModule):
 		if selected_profile_folder != -1:
 			self.showE("#-userfolder-button")
 
-
 		self.call_SelectShard(selected_shard)
 
 
@@ -335,14 +338,26 @@ class RyzomInstaller(KyssModule):
 			client_args[0] = d(ryzom_path, client_args[0])
 			st = os.stat(ryzom_path+"/"+client_name)
 			os.chmod(ryzom_path+"/"+client_name, st.st_mode | stat.S_IEXEC)
+			os.chmod(ryzom_path+"/minidump-stackwalk", st.st_mode | stat.S_IEXEC)
 			shell = False
 		elif platform.system() == "Darwin":
 			st = os.stat(ryzom_path+"/"+client_name)
 			os.chmod(ryzom_path+"/"+client_name, st.st_mode | stat.S_IEXEC)
 			shell = False
 
+		logs_dir = d(cfg_ini.getLocationUser(), folder, "logs")
+		logs_path = d(logs_dir, dt.datetime.now().strftime("%Y%m%d_%H%M%S_%f")[:-3]+ "_" + str(random.randint(100000, 999999)))
+		if not p.isdir(logs_path):
+			os.makedirs(logs_path)
+
 		client_args.append("--nopatch")
 		client_args.append("1")
+		
+		client_args.append("--logsdir")
+		client_args.append(logs_path)
+
+		self.cleanup_old_logs(logs_dir)
+
 
 		# Check if require EULA and move it to profile folder
 		if p.isfile(d(ryzom_path, "show_eula")):
@@ -354,10 +369,170 @@ class RyzomInstaller(KyssModule):
 
 		proc = subprocess.run(client_args, cwd=ryzom_path, shell=shell, capture_output=True)
 		if proc.returncode != 0:
-			self.setE("popup-content", self.getTemplateV2("error_running_ryzom", {"error": proc.stderr.decode(errors="replace")}))
+			proc = None
+			if platform.system() == "Linux":
+				minidump = "minidump-stackwalk"
+			elif platform.system() == "Windows":
+				minidump = "minidump-stackwalk.exe"
+			else:
+				minidump = ""
+			self.html_crash_dump = ""
+			self.md_crash_dump = ""
+			self.dmp_file = ""
+			self.logs_path = logs_path
+			if minidump:
+				with open(d(ryzom_path, "ryzom_client_sym.id")) as ryzom_client_sym_id:
+					sym_id = ryzom_client_sym_id.read().strip()
+				sym_path = d(logs_path, "symbols", client_name.replace(".exe", ".pdb"), sym_id)
+				os.makedirs(sym_path)
+				shutil.copyfile(d(ryzom_path, "ryzom_client.sym"), d(sym_path, "ryzom_client.sym"))
+				dmp_files = glob.glob(d(logs_path, '*.dmp'))
+				for dmp_file in dmp_files:
+					json_dump = subprocess.run([d(ryzom_path, minidump), dmp_file, "symbols/", "--json"], cwd=logs_path, shell=shell, capture_output=True)
+					if json_dump.returncode == 0:
+						json_dump = json.loads(json_dump.stdout)
+						self.html_crash_dump, self.md_crash_dump = self.pretty_dump(json_dump)
+						self.dmp_file = dmp_file
+			
+			self.client_args = " ".join(client_args)
+			info = self._('crash_report').replace("\n", "<br />")
+			self.setE("popup", self.getTemplateV2("error_running_ryzom", {"error": self.html_crash_dump ,"crash_report": info}))
 			self.showE("popup")
 
 		self.updateClientsRunning()
+
+	def pretty_dump(self, dump):
+		crash_info = dump.get("crash_info", {})
+		crashing_thread_idx = crash_info.get("crashing_thread", 0)
+		threads = dump.get("threads", [])
+		system_info = dump.get("system_info", {})
+		lsb = dump.get("lsb_release", {})
+
+		def render_frames(frames, is_crashed):
+			html_rows = []
+			md_rows = []
+			odd = "odd"
+			for f in frames:
+				file = f.get("file")
+				function = f.get("function")
+				line = f.get("line")
+
+				if file is None and function is None:
+					continue
+				if is_crashed:
+					color_class = "source" if file else "info"
+				else:
+					if file is None:
+						continue
+					color_class = "source"
+
+				frame_num = f.get("frame", "")
+				func_str = function or ""
+				file_str_raw = f"{file} : {line}" if file and line else (file or "")
+				file_str_raw = file_str_raw.replace("/home/nevrax/repos/", "")
+
+				# HTML file str
+				file_str_html = file_str_raw.replace(" : ", "&nbsp;:&nbsp;")
+				if file_str_html[:10] == "ryzom-core":
+					parts = file_str_raw[11:].split(" : ")
+					url = f"https://gitlab.com/ryzom/ryzom-core/-/blob/main/atys-live/{parts[0]}?ref_type=heads#L{parts[1]}"
+					file_str_html = f'<a target="_blank" href="{url}">{file_str_html}</a>'
+
+				# Markdown file str
+				if file_str_raw[:10] == "ryzom-core":
+					parts = file_str_raw[11:].split(" : ")
+					url = f"https://gitlab.com/ryzom/ryzom-core/-/blob/main/atys-live/{parts[0]}?ref_type=heads#L{parts[1]}"
+					file_str_md = f"[{file_str_raw}]({url})"
+				else:
+					file_str_md = file_str_raw
+
+				odd = "even" if odd == "odd" else "odd"
+				html_rows.append(f'<tr class="{color_class} {odd}"><td>{frame_num}</td><td>{func_str}</td><td class="file">{file_str_html}</td></tr>')
+				md_rows.append(f"| {frame_num} | {func_str} | {file_str_md} |")
+
+			return "\n".join(html_rows), "\n".join(md_rows)
+
+		thread_sections_html = []
+		thread_sections_md = []
+
+		for i, thread in enumerate(threads):
+			frames = thread.get("frames", [])
+			is_crashed = (i == crashing_thread_idx)
+			html_rows, md_rows = render_frames(frames, is_crashed)
+			if not html_rows:
+				continue
+			label = f"Thread {i} (crashed)" if is_crashed else f"Thread {i}"
+
+			thread_sections_html.append(f"""
+			<h2>{label}</h2>
+			<table>
+				<thead><tr><th>#</th><th>Function</th><th>Source</th></tr></thead>
+				<tbody>{html_rows}</tbody>
+			</table>
+			""")
+
+			thread_sections_md.append(f"## {label}\n| # | Function | Source |\n|---|----------|--------|\n{md_rows}\n")
+
+		meta_html = f"""
+		<div class="meta">
+			<span><b>OS:</b>&nbsp;{system_info.get('os', '')} {system_info.get('os_ver', '')}</span>
+			<span><b>Distro:&nbsp;</b> {lsb.get('description', '')}</span>
+			<span><b>CPU:</b>&nbsp;{system_info.get('cpu_arch', '')} x{system_info.get('cpu_count', '')}</span>
+			<span><b>Crash:</b>&nbsp;{crash_info.get('type', '')}</span>
+			<span><b>Address:</b>&nbsp;{crash_info.get('address', '')}</span>
+		</div>"""
+
+		meta_md = (
+			f"**OS:** {system_info.get('os', '')} {system_info.get('os_ver', '')}  \n"
+			f"**Distro:** {lsb.get('description', '')}  \n"
+			f"**CPU:** {system_info.get('cpu_arch', '')} x{system_info.get('cpu_count', '')}  \n"
+			f"**Crash:** {crash_info.get('type', '')}  \n"
+			f"**Address:** {crash_info.get('address', '')}  \n"
+		)
+
+		html = meta_html + "".join(thread_sections_html)
+		md = meta_md + "\n" + "\n".join(thread_sections_md)
+
+		return html, md
+
+	def cleanup_old_logs(self, logs_dir, max_age_days=7):
+		cutoff = dt.datetime.now() - dt.timedelta(days=max_age_days)
+		for entry in os.listdir(logs_dir):
+			entry_path = d(logs_dir, entry)
+				if p.isdir(entry_path):
+					try:
+						dir_date = dt.datetime.strptime(entry[:15], "%Y%m%d_%H%M%S")
+						if dir_date < cutoff:
+							shutil.rmtree(entry_path)
+					except ValueError:
+						pass
+
+	def call_sendReport(self):
+		user_report = self.getE("user-report")
+		message = user_report["value"] if "value" in user_report else ""
+		url = "https://me.ryzom.com:8081/support/ticket/sendReport"
+		form_data = {
+			"uuid": self.dmp_file.split("/")[-1].split(".")[0],
+			"message": message,
+			"report": self.md_crash_dump,
+			"args": self.client_args,
+			"shard": self.selected_shard,
+		}
+		headers = {
+			"User-Agent": "Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/46.0.2490.80 Safari/537.36",
+		}
+		with open(self.dmp_file, "rb") as f_dmp:
+			files = {"minidump": ("minidump.dmp", f_dmp)}
+			if p.isfile(d(self.logs_path, "crash.log")):
+				with open(d(self.logs_path, "crash.log"), "rb") as f_crash:
+					files["crashlog"] = ("crash.log", f_crash)
+			if p.isfile(d(self.logs_path, "client.log")):
+				with open(d(self.logs_path, "client.log"), "rb") as f_client:
+					files["clientlog"] = ("client.log", f_client)
+			response = requests.post(url, files=files, data=form_data, headers=headers)
+		print(response.text)
+		#self.ClosePopup()
+
 
 	def checkShardStatus(self, status):
 		shard_status = status
