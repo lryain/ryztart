@@ -338,7 +338,9 @@ class RyzomInstaller(KyssModule):
 			client_args[0] = d(ryzom_path, client_args[0])
 			st = os.stat(ryzom_path+"/"+client_name)
 			os.chmod(ryzom_path+"/"+client_name, st.st_mode | stat.S_IEXEC)
-			os.chmod(ryzom_path+"/minidump-stackwalk", st.st_mode | stat.S_IEXEC)
+			minidump_path = ryzom_path+"/minidump-stackwalk"
+			if os.path.exists(minidump_path):
+				os.chmod(minidump_path, st.st_mode | stat.S_IEXEC)
 			shell = False
 		elif platform.system() == "Darwin":
 			st = os.stat(ryzom_path+"/"+client_name)
