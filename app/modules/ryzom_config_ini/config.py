@@ -729,7 +729,7 @@ class RyzomConfigIni(KyssModule):
 		if message:
 			self.showE("#-message")
 			if warning:
-				warning = f"<img src=\"file:data/icons/warning.svg\" class="" />"
+				warning = f"<img src=\"data/icons/warning.svg\" class="" />"
 				message = "".join([warning, message, warning])
 			self.setE("#-message", message)
 			r = random.randint(108, 202);

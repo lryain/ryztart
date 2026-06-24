@@ -33,6 +33,7 @@ class RyzomClientInstaller(KyssModule):
 
 	def _init(self):
 		self.html_id = "ryzom_installer"
+		self.parent_module_path = os.path.relpath(__file__, os.getcwd())
 
 		self.download_queue = Queue(0)
 		self.uncompress_queueA = Queue(0)
@@ -128,7 +129,7 @@ class RyzomClientInstaller(KyssModule):
 
 	def _setReadyToPlay(self, domain):
 		self.main.setState("waiting")
-		self.setE("#-button", "<div class='h'><img style='margin:0; padding: 0; width: 32px' src='file:data/icons/play.png' /><div style='padding: 5px'>"+self._("play")+"</div></div>")
+		self.setE("#-button", "<div class='h'><img style='margin:0; padding: 0; width: 32px' src='data/icons/play.png' /><div style='padding: 5px'>"+self._("play")+"</div></div>")
 		self.setE("#-tooltip", self._("start_play_ryzom"))
 		self.setupE("#-button", "onclick", "function() { pywebview.api.run('"+self.html_id+"', 'Play'); return false }")
 		self.setE("#-infos", "{} - ".format(getShardName(domain))+self._("ryzom_uptodate")+" {}".format(self.patch_version))

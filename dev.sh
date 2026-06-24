@@ -52,7 +52,7 @@ then
 	echo "Installing Kyss:"
 	if [[ -d "../kyss/" ]]
 	then
-		pip install -e ../kyss
+		pip install -e ../kyss[DIST]
 	else
 		pip install  'git+https://gitlab.com/ulukyn/kyss.git#egg=kyss[DIST]'
 	fi
