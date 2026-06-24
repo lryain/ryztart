@@ -499,13 +499,13 @@ class RyzomInstaller(KyssModule):
 		cutoff = dt.datetime.now() - dt.timedelta(days=max_age_days)
 		for entry in os.listdir(logs_dir):
 			entry_path = d(logs_dir, entry)
-				if p.isdir(entry_path):
-					try:
-						dir_date = dt.datetime.strptime(entry[:15], "%Y%m%d_%H%M%S")
-						if dir_date < cutoff:
-							shutil.rmtree(entry_path)
-					except ValueError:
-						pass
+			if p.isdir(entry_path):
+				try:
+					dir_date = dt.datetime.strptime(entry[:15], "%Y%m%d_%H%M%S")
+					if dir_date < cutoff:
+						shutil.rmtree(entry_path)
+				except ValueError:
+					pass
 
 	def call_sendReport(self):
 		user_report = self.getE("user-report")
