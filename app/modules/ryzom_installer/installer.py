@@ -397,7 +397,7 @@ class RyzomInstaller(KyssModule):
 						self.dmp_file = dmp_file
 			
 			self.client_args = " ".join(client_args)
-			info = self._('crash_report').replace("\n", "<br />")
+			info = self._("crash_report").replace("\n", "<br />")
 			self.setE("popup", self.getTemplateV2("error_running_ryzom", {"error": self.html_crash_dump ,"crash_report": info}))
 			self.showE("popup")
 
@@ -512,7 +512,7 @@ class RyzomInstaller(KyssModule):
 	def call_sendReport(self):
 		user_report = self.getE("user-report")
 		message = user_report["value"] if "value" in user_report else ""
-		url = "https://me.ryzom.com:8081/support/ticket/sendReport"
+		url = "https://me.ryzom.com/support/ticket/sendReport"
 		form_data = {
 			"uuid": self.dmp_file.split("/")[-1].split(".")[0],
 			"message": message,
