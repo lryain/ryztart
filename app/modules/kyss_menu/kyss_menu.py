@@ -45,9 +45,16 @@ class KyssMenu(KyssModule):
 		self.switchE("menu")
 	
 	def setup(self):
+		# KyssModule.app is only set when a gui is created, but setup() also runs
+		# in nogui mode (direct shortcut). modules["app"] is always set.
+		app = KyssModule.modules.get("app")
+		if not app:
+			KyssModule.setup(self)
+			return
+
 		html= ""
-		if "menu" in self.app.modules_config:
-			for name, value in self.app.modules_config["menu"].items():
+		if "menu" in app.modules_config:
+			for name, value in app.modules_config["menu"].items():
 				svalue = value.split(" ")
 				menu_config = {}
 				menu_config[svalue[0]+"?"] = True # Enable the menu button type
