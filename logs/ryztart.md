@@ -1,5 +1,9 @@
 # Ryztart
 
+## 2026-08-18 — Fix shortcut disable-state read to match kyss's updated getE() convention
+
+`ryzom_config_ini/config.py`'s `call_SelectRyzomPath`/shortcut-toggle handler read `self.getE(id)["src"]` — indexing the raw DOM element pywebview's bridge returns, which stopped working once `kyss`'s `getE()` was fixed to match pywebview's current `Element` API (see `kyss4`'s changelog). Switched to `self.getE(id, "src")`, the same two-argument convention already used everywhere else in this file for reading DOM properties/attributes.
+
 ## 2026-08-18 — Replace installer.jpg with installer.png
 
 `kyss`'s Tk progress window no longer uses Pillow's `ImageTk` (see `kyss4`'s changelog for why — it's incompatible with the older, low-macOS-deployment-target `python-build-standalone` releases this project pins for 10.11.6 support) and now loads its background image with plain `tkinter.PhotoImage`, which doesn't support JPEG. `app/data/installer.jpg` was converted to `app/data/installer.png` accordingly.
