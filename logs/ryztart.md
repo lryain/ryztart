@@ -1,0 +1,49 @@
+# Ryztart
+
+## 2026-08-18 — macOS: minimal signed bootstrap + external install directory
+
+Redesigned the macOS packaging so `Ryztart.app` no longer breaks its notarization seal on self-update, and no longer needs a new signed `.pkg` for routine updates (including a future Python version bump).
+
+### Why
+
+The previous `Ryztart.app` bundled a full Python interpreter, pyobjc bindings, and the `kyss`/app payload directly inside `Contents/`. Since the app is notarized, macOS re-validates the bundle's `CodeResources` seal on every launch — any file the self-updater wrote inside the bundle (the `app/` payload, the `kyss` package via `pip install --upgrade`) made the app "damaged" on the next launch. A resign-after-update workaround was ruled out (`codesign` isn't guaranteed available on end-user machines). Separately, the currently-shipped `.app` is x86_64-only; Apple is phasing out Rosetta starting with macOS 27 (~September 2026), so an update mechanism alone can't fix already-installed users if the OS drops Rosetta before they receive a native build.
+
+### What changed
+
+`Ryztart.app` is now a minimal, generic bootstrap: `Info.plist`, an icon, and a POSIX shell script as the sole executable (`kyss4/kyss/dev/macos/starter`, a template substituted by `kyss4/kyss/dev/macos/build.sh` for any kyss-based app, not just Ryztart). This bundle is expected to basically never change after packaging. On launch it:
+
+1. Detects the CPU architecture (`arm64`/`x86_64`) — the bundle itself no longer contains any architecture-specific compiled binary, so a single build works on both, sidestepping the Rosetta problem entirely.
+2. Compares a remote Python-base version marker (`kyss.ryzom.com/ryztart/base/VERSION`) against a local one, rather than hardcoding a version in the frozen script — this is what lets a future Python bump reach existing installs without ever shipping a new `.pkg`.
+3. Downloads a bare Python runtime (interpreter + pip only, from `python-build-standalone`, one archive per architecture) into `~/Library/Application Support/Ryztart/` when missing or outdated, extracting with `--strip-components=1` to flatten the upstream archive's `python/` wrapper directory — the archives are hosted unmodified, no repackaging step needed.
+4. Installs the minimal dependencies (`urllib3`, `certifi`, `packaging`) `kysstarter.py` needs before it can even check which `kyss` version to install.
+5. Seeds `setup.cfg` (forced to `version = 0.0` so the very first run always triggers a real `app/` download) and `installer.jpg` (used by the Tk progress window before `app/` has finished downloading) on first run only.
+6. Re-downloads `kysstarter.py` (renamed `ryztart.py`) from kyss's GitLab repo on every launch — always current without ever rebuilding the bootstrap.
+7. `exec`s into the external `python3`, handing off to the existing, unmodified `kysstarter.py`/`updater.py`/`kyss.py` machinery, which keeps handling `kyss` package and `app/` payload updates in place from then on — now in a non-signed directory, so it can never break a code-signing seal again.
+
+All downloads go through our own `curl` calls rather than a browser, so the downloaded files never get a `com.apple.quarantine` attribute and never trigger a fresh Gatekeeper check.
+
+### Bugs found and fixed along the way
+
+- `cliBuild` (`kyss/cli.py`) downloaded an obsolete separate `kyss-dev` GitLab project instead of using the `dev/` folder already bundled inside the `kyss` package itself; also used `xterm` to launch build scripts, which doesn't exist on macOS by default. Both fixed; a `macos` build option was also missing entirely.
+- The `.pkg`'s `postinstall` script ran `unzip` without `-o`, so reinstalling silently failed to overwrite the previous `~/Applications/Ryztart.app` (no TTY to answer the overwrite prompt).
+- `createStarterScript` had been deprecated (stubbed out) in `cli.py` without updating its only caller, which would silently fail to create the app's starter script on a fresh `kyss run`.
+- The GitLab raw-file proxy (`kyss.ryzom.com/file/vREF/PATH`) 404s on paths containing a literal `/`; GitLab's API expects `%2F`. Only worked before for root-level files like `setup.cfg`.
+- `KYSS_REF` (used to fetch `kysstarter.py` at the right kyss version) was initially derived from the app's own `setup.cfg` version instead of kyss's — two independent version numbers that happened to look similar. Now derived from `kyss_wheel`'s embedded version in the app's `setup.cfg`.
+- `env` → `.env` (virtualenv directory) and a `Path(...).parent()` crash (calling a property as a method) fixed in both `kyss3` and `kyss4`.
+- Two Ryzom-branded assets (`appIcon.icns`, `installer.jpg`) had ended up committed inside the generic `kyss` framework repo instead of the `ryztart` app repo; moved back.
+
+### New tooling
+
+`kyss4/kyss/dev/macos/update-python-base.sh <python-version> [product-name]` fetches the two macOS `python-build-standalone` release assets (arm64 + x86_64) for a given Python version straight from GitHub and lays them out ready to upload as-is to `kyss.ryzom.com` — no processing needed since the bootstrap itself handles flattening the archives.
+
+### Verified
+
+Full flow tested end-to-end from a clean state (`rm -rf ~/Library/Application Support/Ryztart`): Python base download, dependency bootstrap, `setup.cfg`/`installer.jpg` seeding, `kyss` install via pip, `app/` payload download, app launch — all working.
+
+### Still open
+
+- Real signing + notarization test (validated so far only via direct Terminal launch, not a Gatekeeper-checked Finder double-click).
+- Making the `kyss.ryzom.com` Python-base hosting permanent (`DocumentRoot` pointed at `/home/nevrax/www/kyss`).
+- Pushing the `kyss4` (`ryzom/kyss`, branch `4.0`) fixes to `origin` — the bootstrap fetches `kysstarter.py` straight from GitLab in production.
+- Publishing the new `.pkg` to players before macOS 27 ships (~September 14, 2026).
+- Verifying whether Windows/Linux need the same external-bootstrap treatment, or whether their current in-place update already works.
