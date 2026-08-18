@@ -39,11 +39,24 @@ cd "$DIR"
 action=${1:-run}
 option=$2
 
+# Prefer python3 (the only name guaranteed to exist on macOS/most Linux
+# distros), fall back to python if that's all there is.
+if command -v python3 >/dev/null 2>&1
+then
+	PYTHON=python3
+elif command -v python >/dev/null 2>&1
+then
+	PYTHON=python
+else
+	echo "Error: no python3 or python found in PATH" >&2
+	exit 1
+fi
+
 setup_env() {
 	if [[ ! -d ".env" ]]
 	then
 		echo "Creating Python Virtual env:"
-		python -m venv .env/
+		"$PYTHON" -m venv .env/
 		echo "DONE"
 	fi
 	echo "Upgrading Pip:"
