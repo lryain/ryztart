@@ -77,12 +77,12 @@ then
 	setup_env
 fi
 
+. .env/bin/activate
+
 if [[ $action == "run" ]]
 then
-	. .env/bin/activate
 	shift
 	kyss run $*
-elif [[ $action == "env" ]]
-then
-	setup_env
+else
+	kyss $*
 fi
