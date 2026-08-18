@@ -435,18 +435,13 @@ class RyzomInstaller(KyssModule):
 		subprocess.run(client_args, cwd=ryzom_path, shell=shell)
 
 	def onCloseAuthWindow(self):
-		rci = self.getModule("ryzom_config_ini")
-		rci._init()
-		self.setup()
+		pass
 
 	def onLoadedLogoutWindow(self):
 		try:
 			self.logoutWindow.destroy()
 		except:
 			pass
-		rci = self.getModule("ryzom_config_ini")
-		rci._init()
-		self.setup()
 
 	def onLoadedAuthWindow(self):
 		while self.authWindow:
@@ -510,11 +505,6 @@ class RyzomInstaller(KyssModule):
 		except:
 			pass
 
-		if platform.system() == "Darwin":
-			# Check if codesign is available for next patch of ryztart
-			result = subprocess.run(["xcode-select", "-p"], capture_output=True)
-			self.http.request("GET", "https://me.ryzom.com/api/default/setMacosXcode?status=" + ("ok" if result.returncode == 0 else "ko"))
-
 		token = self.getConfig("me", "token")
 		self.userInfos = {"name": "", "result": "ko", "message": "bad json"}
 
@@ -525,7 +515,6 @@ class RyzomInstaller(KyssModule):
 			if self.first_login:
 				self.first_login = False
 				self.call_LogIn()
-				return
 		else:
 			self.first_login = False
 

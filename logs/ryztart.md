@@ -1,5 +1,13 @@
 # Ryztart
 
+## 2026-08-18 — Don't gate the footer/header render behind the login popup
+
+The footer (and header) only appeared once the login popup was closed, on every launch -- not just first ones. Root cause, found by the user: `RyzomInstaller.setup()` called `call_LogIn()` (opens the OAuth login window) then `return`ed immediately whenever the user wasn't yet logged in, skipping the header/footer-building code entirely (further down the same function). The footer only ever got built because `onCloseAuthWindow` happened to call `self.setup()` again once the login window closed -- this time past the (now already-flipped) `first_login` guard.
+
+Removed that early `return`, so `setup()` now always builds the header (in its "not logged in" state when applicable) and footer immediately, whether or not the login window is open. `onCloseAuthWindow`/`onLoadedLogoutWindow` no longer need their own redundant `self.setup()` call as a result -- `onLoadedAuthWindow`'s own success path already re-renders with the fresh login state once auth actually completes.
+
+Also removed a macOS-only `xcode-select -p` + synchronous HTTP telemetry call that ran unconditionally on *every* `setup()` call -- likely the source of the separate "takes a moment to show up" complaint on later launches (`setup()` blocking on a network round-trip every time).
+
 ## 2026-08-18 — Fix shortcut disable-state read to match kyss's updated getE() convention
 
 `ryzom_config_ini/config.py`'s `call_SelectRyzomPath`/shortcut-toggle handler read `self.getE(id)["src"]` — indexing the raw DOM element pywebview's bridge returns, which stopped working once `kyss`'s `getE()` was fixed to match pywebview's current `Element` API (see `kyss4`'s changelog). Switched to `self.getE(id, "src")`, the same two-argument convention already used everywhere else in this file for reading DOM properties/attributes.
