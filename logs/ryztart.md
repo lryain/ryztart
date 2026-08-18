@@ -1,5 +1,9 @@
 # Ryztart
 
+## 2026-08-18 — Replace installer.jpg with installer.png
+
+`kyss`'s Tk progress window no longer uses Pillow's `ImageTk` (see `kyss4`'s changelog for why — it's incompatible with the older, low-macOS-deployment-target `python-build-standalone` releases this project pins for 10.11.6 support) and now loads its background image with plain `tkinter.PhotoImage`, which doesn't support JPEG. `app/data/installer.jpg` was converted to `app/data/installer.png` accordingly.
+
 ## 2026-08-18 — macOS: minimal signed bootstrap + external install directory
 
 Redesigned the macOS packaging so `Ryztart.app` no longer breaks its notarization seal on self-update, and no longer needs a new signed `.pkg` for routine updates (including a future Python version bump).
