@@ -25,36 +25,51 @@
 # along with this program. If not, see <http://www.gnu.org/licenses/>.
 #
 
-action=$1
+# Resolve the script's real location, following symlinks, so it always
+# runs from the project directory regardless of how it was invoked.
+SOURCE="${BASH_SOURCE[0]}"
+while [ -h "$SOURCE" ]; do
+	DIR="$(cd -P "$(dirname "$SOURCE")" >/dev/null 2>&1 && pwd)"
+	SOURCE="$(readlink "$SOURCE")"
+	[[ $SOURCE != /* ]] && SOURCE="$DIR/$SOURCE"
+done
+DIR="$(cd -P "$(dirname "$SOURCE")" >/dev/null 2>&1 && pwd)"
+cd "$DIR"
+
+action=${1:-run}
 option=$2
 
-if [[ ! -d "env" ]]
-then
-	action="env"
-fi
-
-if [[ $action == "run" ]]
-then
-	. env/bin/activate
-	shift
-	kyss run $*
-elif [[ $action == "env" ]]
-then
-	if [[ ! -d "env" ]]
+setup_env() {
+	if [[ ! -d ".env" ]]
 	then
 		echo "Creating Python Virtual env:"
-		python -m venv env/
+		python -m venv .env/
 		echo "DONE"
 	fi
 	echo "Upgrading Pip:"
-	. env/bin/activate
+	. .env/bin/activate
 	pip install -U pip
 	echo "Installing Kyss:"
 	if [[ -d "../kyss/" ]]
 	then
 		pip install -e ../kyss[DIST]
 	else
-		pip install  'git+https://gitlab.com/ulukyn/kyss.git#egg=kyss[DIST]'
+		pip install 'git+https://gitlab.com/ulukyn/kyss.git#egg=kyss[DIST]'
 	fi
 	kyss env packages
+}
+
+if [[ ! -d ".env" ]]
+then
+	setup_env
+fi
+
+if [[ $action == "run" ]]
+then
+	. .env/bin/activate
+	shift
+	kyss run $*
+elif [[ $action == "env" ]]
+then
+	setup_env
 fi
