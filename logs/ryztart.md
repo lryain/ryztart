@@ -38,6 +38,25 @@ Rewrote the file handling with `contextlib.ExitStack` so the dump file and
 any present log files are all kept open for the duration of the `with`
 block, closing together only after `requests.post()` returns.
 
+## 2026-08-19 — Fix symbol file name mismatch breaking crash backtraces
+
+`call_Play()` (Windows crash path) copies the shipped `ryzom_client.sym`
+into a breakpad-style symbol cache directory before invoking
+`minidump-stackwalk`: `symbols/<client_name>.pdb/<sym_id>/`, e.g.
+`symbols/ryzom_client_r.pdb/<sym_id>/`. The destination *file* name was
+hardcoded to `ryzom_client.sym`, but `minidump-stackwalk`'s symbol supplier
+looks up the file by the crashing module's own stem — `ryzom_client_r.sym`
+on Windows, since `getClientName()` returns `ryzom_client_r.exe` there. The
+mismatched destination filename meant symbol lookup silently failed for
+every automatically-generated crash report, leaving backtraces as raw
+`module + offset` entries with no function/file/line — confirmed against a
+user-reproduced case with a manually verified, correctly-matching `.sym`
+file and debug id placed under the exact name `minidump-stackwalk` expects.
+
+Derived the destination filename from `client_name` (`.exe` → `.sym`)
+instead of hardcoding it, so it now matches what the crashing module's
+stackwalker actually looks for.
+
 ## 2026-08-19 — Close the crash report popup after sending the report
 
 `call_sendReport()` had a dead, misspelled `#self.ClosePopup()` line at the
