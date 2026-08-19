@@ -37,3 +37,13 @@ was present.
 Rewrote the file handling with `contextlib.ExitStack` so the dump file and
 any present log files are all kept open for the duration of the `with`
 block, closing together only after `requests.post()` returns.
+
+## 2026-08-19 — Close the crash report popup after sending the report
+
+`call_sendReport()` had a dead, misspelled `#self.ClosePopup()` line at the
+end (no such method exists — the module defines `call_ClosePopup()`). As a
+result, the crash report popup never closed after the report was sent,
+whether triggered by the ❌ button or the "send report" button — both call
+the same `call_sendReport()` handler. Fixed the call to
+`self.call_ClosePopup()` and uncommented it, so the popup now closes once
+the report has been posted, for either button.

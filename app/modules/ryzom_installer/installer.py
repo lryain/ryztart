@@ -535,7 +535,7 @@ class RyzomInstaller(KyssModule):
 				files["clientlog"] = ("client.log", f_client)
 			response = requests.post(url, files=files, data=form_data, headers=headers)
 		print(response.text)
-		#self.ClosePopup()
+		self.call_ClosePopup()
 
 
 	def checkShardStatus(self, status):
