@@ -20,3 +20,20 @@ already fixed in the shared kyss3 library (`call()`/`eval()` now log
 
 Switched all five `.get(key, default)` calls to `.get(key) or default`,
 which falls back correctly whether the key is missing or explicitly `null`.
+
+## 2026-08-19 — Fix files closed before requests.post in call_sendReport()
+
+`call_sendReport()` opened `crash.log` and `client.log` in their own nested
+`with` blocks inside the outer `with open(self.dmp_file, ...)` block. Each
+nested `with` closed its file as soon as its own indented block ended —
+before `requests.post()` was reached — while only the dump file's handle
+(opened in the outermost `with`) remained open. Whenever a crash report
+included `crash.log` or `client.log`, `requests` tried to read an
+already-closed file when building the multipart body, raising
+`ValueError: read of closed file` inside `requests.models._encode_files`.
+This crashed the request, so no report was ever sent when either log file
+was present.
+
+Rewrote the file handling with `contextlib.ExitStack` so the dump file and
+any present log files are all kept open for the duration of the `with`
+block, closing together only after `requests.post()` returns.

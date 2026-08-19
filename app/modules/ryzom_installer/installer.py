@@ -1,6 +1,7 @@
 import os
 import re
 import sys
+import contextlib
 import json
 import stat
 import lzma
@@ -523,14 +524,15 @@ class RyzomInstaller(KyssModule):
 		headers = {
 			"User-Agent": "Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/46.0.2490.80 Safari/537.36",
 		}
-		with open(self.dmp_file, "rb") as f_dmp:
+		with contextlib.ExitStack() as stack:
+			f_dmp = stack.enter_context(open(self.dmp_file, "rb"))
 			files = {"minidump": ("minidump.dmp", f_dmp)}
 			if p.isfile(d(self.logs_path, "crash.log")):
-				with open(d(self.logs_path, "crash.log"), "rb") as f_crash:
-					files["crashlog"] = ("crash.log", f_crash)
+				f_crash = stack.enter_context(open(d(self.logs_path, "crash.log"), "rb"))
+				files["crashlog"] = ("crash.log", f_crash)
 			if p.isfile(d(self.logs_path, "client.log")):
-				with open(d(self.logs_path, "client.log"), "rb") as f_client:
-					files["clientlog"] = ("client.log", f_client)
+				f_client = stack.enter_context(open(d(self.logs_path, "client.log"), "rb"))
+				files["clientlog"] = ("client.log", f_client)
 			response = requests.post(url, files=files, data=form_data, headers=headers)
 		print(response.text)
 		#self.ClosePopup()
