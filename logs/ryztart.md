@@ -1,5 +1,11 @@
 # Ryztart
 
+## 2026-08-19 — Bump pinned psutil floor, python-build-standalone had no wheel for 5.9.0
+
+A player on macOS 10.13 hit a Xcode Command Line Tools install prompt (for `clang`) mid-install, then `ERROR: Failed to build installable wheels for some pyproject.toml based projects (psutil)`. Root cause: `kyss`'s `updater.py` (see `kyss4`'s changelog for the underlying bug fix) installed every `[options.extras_require] DIST` package pinned to the *exact* floor version declared in `setup.cfg` (`psutil >= 5.9.0` in practice always installed exactly `5.9.0`, never anything newer) -- and psutil 5.9.0 (March 2022) has no prebuilt wheel for Python 3.12, forcing a from-source build that needs a C compiler the player doesn't have installed.
+
+Bumped the floor to `psutil >= 7.2.2` (confirmed on PyPI: ships a `cp36-abi3` wheel for `macosx_10_9_x86_64` -- covers Python 3.12 without compiling, and matches this project's macOS 10.9 deployment-target floor -- plus `manylinux2010`/`win_amd64` wheels for Linux/Windows). The other `DIST` packages (`python-dateutil`, `xmltodict`, `humanize`, `requests`, `screeninfo`, `platformdirs`, `pathvalidate`) are all pure-Python (`py3-none-any` wheels), so unaffected by this class of bug -- checked their exact pinned versions' PyPI metadata to confirm none of them lack a compatible wheel either.
+
 ## 2026-08-18 — Don't gate the footer/header render behind the login popup
 
 The footer (and header) only appeared once the login popup was closed, on every launch -- not just first ones. Root cause, found by the user: `RyzomInstaller.setup()` called `call_LogIn()` (opens the OAuth login window) then `return`ed immediately whenever the user wasn't yet logged in, skipping the header/footer-building code entirely (further down the same function). The footer only ever got built because `onCloseAuthWindow` happened to call `self.setup()` again once the login window closed -- this time past the (now already-flipped) `first_login` guard.
