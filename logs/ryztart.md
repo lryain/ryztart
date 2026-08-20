@@ -1,5 +1,13 @@
 # Ryztart
 
+## 2026-08-20 — Fix wrong .sym filename in copied Breakpad symbols on Windows
+
+`call_Play()`'s crash-handling path copied the client's symbol file to a hardcoded `ryzom_client.sym` regardless of platform, instead of matching the actual client binary's name (`ryzom_client_r.exe` on Windows, per `getClientName()`) -- `minidump-stackwalk` expects the `.sym` filename inside the symbol store to match the module name. Now derived from `client_name` (`ryzom_client_r.sym` on Windows, unchanged `ryzom_client.sym` on Linux/macOS where the name already matched). The source file itself is unaffected -- it's always shipped as `ryzom_client.sym` regardless of platform.
+
+## 2026-08-20 — Fix crash on Windows when sending a crash report
+
+`call_sendReport()` crashed with `TypeError: argument of type 'Element' is not iterable` on the `"value" in user_report` check. Same known bug class as `config.py`'s `call_ValidateEditProfile`/`call_ValidateEditShortcut` fixes: `self.getE(name)` without a `value` argument returns pywebview's raw DOM `Element` object, not a dict -- probing it with `in`/`[]` only works by accident on some backends. Fixed by passing `"value"` as `getE`'s second argument (the established convention used everywhere else in the codebase), which returns the input's value directly.
+
 ## 2026-08-20 — Fix crash on Windows when rendering a crash dump missing lsb_release/crash_info/threads
 
 A Windows player hit `AttributeError: 'NoneType' object has no attribute 'get'` in `pretty_dump()` while rendering a crash report. Root cause: `dump.get("lsb_release", {})` only falls back to `{}` when the key is *absent* -- when `minidump-stackwalk --json`'s output has the key present but explicitly `null` (expected on Windows, which has no Linux distro info to report), `.get()` returns `None` as-is, and the later `lsb.get('description', '')` call crashes. Same latent bug in `crash_info`/`threads`/`system_info`, fixed defensively with `dump.get(key) or default` instead.

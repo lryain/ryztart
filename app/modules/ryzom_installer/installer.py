@@ -444,7 +444,8 @@ Terminal=false
 					sym_id = ryzom_client_sym_id.read().strip()
 				sym_path = d(logs_path, "symbols", client_name.replace(".exe", ".pdb"), sym_id)
 				os.makedirs(sym_path)
-				shutil.copyfile(d(ryzom_path, "ryzom_client.sym"), d(sym_path, "ryzom_client.sym"))
+				sym_name = p.splitext(client_name)[0]+".sym"
+				shutil.copyfile(d(ryzom_path, "ryzom_client.sym"), d(sym_path, sym_name))
 				dmp_files = glob.glob(d(logs_path, '*.dmp'))
 				for dmp_file in dmp_files:
 					json_dump = subprocess.run([d(ryzom_path, minidump), dmp_file, "symbols/", "--json"], cwd=logs_path, shell=shell, capture_output=True)
@@ -567,8 +568,7 @@ Terminal=false
 					pass
 
 	def call_sendReport(self):
-		user_report = self.getE("user-report")
-		message = user_report["value"] if "value" in user_report else ""
+		message = self.getE("user-report", "value")
 		url = "https://me.ryzom.com/support/ticket/sendReport"
 		form_data = {
 			"uuid": self.dmp_file.split("/")[-1].split(".")[0],
