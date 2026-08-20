@@ -462,10 +462,19 @@ Terminal=false
 		self.updateClientsRunning()
 
 	def pretty_dump(self, dump):
+		client_log_path = d(self.logs_path, "client.log")
+		client_infos = []
+		if p.isfile(client_log_path):
+			with open(client_log_path, "r", errors="ignore") as f_client:
+				lines = f_client.readlines()
+				for line in lines[3:7]:
+					sline = line.split("initLog : ")
+					if len(sline) == 2:
+						client_infos.append(sline[1].split(": ", 1))
+
 		crash_info = dump.get("crash_info") or {}
 		crashing_thread_idx = crash_info.get("crashing_thread", 0)
 		threads = dump.get("threads") or []
-		system_info = dump.get("system_info") or {}
 		lsb = dump.get("lsb_release") or {}
 
 		def render_frames(frames, is_crashed):
@@ -533,21 +542,25 @@ Terminal=false
 
 			thread_sections_md.append(f"## {label}\n| # | Function | Source |\n|---|----------|--------|\n{md_rows}\n")
 
+		client_html = ""
+		client_md = ""
+		for ci in client_infos:
+			client_html += f"<span><b>{ci[0]}:</b>&nbsp;{ci[1]}</span>\n"
+			client_md += f"**{ci[0]}:** {ci[1]}"
+		
 		meta_html = f"""
 		<div class="meta">
-			<span><b>OS:</b>&nbsp;{system_info.get('os', '')} {system_info.get('os_ver', '')}</span>
+			{client_html}
 			<span><b>Distro:&nbsp;</b> {lsb.get('description', '')}</span>
-			<span><b>CPU:</b>&nbsp;{system_info.get('cpu_arch', '')} x{system_info.get('cpu_count', '')}</span>
 			<span><b>Crash:</b>&nbsp;{crash_info.get('type', '')}</span>
 			<span><b>Address:</b>&nbsp;{crash_info.get('address', '')}</span>
 		</div>"""
 
 		meta_md = (
-			f"**OS:** {system_info.get('os', '')} {system_info.get('os_ver', '')}  \n"
-			f"**Distro:** {lsb.get('description', '')}  \n"
-			f"**CPU:** {system_info.get('cpu_arch', '')} x{system_info.get('cpu_count', '')}  \n"
-			f"**Crash:** {crash_info.get('type', '')}  \n"
-			f"**Address:** {crash_info.get('address', '')}  \n"
+			f"{client_md}\n"
+			f"**Distro:** {lsb.get('description', '')}\n"
+			f"**Crash:** {crash_info.get('type', '')}\n"
+			f"**Address:** {crash_info.get('address', '')}\n"
 		)
 
 		html = meta_html + "".join(thread_sections_html)
@@ -587,14 +600,6 @@ Terminal=false
 			if p.isfile(client_log_path):
 				with open(client_log_path, "rb") as f_client:
 					files["clientlog"] = ("client.log", f_client.read())
-		else:
-			# Silent close (no consent beyond the crash itself): only fold
-			# in the version/memory/OS/processor summary (client.log's
-			# lines 2-5), not the full log.
-			if p.isfile(client_log_path):
-				with open(client_log_path, "r", errors="ignore") as f_client:
-					lines = f_client.readlines()
-				report = "".join(lines[1:5]) + "\n" + report
 		form_data = {
 			"uuid": self.dmp_file.split("/")[-1].split(".")[0],
 			"message": message,
@@ -603,8 +608,7 @@ Terminal=false
 			"shard": self.selected_shard,
 		}
 		response = requests.post(url, files=files, data=form_data, headers=headers)
-		print(response.text)
-		#self.ClosePopup()
+		self.call_ClosePopup()
 
 
 	def checkShardStatus(self, status):

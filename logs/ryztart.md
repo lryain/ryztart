@@ -1,5 +1,11 @@
 # Ryztart
 
+## 2026-08-20 — Always fold client.log's version/memory/OS/processor summary into the crash report, fix popup never closing after send
+
+Follow-up to the previous entry: moved the client.log summary-line parsing out of `call_sendReport()` and into `pretty_dump()` instead, so it's baked into `self.md_crash_dump`/`self.html_crash_dump` once at crash time (parsing `client.log`'s `"initLog : <key>: <value>"` lines) rather than only for the silent-close path -- both the silent-close and explicit-message cases now get this summary for free, without duplicating the extraction logic. Also replaced the crash JSON's own `system_info` fields (`os`/`os_ver`/`cpu_arch`/`cpu_count`) in the report with this client.log-sourced summary, and removed the now-unused `system_info` variable.
+
+Also fixed `call_sendReport()` never actually closing the popup after sending (`self.ClosePopup()` was commented out, replaced by a stray `print(response.text)`) -- now calls `self.call_ClosePopup()`.
+
 ## 2026-08-20 — Move the "silent close vs. explicit message" crash report distinction from the backend into ryztart
 
 `call_sendReport()` used to send the full `client.log` unconditionally regardless of whether the player wrote a message before closing the crash popup, relying on the backend to tell the two cases apart server-side. Privacy concern: closing the popup with the ❌ (no explicit message, no consent beyond the crash itself) still shipped the player's entire `client.log`, which can carry more than the crash itself. Ryztart now makes the distinction itself: if `message` is empty (silent close), only fold `client.log`'s lines 2-5 (RYZOM VERSION/Memory/OS/Processor summary) into the report text instead of attaching the full file; a written message (explicit send) still attaches the full `client.log` as before.
