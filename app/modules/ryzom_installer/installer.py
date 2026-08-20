@@ -279,13 +279,29 @@ class RyzomInstaller(KyssModule):
 			self.authWindow.loaded += self.onLoadedAuthWindow
 
 
+	def installThemedIcon(self, source_icon, icon_name):
+		# Some taskbars (e.g. paynels on Wayfire) resolve a window's icon by
+		# looking up an icon literally named after its app_id/WM_CLASS in the
+		# icon theme, ignoring .desktop files' StartupWMClass entirely -- so
+		# the icon needs installing under that exact (lowercase) name too.
+		data_home = os.environ.get("XDG_DATA_HOME", d(p.expanduser("~"), ".local", "share"))
+		icon_path = d(data_home, "icons", "hicolor", "256x256", "apps", icon_name+".png")
+		try:
+			if p.isfile(source_icon) and (not p.isfile(icon_path) or p.getmtime(source_icon) > p.getmtime(icon_path)):
+				os.makedirs(p.dirname(icon_path), exist_ok=True)
+				shutil.copy(source_icon, icon_path)
+		except Exception as e:
+			self.error("Cant install themed icon '{}': {}".format(icon_name, e))
+		return icon_path
+
 	def installClientDesktopEntry(self, client_icon):
 		# The client sets its own window icon, but task bars take the icon from
 		# the .desktop file matching the window class (NeL) and fall back to the
 		# process that started the client, so without an entry of its own the
 		# client shows up with the icon of the launcher interpreter.
 		data_home = os.environ.get("XDG_DATA_HOME", d(p.expanduser("~"), ".local", "share"))
-		icon_path = d(data_home, "icons", "hicolor", "256x256", "apps", "ryzom_client.png")
+		icon_path = self.installThemedIcon(client_icon, "ryzom_client")
+		self.installThemedIcon(client_icon, "nel")
 		entry_path = d(data_home, "applications", "ryzom_client.desktop")
 		entry = """[Desktop Entry]
 Type=Application
@@ -293,16 +309,12 @@ Name=Ryzom
 Comment=Ryzom
 Exec={}
 Icon={}
-StartupWMClass=NeL
+StartupWMClass=nel
 Categories=Game;
 Terminal=false
 """.format(p.abspath(d(os.getcwd(), "..", "ryztart")), icon_path)
 
 		try:
-			if p.isfile(client_icon) and (not p.isfile(icon_path) or p.getmtime(client_icon) > p.getmtime(icon_path)):
-				os.makedirs(p.dirname(icon_path), exist_ok=True)
-				shutil.copy(client_icon, icon_path)
-
 			if p.isfile(icon_path):
 				current = ""
 				if p.isfile(entry_path):
@@ -314,6 +326,12 @@ Terminal=false
 						f.write(entry)
 		except Exception as e:
 			self.error("Cant install client desktop entry: {}".format(e))
+
+	def installLauncherIcon(self):
+		if getattr(self, "_launcher_icon_installed", False) or platform.system() != "Linux":
+			return
+		self._launcher_icon_installed = True
+		self.installThemedIcon(d(os.getcwd(), "data", "icon.png"), "ryztart")
 
 	def call_Play(self):
 		cfg_ini = self.getModule("ryzom_config_ini")
@@ -716,6 +734,7 @@ Terminal=false
 
 	def setup(self):
 		self.log("Setup Ryzom Installer")
+		self.installLauncherIcon()
 		try:
 			humanize.i18n.activate(locale.getdefaultlocale()[0])
 		except:

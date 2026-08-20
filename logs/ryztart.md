@@ -1,5 +1,15 @@
 # Ryztart
 
+## 2026-08-20 — Fix taskbar icon for both the Ryzom client and the launcher itself under Wayfire+paynels
+
+The `fix/linux-client-icon` merge (see entry below) installed a `.desktop` entry for the client, but the user reported the taskbar (Wayfire compositor, `paynels` panel plugin) still showed a generic/archive-looking icon instead. Root cause, found by inspecting `paynels`' own source (`src/shared/gtk_helpers.py::icon_exist()`): it resolves a window's icon by searching the GTK icon theme for a file literally named after the window's `app_id`/`WM_CLASS` (`"nel"` for the client, confirmed via `xprop`) -- it never reads a `.desktop` file's `StartupWMClass` field at all. Without an exact icon-theme name match it falls back to fuzzy matching (`rapidfuzz`, score cutoff 75), which produces false positives for a query as short as `"nel"`.
+
+Fixed `installClientDesktopEntry` (`app/modules/ryzom_installer/installer.py`) to also install the client icon under `~/.local/share/icons/hicolor/256x256/apps/nel.png` (in addition to `ryzom_client.png`, kept for the `.desktop`'s `Icon=`), and lowercased `StartupWMClass` to `nel` to match the client's real `WM_CLASS` (confirmed to have no effect on this specific bug, since paynels ignores that field -- kept anyway since other WM/DE taskbars do use freedesktop-standard `StartupWMClass` matching). Factored the icon-copy-with-mtime-check logic into a shared `installThemedIcon()` helper.
+
+The launcher (`ryztart` itself) had a second, compounding issue: its window title and `WM_CLASS` both read `"ryztart.py"` (the raw script name) instead of `"Ryztart"`. `kyss4`'s `App.start()` already tried to fix this via `QGuiApplication.setDesktopFileName()`, but that only affects the native Wayland `app_id` -- under XCB (X11/XWayland, Qt's default), the classic `WM_CLASS` hint comes from `QCoreApplication::applicationName()` instead, never set anywhere in `kyss4`, so Qt fell back to `argv[0]`'s basename. Fixed in `kyss4` (`kyss/app.py`): added `QGuiApplication.setApplicationName()` alongside the existing `setDesktopFileName()` call, and reused that capitalized name for the window title passed to `webview.create_window()` (Linux-only, `setup.cfg`'s `[metadata] name` left untouched since it may be used elsewhere as an identifier). Added `installLauncherIcon()` (`installer.py`, called once per session from `setup()`) to install `app/data/icon.png` (the same icon already used for the login window) under the theme name `ryztart.png`.
+
+All confirmed working end-to-end by the user on their real Wayfire+paynels setup.
+
 ## 2026-08-20 — Merge remote-tracking branch 'origin/fix/linux-client-icon' into 3.0
 
 A first `stable` → `3.0` merge (commit `02837fb`) had been silently lost: the `3.0` branch was reset to `6927c0d` right after (visible in the reflog as `3.0@{12}: merge stable` immediately followed by `3.0@{11}: branch: Reset to 6927c0d`), leaving 18 commits present on `stable` but missing from `3.0` (crash reporting system, kyss menu moved to its own module with styling, i18n translation updates, a direct-shortcut crash fix, a `client_config`/`getE()` convention fix).
