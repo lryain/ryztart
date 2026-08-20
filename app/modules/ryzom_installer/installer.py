@@ -569,26 +569,40 @@ Terminal=false
 
 	def call_sendReport(self):
 		message = self.getE("user-report", "value")
+		report = self.md_crash_dump
+		client_log_path = d(self.logs_path, "client.log")
 		url = "https://me.ryzom.com/support/ticket/sendReport"
-		form_data = {
-			"uuid": self.dmp_file.split("/")[-1].split(".")[0],
-			"message": message,
-			"report": self.md_crash_dump,
-			"args": self.client_args,
-			"shard": self.selected_shard,
-		}
 		headers = {
 			"User-Agent": "Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/46.0.2490.80 Safari/537.36",
 		}
 		with open(self.dmp_file, "rb") as f_dmp:
-			files = {"minidump": ("minidump.dmp", f_dmp)}
-			if p.isfile(d(self.logs_path, "crash.log")):
-				with open(d(self.logs_path, "crash.log"), "rb") as f_crash:
-					files["crashlog"] = ("crash.log", f_crash)
-			if p.isfile(d(self.logs_path, "client.log")):
-				with open(d(self.logs_path, "client.log"), "rb") as f_client:
-					files["clientlog"] = ("client.log", f_client)
-			response = requests.post(url, files=files, data=form_data, headers=headers)
+			files = {"minidump": ("minidump.dmp", f_dmp.read())}
+		if p.isfile(d(self.logs_path, "crash.log")):
+			with open(d(self.logs_path, "crash.log"), "rb") as f_crash:
+				files["crashlog"] = ("crash.log", f_crash.read())
+		if message:
+			# The player consented to sending more (writing a message before
+			# hitting send), so the full client.log goes along as an
+			# attachment.
+			if p.isfile(client_log_path):
+				with open(client_log_path, "rb") as f_client:
+					files["clientlog"] = ("client.log", f_client.read())
+		else:
+			# Silent close (no consent beyond the crash itself): only fold
+			# in the version/memory/OS/processor summary (client.log's
+			# lines 2-5), not the full log.
+			if p.isfile(client_log_path):
+				with open(client_log_path, "r", errors="ignore") as f_client:
+					lines = f_client.readlines()
+				report = "".join(lines[1:5]) + "\n" + report
+		form_data = {
+			"uuid": self.dmp_file.split("/")[-1].split(".")[0],
+			"message": message,
+			"report": report,
+			"args": self.client_args,
+			"shard": self.selected_shard,
+		}
+		response = requests.post(url, files=files, data=form_data, headers=headers)
 		print(response.text)
 		#self.ClosePopup()
 

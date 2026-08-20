@@ -1,5 +1,13 @@
 # Ryztart
 
+## 2026-08-20 — Move the "silent close vs. explicit message" crash report distinction from the backend into ryztart
+
+`call_sendReport()` used to send the full `client.log` unconditionally regardless of whether the player wrote a message before closing the crash popup, relying on the backend to tell the two cases apart server-side. Privacy concern: closing the popup with the ❌ (no explicit message, no consent beyond the crash itself) still shipped the player's entire `client.log`, which can carry more than the crash itself. Ryztart now makes the distinction itself: if `message` is empty (silent close), only fold `client.log`'s lines 2-5 (RYZOM VERSION/Memory/OS/Processor summary) into the report text instead of attaching the full file; a written message (explicit send) still attaches the full `client.log` as before.
+
+## 2026-08-20 — Fix "read of closed file" crash when sending a crash report
+
+`call_sendReport()` crashed with `ValueError: read of closed file` in `requests`' `_encode_files`. Root cause: `crash.log`/`client.log` were each opened in their own single-line `with` block (`files["crashlog"] = ("crash.log", f_crash)`), so each file was already closed by the time the request was actually sent further down -- only its dict entry (a reference to the now-closed file object) survived. Fixed by reading each file's content into memory (`f_crash.read()`) while still inside its own `with` block, for all three files (`minidump.dmp` included, for consistency) -- `requests` accepts raw bytes for a `files` entry just as well as an open file object, so nothing needs to stay open past its own `with`.
+
 ## 2026-08-20 — Fix wrong .sym filename in copied Breakpad symbols on Windows
 
 `call_Play()`'s crash-handling path copied the client's symbol file to a hardcoded `ryzom_client.sym` regardless of platform, instead of matching the actual client binary's name (`ryzom_client_r.exe` on Windows, per `getClientName()`) -- `minidump-stackwalk` expects the `.sym` filename inside the symbol store to match the module name. Now derived from `client_name` (`ryzom_client_r.sym` on Windows, unchanged `ryzom_client.sym` on Linux/macOS where the name already matched). The source file itself is unaffected -- it's always shipped as `ryzom_client.sym` regardless of platform.
