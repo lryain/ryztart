@@ -1,5 +1,9 @@
 # Ryztart
 
+## 2026-08-20 — Fix crash on Windows when rendering a crash dump missing lsb_release/crash_info/threads
+
+A Windows player hit `AttributeError: 'NoneType' object has no attribute 'get'` in `pretty_dump()` while rendering a crash report. Root cause: `dump.get("lsb_release", {})` only falls back to `{}` when the key is *absent* -- when `minidump-stackwalk --json`'s output has the key present but explicitly `null` (expected on Windows, which has no Linux distro info to report), `.get()` returns `None` as-is, and the later `lsb.get('description', '')` call crashes. Same latent bug in `crash_info`/`threads`/`system_info`, fixed defensively with `dump.get(key) or default` instead.
+
 ## 2026-08-20 — Fix taskbar icon for both the Ryzom client and the launcher itself under Wayfire+paynels
 
 The `fix/linux-client-icon` merge (see entry below) installed a `.desktop` entry for the client, but the user reported the taskbar (Wayfire compositor, `paynels` panel plugin) still showed a generic/archive-looking icon instead. Root cause, found by inspecting `paynels`' own source (`src/shared/gtk_helpers.py::icon_exist()`): it resolves a window's icon by searching the GTK icon theme for a file literally named after the window's `app_id`/`WM_CLASS` (`"nel"` for the client, confirmed via `xprop`) -- it never reads a `.desktop` file's `StartupWMClass` field at all. Without an exact icon-theme name match it falls back to fuzzy matching (`rapidfuzz`, score cutoff 75), which produces false positives for a query as short as `"nel"`.

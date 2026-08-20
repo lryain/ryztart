@@ -461,11 +461,11 @@ Terminal=false
 		self.updateClientsRunning()
 
 	def pretty_dump(self, dump):
-		crash_info = dump.get("crash_info", {})
+		crash_info = dump.get("crash_info") or {}
 		crashing_thread_idx = crash_info.get("crashing_thread", 0)
-		threads = dump.get("threads", [])
-		system_info = dump.get("system_info", {})
-		lsb = dump.get("lsb_release", {})
+		threads = dump.get("threads") or []
+		system_info = dump.get("system_info") or {}
+		lsb = dump.get("lsb_release") or {}
 
 		def render_frames(frames, is_crashed):
 			html_rows = []
