@@ -1,5 +1,13 @@
 # Ryztart
 
+## 2026-08-20 — Merge remote-tracking branch 'origin/fix/linux-client-icon' into 3.0
+
+A first `stable` → `3.0` merge (commit `02837fb`) had been silently lost: the `3.0` branch was reset to `6927c0d` right after (visible in the reflog as `3.0@{12}: merge stable` immediately followed by `3.0@{11}: branch: Reset to 6927c0d`), leaving 18 commits present on `stable` but missing from `3.0` (crash reporting system, kyss menu moved to its own module with styling, i18n translation updates, a direct-shortcut crash fix, a `client_config`/`getE()` convention fix).
+
+Re-ran the merge from the current `3.0` tip. One real conflict, in `setup.cfg`: kept `3.0`'s `version = 3.1` and `kyss.ryzom.com` endpoints over `stable`'s older `version = 2.97` and GitLab API endpoints. The merge also dragged back in files `3.0` had deliberately removed earlier in its own history (long before the divergence) but that `stable` still carried: `files.info`, `files.rm`, `files.sha1`, `config.sh`, `setup.py`, `app/data/app.ini`, `app/ryztart.py` — notably `app/data/app.ini` still pinned `psutil = 5.9.0`, contradicting the `psutil >= 7.2.2` floor bump from 2026-08-19. All seven removed again post-merge.
+
+Separately, `origin/fix/linux-client-icon` (commit `943ed5e`, "Fix python icon in task bar for the client on Linux") turned out to branch off `stable`'s tip but was never actually merged into `stable` itself, so it was still missing after the `stable` merge. Merged it in as a second, conflict-free merge commit: installs a `ryzom_client.desktop` entry (`StartupWMClass=NeL`) plus the client's icon under `XDG_DATA_HOME` on Linux, so the task bar stops showing the Python interpreter's icon for the running client.
+
 ## 2026-08-19 — Bump pinned psutil floor, python-build-standalone had no wheel for 5.9.0
 
 A player on macOS 10.13 hit a Xcode Command Line Tools install prompt (for `clang`) mid-install, then `ERROR: Failed to build installable wheels for some pyproject.toml based projects (psutil)`. Root cause: `kyss`'s `updater.py` (see `kyss4`'s changelog for the underlying bug fix) installed every `[options.extras_require] DIST` package pinned to the *exact* floor version declared in `setup.cfg` (`psutil >= 5.9.0` in practice always installed exactly `5.9.0`, never anything newer) -- and psutil 5.9.0 (March 2022) has no prebuilt wheel for Python 3.12, forcing a from-source build that needs a C compiler the player doesn't have installed.
