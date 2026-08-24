@@ -270,7 +270,6 @@ class RyzomInstaller(KyssModule):
 			self.authWindow = KyssModule.webview.create_window("Ryzom "+self._("login"),  width=520, height=440, icon="data/icon", url=auth_url)
 		except:
 			self.authWindow = KyssModule.webview.create_window("Ryzom "+self._("login"),  width=520, height=440,  url=auth_url)
-
 		try:
 			self.authWindow.events.closed += self.onCloseAuthWindow
 			self.authWindow.events.loaded += self.onLoadedAuthWindow
@@ -627,7 +626,7 @@ Terminal=false
 			self.setE("#-button", self._("please_wait"))
 			self.setE("#-infos", "<a style='color: orange' href='https://app.ryzom.com/app_arcc/get_services_status.php?shard="+self.selected_shard+"&lang="+KyssModule.lang+"' target='_blank'>"+shard_status[1]+" "+self.selected_shard+" "+shard_status[2]+"</a> - "+self._(shard_status[0]))
 			if not self.checkThread or not self.checkThread.is_alive():
-				self.checkThread = Thread(target=self.checkShardStatus, args=(shard_status[0],))
+				self.checkThread = Thread(target=self.checkShardStatus, args=(shard_status[0],), daemon=True)
 				self.checkThread.start()
 		else:
 			self.running_clients = self.getRunningClients()
@@ -694,13 +693,15 @@ Terminal=false
 			self.logoutWindow.destroy()
 		except:
 			pass
+		self.setConfig("me", "uid", "")
+		self.setConfig("me", "token", "")
+		rci = self.getModule("ryzom_config_ini")
+		rci.resetUserinfos()
+		self.setup()
 
 	def onLoadedAuthWindow(self):
 		while self.authWindow:
-			try:
-				url = self.authWindow.get_current_url()
-			except KeyError:
-				return
+			url = self.authWindow.get_current_url()
 
 			if not url:
 				return
@@ -714,10 +715,7 @@ Terminal=false
 					pass
 				self.setup()
 			elif url[:38] == "https://me.ryzom.com/api/oauth/success":
-				try:
-					token = self.authWindow.get_current_url().split("=")[1]
-				except KeyError:
-					return
+				token = url.split("=")[1]
 
 				hostname =  urllib.parse.quote_plus(platform.node())
 				userInfos = self.downloadFile(f"https://me.ryzom.com/api/oauth/user?access_token={token}&hostname={hostname}")
@@ -735,6 +733,7 @@ Terminal=false
 					self.authWindow.destroy()
 				except:
 					pass
+				self.setup()
 			else:
 				time.sleep(1)
 
@@ -780,8 +779,8 @@ Terminal=false
 			self.warning(f"{self.running_clients = }")
 			self.warning("{} client(s) are running. Bypassing...".format(len(self.running_clients)))
 			return
-		elif self.state == "running":
-			self.setState("waiting")
+		#elif self.state == "running":
+		#	self.setState("waiting")
 
 
 		rci.config.refresh()

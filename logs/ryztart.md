@@ -1,6 +1,14 @@
 # Ryztart
 
-## 2026-08-20 — Always fold client.log's version/memory/OS/processor summary into the crash report, fix popup never closing after send
+## 2026-08-24 — Fix login/logout not refreshing the header, and drop dead pywebview 6 KeyError handling
+
+The auth popup's `onLoadedAuthWindow` never called `self.setup()` after a successful login (`oauth/success` branch), unlike the `oauth/bypass` branch right above it -- so a fresh login never refreshed `self.userInfos`/the header until something else forced a reload. Added the missing `self.setup()` call. Logout (`call_LogOut`/`onLoadedLogoutWindow`) had the mirror bug: it never cleared `me/uid`/`me/token` from config nor reset `self.userInfos`, so the header kept showing the logged-in state after logout. Added the config clear, a new `RyzomConfigIni.resetUserinfos()` helper, and a call to `self.setup()` there too.
+
+Removed the two `except KeyError:` blocks wrapping `get_current_url()` in `onLoadedAuthWindow` -- pywebview 6's Qt/GTK backends return `None` on a destroyed window instead of raising `KeyError` like older versions did, so the existing `if not url: return` check right after already covers it; the `except KeyError` was dead code, and in one case (the `success` branch) it wrapped a second, redundant `get_current_url()` call that could never have raised `KeyError` in the first place (it would have raised `AttributeError` on a `None` result instead).
+
+Instrumented `call_LogIn`/`onLoadedAuthWindow` with `(IA_AGENT_DEBUG) (AuthWindow) (installer.py:<line>)`-tagged debug prints (written straight to `sys.stdout`, bypassing kyss's `rich.print`-as-`builtins.print` override, which both truncates long lines and swallows anything in the message that looks like `[...]` markup) -- used to trace the actual root cause of a separate, deeper bug: see the `kyss` repo's log for the real fix (`kyss4/kyss/app.py`, a `QWebEngineProfile` SQLite lock plus `os._exit()` skipping the cookie flush on close), which is what made the GDPR/cookie-consent banner and the OAuth session cookie never survive an app restart despite looking fine mid-session.
+
+
 
 Follow-up to the previous entry: moved the client.log summary-line parsing out of `call_sendReport()` and into `pretty_dump()` instead, so it's baked into `self.md_crash_dump`/`self.html_crash_dump` once at crash time (parsing `client.log`'s `"initLog : <key>: <value>"` lines) rather than only for the silent-close path -- both the silent-close and explicit-message cases now get this summary for free, without duplicating the extraction logic. Also replaced the crash JSON's own `system_info` fields (`os`/`os_ver`/`cpu_arch`/`cpu_count`) in the report with this client.log-sourced summary, and removed the now-unused `system_info` variable.
 

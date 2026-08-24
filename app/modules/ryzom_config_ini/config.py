@@ -106,6 +106,9 @@ class RyzomConfigIni(KyssModule):
 
 	def getUserInfos(self):
 		return self.userInfos
+	
+	def resetUserinfos(self):
+		self.userInfos = {"name": "", "result": "ko", "message": "no auth"}
 
 	def addDefaultProfile(self, pi, name, shard):
 		'''Creating a DEFAULT PROFILE in INI and disk.
