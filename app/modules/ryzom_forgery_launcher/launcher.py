@@ -12,10 +12,11 @@ from kyss.module import KyssModule
 # redirect layer later without changing anything else here.
 _WHEEL_URL = (
 	"https://gitlab.com/api/v4/projects/ryzom%2Fryzom-core/packages/generic/"
-	# Registry path keeps CI_COMMIT_REF_SLUG's hyphens, but the filename's
-	# version field can't (PEP 427 wheel names are "-"-delimited) -- see
-	# ryzom-core's .gitlab-ci.yml upload_forgery_wheel job.
-	"ryzom_forgery/main-forgery-release/ryzom_forgery-main_forgery_release-py3-none-any.whl")
+	# Registry path is the branch slug, but the filename's version field
+	# must be a valid PEP 440 version for pip to parse it -- a fixed,
+	# meaningless "0" (see ryzom-core's .gitlab-ci.yml upload_forgery_wheel
+	# job; real version tracking is pyproject.toml, via _checkUpdate below).
+	"ryzom_forgery/main-forgery-release/ryzom_forgery-0-py3-none-any.whl")
 _PYPROJECT_URL = (
 	"https://gitlab.com/api/v4/projects/ryzom%2Fryzom-core/repository/files/"
 	"nel%2Ftools%2Fforgery%2Fpyproject.toml/raw?ref=main/forgery-release")
