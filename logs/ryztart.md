@@ -1,5 +1,44 @@
 # Ryztart
 
+## 2026-08-26 — Show app name/subtitle on Forgery tiles; force-reinstall on update
+
+`ryzom_forgery_launcher/main.html`'s app tiles now show `{{name}}` (large) with
+`{{subtitle}}` underneath (smaller) instead of a single label -- `object_editor.py`'s
+`APP_INFO` on the ryzom-core side now sets `name="Patina"`/`subtitle="Object Editor"`
+to make use of it. Also switched the install/update `pip install` command to add
+`--force-reinstall`: the Forgery wheel's own filename never changes between publishes
+(see ryzom-core's log for why), so plain `--upgrade` let pip conclude nothing changed
+and skip reinstalling even when a real update (e.g. a newly-added `pynel` dependency)
+was actually available.
+
+## 2026-08-26 — Fix `dev.sh`'s unquoted `kyss[DIST]` extras spec
+
+`pip install -e ../kyss[DIST]` (unquoted) silently installed only `kyss`'s base
+dependencies, never the `DIST` extra (`pywebview`, `qtpy`, `pyqtwebengine`) --
+confirmed by testing the quoted form (`pip install -e '../kyss[DIST]'`), which
+installed the extra correctly. Quoted it in `dev.sh`.
+
+## 2026-08-26 — Add Forgery launcher module to the Kyss menu
+
+New `app/modules/ryzom_forgery_launcher/` (`__init__.py`/`launcher.py`/`main.html`),
+wired into `app/data/modules.ini`'s `[main:forgery]` section (the `[menu]` entry
+itself was already in place). Not-installed state: description + an Install button
+that runs `sys.executable -m pip install --upgrade --force-reinstall <wheel URL>` in a
+background thread (`newThread()`/`newCall()` turned out to be broken in the currently
+installed kyss -- `self.module["app"]` should be `self.modules` -- so used a raw
+`threading.Thread` instead, same pattern `ryzom_installer`'s `checkShardStatus` already
+uses). Installed state: `ryzom_forgery.list_apps()`, one tile per app, `LaunchApp`
+spawns a detached `subprocess.Popen` (never in-process -- a Forgery app's own
+Panda3D/ImGui main loop would block ryztart's own pywebview window). A background
+version check (`_checkUpdate`, comparing installed vs. `pyproject.toml`'s version
+fetched from GitLab) auto-reinstalls on a mismatch, started *before* `list_apps()` so
+a crash there (a broken installed version) doesn't also prevent the very thread that
+could fix it; `list_apps()` itself is wrapped in `try/except` for the same reason, with
+a dedicated "broken, attempting repair" state. After a (re)install, `sys.modules`
+entries for `ryzom_forgery`/`pynel` are explicitly purged before re-importing --
+otherwise this long-lived process would keep serving the pre-update code from Python's
+own import cache regardless of what was just written to disk.
+
 ## 2026-08-24 — Fix login/logout not refreshing the header, and drop dead pywebview 6 KeyError handling
 
 The auth popup's `onLoadedAuthWindow` never called `self.setup()` after a successful login (`oauth/success` branch), unlike the `oauth/bypass` branch right above it -- so a fresh login never refreshed `self.userInfos`/the header until something else forced a reload. Added the missing `self.setup()` call. Logout (`call_LogOut`/`onLoadedLogoutWindow`) had the mirror bug: it never cleared `me/uid`/`me/token` from config nor reset `self.userInfos`, so the header kept showing the logged-in state after logout. Added the config clear, a new `RyzomConfigIni.resetUserinfos()` helper, and a call to `self.setup()` there too.
