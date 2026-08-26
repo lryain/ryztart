@@ -78,8 +78,13 @@ class RyzomForgeryLauncher(KyssModule):
 
 	def _install(self):
 		try:
+			# --force-reinstall: the wheel's own filename never changes (see
+			# _WHEEL_URL above) even though its content does on every
+			# publish, so plain --upgrade lets pip conclude nothing changed
+			# and skip reinstalling -- silently keeping stale dependencies
+			# (e.g. missed a newly-added one) instead of picking them up.
 			subprocess.run(
-				[sys.executable, "-m", "pip", "install", "--upgrade", _WHEEL_URL],
+				[sys.executable, "-m", "pip", "install", "--upgrade", "--force-reinstall", _WHEEL_URL],
 				check=True, capture_output=True, text=True)
 		except subprocess.CalledProcessError as e:
 			self.error("Forgery install failed: {}".format(e.stderr))
