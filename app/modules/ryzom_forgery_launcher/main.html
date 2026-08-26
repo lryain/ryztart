@@ -17,6 +17,13 @@
 </div>
 {{/not_installed?}}
 
+{{#broken?}}
+<div id="ryzom_forgery_launcher-broken" class="module-box">
+	<img width="24px" src="data/icons/forgery.svg" /> <strong>{{>forgery_title}}</strong><br /><br />
+	{{>forgery_broken}}
+</div>
+{{/broken?}}
+
 {{#installed?}}
 <div id="ryzom_forgery_launcher-apps" class="module-box">
 	<img width="24px" src="data/icons/forgery.svg" /> <strong>{{>forgery_title}}</strong><br /><br />
