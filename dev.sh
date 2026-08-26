@@ -39,9 +39,20 @@ cd "$DIR"
 action=${1:-run}
 option=$2
 
-# Prefer python3 (the only name guaranteed to exist on macOS/most Linux
-# distros), fall back to python if that's all there is.
-if command -v python3 >/dev/null 2>&1
+# Prefer 3.12, matching the python-build-standalone version players actually
+# get from kyss's own bootstrap (step_update_base) -- some dependencies
+# (Ryzom Forgery's assimp-py, pulled in as a MODULES package) only ship
+# precompiled wheels up to 3.13, and a newer interpreter (e.g. a distro's
+# bleeding-edge python3) silently falls back to building them from source,
+# which fails outright for packages whose sdist doesn't bundle their native
+# submodules. Falls back to whatever's available if 3.12/3.13 aren't found.
+if command -v python3.12 >/dev/null 2>&1
+then
+	PYTHON=python3.12
+elif command -v python3.13 >/dev/null 2>&1
+then
+	PYTHON=python3.13
+elif command -v python3 >/dev/null 2>&1
 then
 	PYTHON=python3
 elif command -v python >/dev/null 2>&1
@@ -53,31 +64,31 @@ else
 fi
 
 setup_env() {
-	if [[ ! -d ".env" ]]
+	if [[ ! -d ".venv" ]]
 	then
 		echo "Creating Python Virtual env:"
-		"$PYTHON" -m venv .env/
+		"$PYTHON" -m venv .venv/
 		echo "DONE"
 	fi
 	echo "Upgrading Pip:"
-	. .env/bin/activate
+	. .venv/bin/activate
 	pip install -U pip
 	echo "Installing Kyss:"
 	if [[ -d "../kyss/" ]]
 	then
-		pip install -e ../kyss[DIST]
+		pip install -e '../kyss[DIST]'
 	else
 		pip install 'git+https://gitlab.com/ulukyn/kyss.git#egg=kyss[DIST]'
 	fi
 	kyss env packages
 }
 
-if [[ ! -d ".env" ]]
+if [[ ! -d ".venv" ]]
 then
 	setup_env
 fi
 
-. .env/bin/activate
+. .venv/bin/activate
 
 if [[ $action == "run" ]]
 then
