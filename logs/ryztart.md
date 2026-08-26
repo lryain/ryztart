@@ -1,5 +1,17 @@
 # Ryztart
 
+## 2026-08-26 — Guard against two concurrent Forgery installs racing each other
+
+`setup()` starts a fresh `_checkUpdate()` thread (which can call `_install()`) every
+time the Forgery page is shown -- reopening it while an install from a previous visit
+was still running let a second, fully concurrent `pip install --force-reinstall`
+start, both processes racing to uninstall/reinstall the same dependencies (numpy,
+panda3d, ...) and corrupting each other's `.dist-info` writes (observed: `OSError:
+[Errno 2] ... numpy-2.5.2.dist-info/INSTALLER*.tmp`). Added a `threading.Lock`
+(non-blocking `acquire()`, not a plain bool flag -- a bool's check-then-set isn't
+atomic, so two threads could both pass the check before either sets it) around
+`_install()`; `call_Install()`/`_checkUpdate()` both no-op if it's already held.
+
 ## 2026-08-26 — Show app name/subtitle on Forgery tiles; force-reinstall on update
 
 `ryzom_forgery_launcher/main.html`'s app tiles now show `{{name}}` (large) with

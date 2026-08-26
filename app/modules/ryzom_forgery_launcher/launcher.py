@@ -2,7 +2,7 @@ import importlib.metadata
 import re
 import subprocess
 import sys
-from threading import Thread
+from threading import Lock, Thread
 
 def _purgeModuleCache(prefix):
 	"""Drops `prefix` and every `prefix.*` submodule from sys.modules.
@@ -40,6 +40,12 @@ class RyzomForgeryLauncher(KyssModule):
 
 	def getUsedZones(self):
 		return {"main": 100}
+
+	# Class-level (one shared lock, this module is a singleton) -- non-blocking
+	# acquire, not a plain bool flag: a bool's check-then-set isn't atomic, so
+	# two threads could both pass the check before either sets it. See
+	# _install()/call_Install()/_checkUpdate().
+	_install_lock = Lock()
 
 	def _installedVersion(self):
 		try:
@@ -96,34 +102,50 @@ class RyzomForgeryLauncher(KyssModule):
 		if remote_version != installed_version:
 			# Already off the main thread (called via Thread(...).start() in
 			# setup()) -- reinstall right away instead of just flagging it
-			# and waiting for the player to notice/click something.
+			# and waiting for the player to notice/click something. _install()
+			# itself guards against running twice concurrently: setup() runs
+			# (and so starts a fresh _checkUpdate thread) every time the
+			# Forgery page is shown, so reopening it while an install from a
+			# previous visit is still running would otherwise start a
+			# second, fully concurrent `pip install --force-reinstall` --
+			# two pip processes racing to uninstall/reinstall the same
+			# dependencies (numpy, panda3d, ...) corrupt each other's
+			# .dist-info writes (observed: "OSError: ... INSTALLER*.tmp").
 			self.showE("#-update-banner")
 			self.setE("#-update-banner", self._("updating", (remote_version,)))
 			self._install()
 
 	def call_Install(self):
+		if self._install_lock.locked():
+			return
 		self.setE("#-install-button", self._("installing"))
 		Thread(target=self._install, daemon=True).start()
 
 	def _install(self):
-		cmd = [sys.executable, "-m", "pip", "install", "--upgrade", "--force-reinstall", _WHEEL_URL]
-		try:
-			# --force-reinstall: the wheel's own filename never changes (see
-			# _WHEEL_URL above) even though its content does on every
-			# publish, so plain --upgrade lets pip conclude nothing changed
-			# and skip reinstalling -- silently keeping stale dependencies
-			# (e.g. missed a newly-added one) instead of picking them up.
-			subprocess.run(cmd, check=True, capture_output=True, text=True)
-		except subprocess.CalledProcessError as e:
-			self.error("Forgery install failed: {}".format(e.stderr))
-			self.setE("#-install-status", self._("install_failed"))
+		if not self._install_lock.acquire(blocking=False):
 			return
-		_purgeModuleCache("ryzom_forgery")
-		_purgeModuleCache("pynel")
-		# Re-run setup() wholesale to flip from the "not installed" view to
-		# the app list -- same pattern as ryzom_installer, simpler than
-		# patching the DOM piecemeal for a state change this size.
-		self.setup()
+		try:
+			cmd = [sys.executable, "-m", "pip", "install", "--upgrade", "--force-reinstall", _WHEEL_URL]
+			try:
+				# --force-reinstall: the wheel's own filename never changes
+				# (see _WHEEL_URL above) even though its content does on
+				# every publish, so plain --upgrade lets pip conclude
+				# nothing changed and skip reinstalling -- silently keeping
+				# stale dependencies (e.g. missed a newly-added one)
+				# instead of picking them up.
+				subprocess.run(cmd, check=True, capture_output=True, text=True)
+			except subprocess.CalledProcessError as e:
+				self.error("Forgery install failed: {}".format(e.stderr))
+				self.setE("#-install-status", self._("install_failed"))
+				return
+			_purgeModuleCache("ryzom_forgery")
+			_purgeModuleCache("pynel")
+			# Re-run setup() wholesale to flip from the "not installed" view
+			# to the app list -- same pattern as ryzom_installer, simpler
+			# than patching the DOM piecemeal for a state change this size.
+			self.setup()
+		finally:
+			self._install_lock.release()
 
 	def call_LaunchApp(self, app_id):
 		# A Forgery app runs its own Panda3D/ImGui main loop (blocking), which
