@@ -1,6 +1,7 @@
 __pycache__/
 .cache/
-/.env/
+.env/
+.venv/
 /build/
 /dist/
 cache/
@@ -29,3 +30,5 @@ ryztart.py
 .claude/
 .todo/
 .agentcom/
+
+.venv/bin/
