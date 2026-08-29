@@ -29,10 +29,10 @@ _WHEEL_URL = (
 	# must be a valid PEP 440 version for pip to parse it -- a fixed,
 	# meaningless "0" (see ryzom-core's .gitlab-ci.yml upload_forgery_wheel
 	# job; real version tracking is pyproject.toml, via _checkUpdate below).
-	"ryzom_forgery/main-forgery-release/ryzom_forgery-0-py3-none-any.whl")
+	"ryzom_forgery/ryzom-forgery/ryzom_forgery-0-py3-none-any.whl")
 _PYPROJECT_URL = (
 	"https://gitlab.com/api/v4/projects/ryzom%2Fryzom-core/repository/files/"
-	"nel%2Ftools%2Fforgery%2Fpyproject.toml/raw?ref=main/forgery-release")
+	"nel%2Ftools%2Fforgery%2Fpyproject.toml/raw?ref=ryzom/forgery")
 _VERSION_RE = re.compile(r'^version\s*=\s*"([^"]+)"', re.MULTILINE)
 
 
