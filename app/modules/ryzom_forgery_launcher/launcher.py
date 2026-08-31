@@ -111,8 +111,7 @@ class RyzomForgeryLauncher(KyssModule):
 			# two pip processes racing to uninstall/reinstall the same
 			# dependencies (numpy, panda3d, ...) corrupt each other's
 			# .dist-info writes (observed: "OSError: ... INSTALLER*.tmp").
-			self.showE("#-update-banner")
-			self.setE("#-update-banner", self._("updating", (remote_version,)))
+			self.setE("#-subtitle",  self._("updating", (remote_version,)))
 			self._install()
 
 	def call_Install(self):
