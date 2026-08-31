@@ -1,8 +1,11 @@
 import importlib.metadata
+import os
 import re
 import subprocess
 import sys
 from threading import Lock, Thread
+
+import webview
 
 def _purgeModuleCache(prefix):
 	"""Drops `prefix` and every `prefix.*` submodule from sys.modules.
@@ -146,10 +149,32 @@ class RyzomForgeryLauncher(KyssModule):
 		finally:
 			self._install_lock.release()
 
+	def _dpiScale(self):
+		"""pywebview's own screen.scale (Qt/GTK/Cocoa under the hood --
+		abstracts X11/Wayland/Windows/macOS DPI detection, none of which
+		Panda3D's own windowing has any support for -- see
+		logs/forgery-object-editor.md's DPI investigation). Falls back to 1.0
+		if pywebview can't report it (e.g. no screens, or an older pywebview
+		without the .scale attribute) -- better an unscaled Forgery UI than a
+		crash blocking the launch entirely.
+
+		Only the primary screen -- same known limitation as every other
+		"one number" DPI scheme (e.g. SDL3's own SDL_GetDisplayContentScale):
+		a multi-monitor setup with different per-monitor scales isn't
+		captured by a single value. Good enough for now; revisit if that
+		turns out to matter in practice."""
+		try:
+			screens = webview.screens
+			return screens[0].scale if screens else 1.0
+		except Exception as e:
+			self.error("Forgery DPI scale detection failed, defaulting to 1.0: {}".format(e))
+			return 1.0
+
 	def call_LaunchApp(self, app_id):
 		# A Forgery app runs its own Panda3D/ImGui main loop (blocking), which
 		# would freeze ryztart's own pywebview window if called in-process --
 		# always a separate, detached process instead.
+		env = dict(os.environ, RYZOM_FORGERY_DPI_SCALE=str(self._dpiScale()))
 		subprocess.Popen(
 			[sys.executable, "-c", "import ryzom_forgery; ryzom_forgery.launch_app({!r})".format(app_id)],
-			start_new_session=True)
+			start_new_session=True, env=env)

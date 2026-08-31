@@ -172,3 +172,27 @@ Full flow tested end-to-end from a clean state (`rm -rf ~/Library/Application Su
 - Pushing the `kyss4` (`ryzom/kyss`, branch `4.0`) fixes to `origin` — the bootstrap fetches `kysstarter.py` straight from GitLab in production.
 - Publishing the new `.pkg` to players before macOS 27 ships (~September 14, 2026).
 - Verifying whether Windows/Linux need the same external-bootstrap treatment, or whether their current in-place update already works.
+
+## 2026-08-31 — Pass ryztart's own DPI scale to launched Forgery apps
+
+A user at 125% OS display scaling reported Forgery's UI font rendering far too
+large. Panda3D (Forgery's own windowing) has zero DPI-awareness on Linux (confirmed
+by reading its X11 backend source directly), unlike `pywebview` (what ryztart/kyss
+is built on), whose `webview.screens[i].scale` already abstracts Qt/GTK/Cocoa DPI
+detection across X11/Wayland/Windows/macOS.
+
+`ryzom_forgery_launcher.launcher.call_LaunchApp()` now reads
+`webview.screens[0].scale` (primary screen only -- doesn't capture a multi-monitor
+setup with differing per-monitor scales, same limitation every simple "one number"
+DPI scheme has) and passes it to the spawned Forgery subprocess via a
+`RYZOM_FORGERY_DPI_SCALE` environment variable, which Forgery's own `app.py` now
+reads to scale every UI font size it loads (see `logs/forgery-object-editor.md` in
+`ryzom-core`, Forgery 1.10.1, for that half of the fix).
+
+Falls back to `1.0` (unscaled) if `webview.screens` raises or is empty, rather than
+blocking the launch over a DPI-detection failure.
+
+Verified end-to-end at 100% scaling on the maintainer's own machine
+(`screens=[1920x1080 at 1920,0] scale=1.0`, correct for that setup) -- not yet
+verified at an actual non-1.0 scale; the original report came from a different
+user, who will test this fix in practice.
