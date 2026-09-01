@@ -102,6 +102,7 @@ class RyzomForgeryLauncher(KyssModule):
 		if not match:
 			return
 		remote_version = match.group(1)
+		self.log(f"Remove vs Installed = {remote_version} vs {installed_version}")
 		if remote_version != installed_version:
 			# Already off the main thread (called via Thread(...).start() in
 			# setup()) -- reinstall right away instead of just flagging it
@@ -114,7 +115,7 @@ class RyzomForgeryLauncher(KyssModule):
 			# two pip processes racing to uninstall/reinstall the same
 			# dependencies (numpy, panda3d, ...) corrupt each other's
 			# .dist-info writes (observed: "OSError: ... INSTALLER*.tmp").
-			self.setE("#-subtitle",  self._("updating", (remote_version,)))
+			self.setE("#-message",  self._("updating", (remote_version,)))
 			self._install()
 
 	def call_Install(self):
@@ -148,6 +149,8 @@ class RyzomForgeryLauncher(KyssModule):
 			self.setup()
 		finally:
 			self._install_lock.release()
+			self.setE("#-message", "OK")
+
 
 	def _dpiScale(self):
 		"""pywebview's own screen.scale (Qt/GTK/Cocoa under the hood --

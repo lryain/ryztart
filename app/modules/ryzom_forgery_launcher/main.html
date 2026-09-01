@@ -24,7 +24,7 @@
 
 {{#installed?}}
 <div id="ryzom_forgery_launcher-apps" class="module-box">
-	<img width="24px" src="data/icons/forgery.svg" /> <strong>{{>forgery_title}}</strong><br /><br />
+	<img width="24px" src="data/icons/forgery.svg" /> <strong>{{>forgery_title}}</strong>&nbsp;&nbsp;<span id="ryzom_forgery_launcher-message" style="color: orange; font-weight: bold"></span><br/><br />
 
 	<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch">
 		{{#apps}}
@@ -32,7 +32,7 @@
 			title="{{description}}"
 			onclick="pywebview.api.run('ryzom_forgery_launcher', 'LaunchApp', '{{id}}'); return false"
 			class="imgbutton-blue" style="text-align: center; line-height: 1.3">
-			{{name}}<br /><span id="ryzom_forgery_launcher-subtitle" style="font-size: 0.8em">{{subtitle}}</span>
+			{{name}}<br /><span style="font-size: 0.8em">{{subtitle}}</span>
 		</a>
 		{{/apps}}
 	</div>
