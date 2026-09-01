@@ -1,6 +1,5 @@
 import importlib.metadata
 import os
-import re
 import subprocess
 import sys
 from threading import Lock, Thread
@@ -31,12 +30,16 @@ _WHEEL_URL = (
 	# Registry path is the branch slug, but the filename's version field
 	# must be a valid PEP 440 version for pip to parse it -- a fixed,
 	# meaningless "0" (see ryzom-core's .gitlab-ci.yml upload_forgery_wheel
-	# job; real version tracking is pyproject.toml, via _checkUpdate below).
+	# job; real version tracking is _VERSION_URL below, via _checkUpdate).
 	"ryzom_forgery/ryzom-forgery/ryzom_forgery-0-py3-none-any.whl")
-_PYPROJECT_URL = (
-	"https://gitlab.com/api/v4/projects/ryzom%2Fryzom-core/repository/files/"
-	"nel%2Ftools%2Fforgery%2Fpyproject.toml/raw?ref=ryzom/forgery")
-_VERSION_RE = re.compile(r'^version\s*=\s*"([^"]+)"', re.MULTILINE)
+# Published by ryzom-core's upload_forgery_wheel CI job only once the wheel
+# above is actually up -- unlike reading pyproject.toml directly (which
+# reflects the git commit instantly on push, well before the wheel is
+# rebuilt/republished), this marker can never announce a version ahead of
+# what's actually installable.
+_VERSION_URL = (
+	"https://gitlab.com/api/v4/projects/ryzom%2Fryzom-core/packages/generic/"
+	"ryzom_forgery/ryzom-forgery/ryzom_forgery-version.txt")
 
 
 class RyzomForgeryLauncher(KyssModule):
@@ -95,13 +98,12 @@ class RyzomForgeryLauncher(KyssModule):
 		"""Best-effort: silently gives up on any network/parse failure --
 		this is non-critical, not worth surfacing to the user as an error
 		just because they're offline or GitLab is briefly unreachable."""
-		data = self.downloadFile(_PYPROJECT_URL)
+		data = self.downloadFile(_VERSION_URL)
 		if not data:
 			return
-		match = _VERSION_RE.search(data.decode("utf-8", "replace"))
-		if not match:
+		remote_version = data.decode("utf-8", "replace").strip()
+		if not remote_version:
 			return
-		remote_version = match.group(1)
 		self.log(f"Remove vs Installed = {remote_version} vs {installed_version}")
 		if remote_version != installed_version:
 			# Already off the main thread (called via Thread(...).start() in
@@ -117,6 +119,8 @@ class RyzomForgeryLauncher(KyssModule):
 			# .dist-info writes (observed: "OSError: ... INSTALLER*.tmp").
 			self.setE("#-message",  self._("updating", (remote_version,)))
 			self._install()
+		else:
+			self.setE("#-message", f"{installed_version}")
 
 	def call_Install(self):
 		if self._install_lock.locked():
@@ -149,7 +153,7 @@ class RyzomForgeryLauncher(KyssModule):
 			self.setup()
 		finally:
 			self._install_lock.release()
-			self.setE("#-message", "OK")
+			self.setE("#-message", f"{self._installedVersion()}")
 
 
 	def _dpiScale(self):
