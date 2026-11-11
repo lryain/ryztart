@@ -31,6 +31,13 @@ from kyss.config import KyssConfig
 from .utils import *
 from .client_installer import RyzomClientInstaller
 
+def getClientEnv():
+	# On Linux, the Ryztart launcher env (bundled python/xcb libs) must not leak into the client
+	if platform.system() != "Linux":
+		return None
+	return {k: v for k, v in os.environ.items() if k not in ("LD_LIBRARY_PATH", "APPIMAGE", "APPDIR")}
+
+
 class RyzomInstaller(KyssModule):
 
 	running_clients = []
@@ -352,7 +359,7 @@ class RyzomInstaller(KyssModule):
 
 		self.updateClientsRunning()
 
-		proc = subprocess.run(client_args, cwd=ryzom_path, shell=shell, capture_output=True)
+		proc = subprocess.run(client_args, cwd=ryzom_path, shell=shell, capture_output=True, env=getClientEnv())
 		if proc.returncode != 0:
 			self.setE("popup-content", self.getTemplateV2("error_running_ryzom", {"error": proc.stderr.decode(errors="replace")}))
 			self.showE("popup")
@@ -432,7 +439,7 @@ class RyzomInstaller(KyssModule):
 		elif platform.system() == "Darwin":
 			shell = False
 
-		subprocess.run(client_args, cwd=ryzom_path, shell=shell)
+		subprocess.run(client_args, cwd=ryzom_path, shell=shell, env=getClientEnv())
 
 	def onCloseAuthWindow(self):
 		rci = self.getModule("ryzom_config_ini")
