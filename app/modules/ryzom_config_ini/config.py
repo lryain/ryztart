@@ -489,6 +489,9 @@ class RyzomConfigIni(KyssModule):
 					if len(args) >= 2:
 						args = " ".join(args[:2])
 						break
+				else:
+					# No SHORTCUT with 2+ ARG(s): nothing to register (args is a list here)
+					args = ""
 
 				# Registering an ENABLED ALL_CHARACTERS SHORTCUT with remaining ARG(s), if any.
 				if args:
