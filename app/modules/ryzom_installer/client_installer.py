@@ -343,6 +343,7 @@ class RyzomClientInstaller(KyssModule):
 			pass
 
 	def checkNeedUpdate(self, destination, domain, force=False):
+		self.log(f"checked domain : {self.checked_domain}")
 		if not force and domain == self.checked_domain:
 			return
 		self.checked_domain = domain
@@ -378,13 +379,13 @@ class RyzomClientInstaller(KyssModule):
 		self.setE("#-version", self._("checking"))
 		self.setupE("#-version", "style.color", "'yellow'")
 
-		self.log("Remote patch version: {}, Local patch version: {}".format(self.patch_version, self.local_version))
+		self.log(f"Remote patch version: {self.patch_version}, Local patch version: {self.local_version}")
 
 		# Guard: if the remote patch server returned no version (0), bail out
 		# instead of falling through to logic that would later display a bogus
 		# "v-1" or claim "up to date" against missing data.
 		if self.patch_version <= 0:
-			self.warning("Could not fetch remote patch version for domain {}".format(domain))
+			self.warning(f"Could not fetch remote patch version for domain {domain}")
 			self.setupE("#-version", "style.color", "'red'")
 			self.setE("#-version", "v? ({})".format(domain))
 			self.main.setState("waiting")
@@ -485,9 +486,18 @@ class RyzomClientInstaller(KyssModule):
 						patches_to_do.append([filename, [], versions[-1], unpack_to])
 					else:
 						stats = os.stat(destination_file)
-						if version[1] != stats.st_size or version[XML_FILETIME] != stats.st_mtime: # something wrong with this file (size, mtime or both)
+						bad_size_or_time = version[1] != stats.st_size or version[XML_FILETIME] != stats.st_mtime # something wrong with this file (size, mtime or both)
+						
+						bad_sha1 = False
+						if force:
 							with open(d(destination, "data" , filename), "rb") as f:
 								local_sha1 = hashlib.sha1(f.read()).hexdigest()
+							bad_sha1 = remote_sha1 != local_sha1
+						
+						if bad_size_or_time or  bad_sha1:
+							if not bad_sha1:
+								with open(d(destination, "data" , filename), "rb") as f:
+									local_sha1 = hashlib.sha1(f.read()).hexdigest()
 							have_version = None
 							
 							if remote_sha1 == local_sha1: # in this case, mtime are different but it's the same file. So, we update the mtime

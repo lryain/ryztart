@@ -1,0 +1,40 @@
+{{#not_installed?}}
+<div id="ryzom_forgery_launcher-intro" class="module-box">
+	<img width="24px" src="data/icons/forgery.svg" /> <strong>{{>forgery_title}}</strong><br /><br />
+	{{>forgery_description}}<br />
+	<br />
+
+	<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+		<a href="#" id="ryzom_forgery_launcher-install-button"
+			onclick="pywebview.api.run('ryzom_forgery_launcher', 'Install'); return false"
+			class="imgbutton-blue">{{>install}}</a>
+	</div>
+
+	<br />
+	<span id="ryzom_forgery_launcher-install-status" class="message" style="display: none"></span>
+</div>
+{{/not_installed?}}
+
+{{#broken?}}
+<div id="ryzom_forgery_launcher-broken" class="module-box">
+	<img width="24px" src="data/icons/forgery.svg" /> <strong>{{>forgery_title}}</strong><br /><br />
+	{{>forgery_broken}}
+</div>
+{{/broken?}}
+
+{{#installed?}}
+<div id="ryzom_forgery_launcher-apps" class="module-box">
+	<img width="24px" src="data/icons/forgery.svg" /> <strong>{{>forgery_title}}</strong>&nbsp;&nbsp;<span id="ryzom_forgery_launcher-message" style="color: orange; font-weight: bold"></span><br/><br />
+
+	<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch">
+		{{#apps}}
+		<a href="#"
+			title="{{description}}"
+			onclick="pywebview.api.run('ryzom_forgery_launcher', 'LaunchApp', '{{id}}'); return false"
+			class="imgbutton-blue" style="text-align: center; line-height: 1.3">
+			{{name}}<br /><span style="font-size: 0.8em">{{subtitle}}</span>
+		</a>
+		{{/apps}}
+	</div>
+</div>
+{{/installed?}}

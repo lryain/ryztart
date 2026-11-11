@@ -106,6 +106,9 @@ class RyzomConfigIni(KyssModule):
 
 	def getUserInfos(self):
 		return self.userInfos
+	
+	def resetUserinfos(self):
+		self.userInfos = {"name": "", "result": "ko", "message": "no auth"}
 
 	def addDefaultProfile(self, pi, name, shard):
 		'''Creating a DEFAULT PROFILE in INI and disk.
@@ -1130,7 +1133,7 @@ class RyzomConfigIni(KyssModule):
 		'''
 		# If NOT external, checking if ticked - if is, disabling in INI, else enabling - then saving and reloading VIEW.
 		if not external:
-			disable = self.getE(f"#-shortcut-{shortcut_id}")["src"].split("/")[-1] == "tick_on.png"
+			disable = self.getE(f"#-shortcut-{shortcut_id}", "src").split("/")[-1] == "tick_on.png"
 		else:
 			disable = self.config.get(shortcut_id, self.keys["disabled"]) == "1"
 

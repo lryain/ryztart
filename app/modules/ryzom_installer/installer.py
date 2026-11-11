@@ -5,13 +5,17 @@ import json
 import stat
 import lzma
 import time
+import uuid
+import glob
 import psutil
 import shutil
 import locale
-import appdirs
+import random
 import urllib
+import appdirs
 import hashlib
 import zipfile
+import requests
 import platform
 import humanize
 import xmltodict
@@ -224,7 +228,6 @@ class RyzomInstaller(KyssModule):
 		if selected_profile_folder != -1:
 			self.showE("#-userfolder-button")
 
-
 		self.call_SelectShard(selected_shard)
 
 
@@ -274,7 +277,6 @@ class RyzomInstaller(KyssModule):
 			self.authWindow = KyssModule.webview.create_window("Ryzom "+self._("login"),  width=520, height=440, icon="data/icon", url=auth_url)
 		except:
 			self.authWindow = KyssModule.webview.create_window("Ryzom "+self._("login"),  width=520, height=440,  url=auth_url)
-
 		try:
 			self.authWindow.events.closed += self.onCloseAuthWindow
 			self.authWindow.events.loaded += self.onLoadedAuthWindow
@@ -282,6 +284,60 @@ class RyzomInstaller(KyssModule):
 			self.authWindow.closed += self.onCloseAuthWindow
 			self.authWindow.loaded += self.onLoadedAuthWindow
 
+
+	def installThemedIcon(self, source_icon, icon_name):
+		# Some taskbars (e.g. paynels on Wayfire) resolve a window's icon by
+		# looking up an icon literally named after its app_id/WM_CLASS in the
+		# icon theme, ignoring .desktop files' StartupWMClass entirely -- so
+		# the icon needs installing under that exact (lowercase) name too.
+		data_home = os.environ.get("XDG_DATA_HOME", d(p.expanduser("~"), ".local", "share"))
+		icon_path = d(data_home, "icons", "hicolor", "256x256", "apps", icon_name+".png")
+		try:
+			if p.isfile(source_icon) and (not p.isfile(icon_path) or p.getmtime(source_icon) > p.getmtime(icon_path)):
+				os.makedirs(p.dirname(icon_path), exist_ok=True)
+				shutil.copy(source_icon, icon_path)
+		except Exception as e:
+			self.error("Cant install themed icon '{}': {}".format(icon_name, e))
+		return icon_path
+
+	def installClientDesktopEntry(self, client_icon):
+		# The client sets its own window icon, but task bars take the icon from
+		# the .desktop file matching the window class (NeL) and fall back to the
+		# process that started the client, so without an entry of its own the
+		# client shows up with the icon of the launcher interpreter.
+		data_home = os.environ.get("XDG_DATA_HOME", d(p.expanduser("~"), ".local", "share"))
+		icon_path = self.installThemedIcon(client_icon, "ryzom_client")
+		self.installThemedIcon(client_icon, "nel")
+		entry_path = d(data_home, "applications", "ryzom_client.desktop")
+		entry = """[Desktop Entry]
+Type=Application
+Name=Ryzom
+Comment=Ryzom
+Exec={}
+Icon={}
+StartupWMClass=nel
+Categories=Game;
+Terminal=false
+""".format(p.abspath(d(os.getcwd(), "..", "ryztart")), icon_path)
+
+		try:
+			if p.isfile(icon_path):
+				current = ""
+				if p.isfile(entry_path):
+					with open(entry_path) as f:
+						current = f.read()
+				if current != entry:
+					os.makedirs(p.dirname(entry_path), exist_ok=True)
+					with open(entry_path, "w") as f:
+						f.write(entry)
+		except Exception as e:
+			self.error("Cant install client desktop entry: {}".format(e))
+
+	def installLauncherIcon(self):
+		if getattr(self, "_launcher_icon_installed", False) or platform.system() != "Linux":
+			return
+		self._launcher_icon_installed = True
+		self.installThemedIcon(d(os.getcwd(), "data", "icon.png"), "ryztart")
 
 	def call_Play(self):
 		cfg_ini = self.getModule("ryzom_config_ini")
@@ -342,18 +398,35 @@ class RyzomInstaller(KyssModule):
 			client_args[0] = d(ryzom_path, client_args[0])
 			st = os.stat(ryzom_path+"/"+client_name)
 			os.chmod(ryzom_path+"/"+client_name, st.st_mode | stat.S_IEXEC)
+			minidump_path = ryzom_path+"/minidump-stackwalk"
+			if os.path.exists(minidump_path):
+				os.chmod(minidump_path, st.st_mode | stat.S_IEXEC)
 			shell = False
 		elif platform.system() == "Darwin":
 			st = os.stat(ryzom_path+"/"+client_name)
 			os.chmod(ryzom_path+"/"+client_name, st.st_mode | stat.S_IEXEC)
 			shell = False
 
+		logs_dir = d(cfg_ini.getLocationUser(), folder, "logs")
+		logs_path = d(logs_dir, dt.datetime.now().strftime("%Y%m%d_%H%M%S_%f")[:-3]+ "_" + str(random.randint(100000, 999999)))
+		if not p.isdir(logs_path):
+			os.makedirs(logs_path)
+
 		client_args.append("--nopatch")
 		client_args.append("1")
+		
+		client_args.append("--logsdir")
+		client_args.append(logs_path)
+
+		self.cleanup_old_logs(logs_dir)
+
 
 		# Check if require EULA and move it to profile folder
 		if p.isfile(d(ryzom_path, "show_eula")):
 			shutil.move(d(ryzom_path, "show_eula"), d(self.ryzom_roaming_path, folder, "show_eula"))
+
+		if platform.system() == "Linux":
+			self.installClientDesktopEntry(d(ryzom_path, client_name+".png"))
 
 		self.log("Run in {}: {}".format(ryzom_path, " ".join(client_args)))
 
@@ -361,10 +434,188 @@ class RyzomInstaller(KyssModule):
 
 		proc = subprocess.run(client_args, cwd=ryzom_path, shell=shell, capture_output=True, env=getClientEnv())
 		if proc.returncode != 0:
-			self.setE("popup-content", self.getTemplateV2("error_running_ryzom", {"error": proc.stderr.decode(errors="replace")}))
+			proc = None
+			if platform.system() == "Linux":
+				minidump = "minidump-stackwalk"
+			elif platform.system() == "Windows":
+				minidump = "minidump-stackwalk.exe"
+			else:
+				minidump = ""
+			self.html_crash_dump = ""
+			self.md_crash_dump = ""
+			self.dmp_file = ""
+			self.logs_path = logs_path
+			if minidump:
+				with open(d(ryzom_path, "ryzom_client_sym.id")) as ryzom_client_sym_id:
+					sym_id = ryzom_client_sym_id.read().strip()
+				sym_path = d(logs_path, "symbols", client_name.replace(".exe", ".pdb"), sym_id)
+				os.makedirs(sym_path)
+				sym_name = p.splitext(client_name)[0]+".sym"
+				shutil.copyfile(d(ryzom_path, "ryzom_client.sym"), d(sym_path, sym_name))
+				dmp_files = glob.glob(d(logs_path, '*.dmp'))
+				for dmp_file in dmp_files:
+					json_dump = subprocess.run([d(ryzom_path, minidump), dmp_file, "symbols/", "--json"], cwd=logs_path, shell=shell, capture_output=True)
+					if json_dump.returncode == 0:
+						json_dump = json.loads(json_dump.stdout)
+						self.html_crash_dump, self.md_crash_dump = self.pretty_dump(json_dump)
+						self.dmp_file = dmp_file
+			
+			self.client_args = " ".join(client_args)
+			info = self._("crash_report").replace("\n", "<br />")
+			self.setE("popup", self.getTemplateV2("error_running_ryzom", {"error": self.html_crash_dump ,"crash_report": info}))
 			self.showE("popup")
 
 		self.updateClientsRunning()
+
+	def pretty_dump(self, dump):
+		client_log_path = d(self.logs_path, "client.log")
+		client_infos = []
+		if p.isfile(client_log_path):
+			with open(client_log_path, "r", errors="ignore") as f_client:
+				lines = f_client.readlines()
+				for line in lines[3:7]:
+					sline = line.split("initLog : ")
+					if len(sline) == 2:
+						client_infos.append(sline[1].split(": ", 1))
+
+		crash_info = dump.get("crash_info") or {}
+		crashing_thread_idx = crash_info.get("crashing_thread", 0)
+		threads = dump.get("threads") or []
+		lsb = dump.get("lsb_release") or {}
+
+		def render_frames(frames, is_crashed):
+			html_rows = []
+			md_rows = []
+			odd = "odd"
+			for f in frames:
+				file = f.get("file")
+				function = f.get("function")
+				line = f.get("line")
+
+				if file is None and function is None:
+					continue
+				if is_crashed:
+					color_class = "source" if file else "info"
+				else:
+					if file is None:
+						continue
+					color_class = "source"
+
+				frame_num = f.get("frame", "")
+				func_str = function or ""
+				file_str_raw = f"{file} : {line}" if file and line else (file or "")
+				file_str_raw = file_str_raw.replace("/home/nevrax/repos/", "")
+
+				# HTML file str
+				file_str_html = file_str_raw.replace(" : ", "&nbsp;:&nbsp;")
+				if file_str_html[:10] == "ryzom-core":
+					parts = file_str_raw[11:].split(" : ")
+					url = f"https://gitlab.com/ryzom/ryzom-core/-/blob/main/atys-live/{parts[0]}?ref_type=heads#L{parts[1]}"
+					file_str_html = f'<a target="_blank" href="{url}">{file_str_html}</a>'
+
+				# Markdown file str
+				if file_str_raw[:10] == "ryzom-core":
+					parts = file_str_raw[11:].split(" : ")
+					url = f"https://gitlab.com/ryzom/ryzom-core/-/blob/main/atys-live/{parts[0]}?ref_type=heads#L{parts[1]}"
+					file_str_md = f"[{file_str_raw}]({url})"
+				else:
+					file_str_md = file_str_raw
+
+				odd = "even" if odd == "odd" else "odd"
+				html_rows.append(f'<tr class="{color_class} {odd}"><td>{frame_num}</td><td>{func_str}</td><td class="file">{file_str_html}</td></tr>')
+				md_rows.append(f"| {frame_num} | {func_str} | {file_str_md} |")
+
+			return "\n".join(html_rows), "\n".join(md_rows)
+
+		thread_sections_html = []
+		thread_sections_md = []
+
+		for i, thread in enumerate(threads):
+			frames = thread.get("frames", [])
+			is_crashed = (i == crashing_thread_idx)
+			html_rows, md_rows = render_frames(frames, is_crashed)
+			if not html_rows:
+				continue
+			label = f"Thread {i} (crashed)" if is_crashed else f"Thread {i}"
+
+			thread_sections_html.append(f"""
+			<h2>{label}</h2>
+			<table>
+				<thead><tr><th>#</th><th>Function</th><th>Source</th></tr></thead>
+				<tbody>{html_rows}</tbody>
+			</table>
+			""")
+
+			thread_sections_md.append(f"## {label}\n| # | Function | Source |\n|---|----------|--------|\n{md_rows}\n")
+
+		client_html = ""
+		client_md = ""
+		for ci in client_infos:
+			client_html += f"<span><b>{ci[0]}:</b>&nbsp;{ci[1]}</span>\n"
+			client_md += f"**{ci[0]}:** {ci[1]}"
+		
+		meta_html = f"""
+		<div class="meta">
+			{client_html}
+			<span><b>Distro:&nbsp;</b> {lsb.get('description', '')}</span>
+			<span><b>Crash:</b>&nbsp;{crash_info.get('type', '')}</span>
+			<span><b>Address:</b>&nbsp;{crash_info.get('address', '')}</span>
+		</div>"""
+
+		meta_md = (
+			f"{client_md}\n"
+			f"**Distro:** {lsb.get('description', '')}\n"
+			f"**Crash:** {crash_info.get('type', '')}\n"
+			f"**Address:** {crash_info.get('address', '')}\n"
+		)
+
+		html = meta_html + "".join(thread_sections_html)
+		md = meta_md + "\n" + "\n".join(thread_sections_md)
+
+		return html, md
+
+	def cleanup_old_logs(self, logs_dir, max_age_days=7):
+		cutoff = dt.datetime.now() - dt.timedelta(days=max_age_days)
+		for entry in os.listdir(logs_dir):
+			entry_path = d(logs_dir, entry)
+			if p.isdir(entry_path):
+				try:
+					dir_date = dt.datetime.strptime(entry[:15], "%Y%m%d_%H%M%S")
+					if dir_date < cutoff:
+						shutil.rmtree(entry_path)
+				except ValueError:
+					pass
+
+	def call_sendReport(self):
+		message = self.getE("user-report", "value")
+		report = self.md_crash_dump
+		client_log_path = d(self.logs_path, "client.log")
+		url = "https://me.ryzom.com/support/ticket/sendReport"
+		headers = {
+			"User-Agent": "Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/46.0.2490.80 Safari/537.36",
+		}
+		with open(self.dmp_file, "rb") as f_dmp:
+			files = {"minidump": ("minidump.dmp", f_dmp.read())}
+		if p.isfile(d(self.logs_path, "crash.log")):
+			with open(d(self.logs_path, "crash.log"), "rb") as f_crash:
+				files["crashlog"] = ("crash.log", f_crash.read())
+		if message:
+			# The player consented to sending more (writing a message before
+			# hitting send), so the full client.log goes along as an
+			# attachment.
+			if p.isfile(client_log_path):
+				with open(client_log_path, "rb") as f_client:
+					files["clientlog"] = ("client.log", f_client.read())
+		form_data = {
+			"uuid": self.dmp_file.split("/")[-1].split(".")[0],
+			"message": message,
+			"report": report,
+			"args": self.client_args,
+			"shard": self.selected_shard,
+		}
+		response = requests.post(url, files=files, data=form_data, headers=headers)
+		self.call_ClosePopup()
+
 
 	def checkShardStatus(self, status):
 		shard_status = status
@@ -382,7 +633,7 @@ class RyzomInstaller(KyssModule):
 			self.setE("#-button", self._("please_wait"))
 			self.setE("#-infos", "<a style='color: orange' href='https://app.ryzom.com/app_arcc/get_services_status.php?shard="+self.selected_shard+"&lang="+KyssModule.lang+"' target='_blank'>"+shard_status[1]+" "+self.selected_shard+" "+shard_status[2]+"</a> - "+self._(shard_status[0]))
 			if not self.checkThread or not self.checkThread.is_alive():
-				self.checkThread = Thread(target=self.checkShardStatus, args=(shard_status[0],))
+				self.checkThread = Thread(target=self.checkShardStatus, args=(shard_status[0],), daemon=True)
 				self.checkThread.start()
 		else:
 			self.running_clients = self.getRunningClients()
@@ -442,25 +693,22 @@ class RyzomInstaller(KyssModule):
 		subprocess.run(client_args, cwd=ryzom_path, shell=shell, env=getClientEnv())
 
 	def onCloseAuthWindow(self):
-		rci = self.getModule("ryzom_config_ini")
-		rci._init()
-		self.setup()
+		pass
 
 	def onLoadedLogoutWindow(self):
 		try:
 			self.logoutWindow.destroy()
 		except:
 			pass
+		self.setConfig("me", "uid", "")
+		self.setConfig("me", "token", "")
 		rci = self.getModule("ryzom_config_ini")
-		rci._init()
+		rci.resetUserinfos()
 		self.setup()
 
 	def onLoadedAuthWindow(self):
 		while self.authWindow:
-			try:
-				url = self.authWindow.get_current_url()
-			except KeyError:
-				return
+			url = self.authWindow.get_current_url()
 
 			if not url:
 				return
@@ -474,10 +722,7 @@ class RyzomInstaller(KyssModule):
 					pass
 				self.setup()
 			elif url[:38] == "https://me.ryzom.com/api/oauth/success":
-				try:
-					token = self.authWindow.get_current_url().split("=")[1]
-				except KeyError:
-					return
+				token = url.split("=")[1]
 
 				hostname =  urllib.parse.quote_plus(platform.node())
 				userInfos = self.downloadFile(f"https://me.ryzom.com/api/oauth/user?access_token={token}&hostname={hostname}")
@@ -495,6 +740,7 @@ class RyzomInstaller(KyssModule):
 					self.authWindow.destroy()
 				except:
 					pass
+				self.setup()
 			else:
 				time.sleep(1)
 
@@ -512,15 +758,11 @@ class RyzomInstaller(KyssModule):
 
 	def setup(self):
 		self.log("Setup Ryzom Installer")
+		self.installLauncherIcon()
 		try:
 			humanize.i18n.activate(locale.getdefaultlocale()[0])
 		except:
 			pass
-
-		if platform.system() == "Darwin":
-			# Check if codesign is available for next patch of ryztart
-			result = subprocess.run(["xcode-select", "-p"], capture_output=True)
-			self.http.request("GET", "https://me.ryzom.com/api/default/setMacosXcode?status=" + ("ok" if result.returncode == 0 else "ko"))
 
 		token = self.getConfig("me", "token")
 		self.userInfos = {"name": "", "result": "ko", "message": "bad json"}
@@ -532,7 +774,6 @@ class RyzomInstaller(KyssModule):
 			if self.first_login:
 				self.first_login = False
 				self.call_LogIn()
-				return
 		else:
 			self.first_login = False
 
@@ -545,8 +786,8 @@ class RyzomInstaller(KyssModule):
 			self.warning(f"{self.running_clients = }")
 			self.warning("{} client(s) are running. Bypassing...".format(len(self.running_clients)))
 			return
-		elif self.state == "running":
-			self.setState("waiting")
+		#elif self.state == "running":
+		#	self.setState("waiting")
 
 
 		rci.config.refresh()

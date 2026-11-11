@@ -1,6 +1,7 @@
 __pycache__/
 .cache/
-/env/
+.env/
+.venv/
 /build/
 /dist/
 cache/
@@ -25,3 +26,9 @@ kyss/
 kyss.cfg
 
 ryztart.py
+
+.claude/
+.todo/
+.agentcom/
+
+.venv/bin/
