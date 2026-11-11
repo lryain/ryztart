@@ -1,5 +1,16 @@
 # Ryztart
 
+## 2026-11-11 — Move Ryztart updates to git.ryzom.com (Forgejo)
+
+`setup.cfg` now points `setup_cfg` and `download_zip` straight at the Forgejo
+repository (`raw/branch/main/setup.cfg` and `archive/main.zip`) instead of going
+through the `kyss.ryzom.com/ryztart/...` redirects to GitLab, and `url` points at the
+Forgejo repository. Version bumped to 3.64: `kysstarter.py` only follows a new
+`setup_cfg` when the remote version is higher, then writes that remote `setup.cfg`
+locally, so players still reading the old GitLab `3.0` branch get the new URLs on their
+next start. `kyss_wheel` is unchanged (`kyss` stays on GitLab for now). The Forgejo `main`
+must hold this commit and answer on those URLs before it is pushed to GitLab `3.0`.
+
 ## 2026-08-26 — Guard against two concurrent Forgery installs racing each other
 
 `setup()` starts a fresh `_checkUpdate()` thread (which can call `_install()`) every
