@@ -1,3 +1,16 @@
+## 2026-11-11 — Offer the Ryztart 3.0 installer to players on stable
+
+On startup, the News module (`ryzom_news`) downloads the installer matching the OS
+(`ryztart_installer_64.exe`, `ryztart_installer_64.tgz` or `ryztart_installer_osx.pkg`
+from `download.ryzom.com/new_ryztart/`) into a temp folder and checks its sha256.
+Once it is ready, a full-screen black page shows "Ryztart needs an update" (en, fr,
+de, es, ru) with an install button. A failed download or a bad hash shows nothing and
+Ryztart keeps running. The button replaces the Ryztart process by the installer:
+`os.startfile` then `os._exit` on Windows (the NSIS stub only does `Exec`, it does not
+wait), `os.execve` of `package.bin` on Linux with `LD_LIBRARY_PATH`/`APPIMAGE`/`APPDIR`
+removed from the environment, `os.execvp("open", ...)` on macOS. Version bumped to 2.984
+so that `updateApp` delivers the new module.
+
 ## 2026-08-19 — Fix crash in pretty_dump() on null fields in minidump JSON
 
 `RyzomInstaller.pretty_dump()` (called from `call_Play()` when the ryzom
