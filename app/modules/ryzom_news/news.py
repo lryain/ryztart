@@ -110,9 +110,16 @@ class RyzomNews(KyssModule):
 			os._exit(0)
 		elif system == "Linux":
 			dest = self._extract(path)
-			binary = os.path.join(dest, "package.bin")
+			# package.bin is inside the archive's folder (ryztart_installer/package.bin)
+			binary = None
+			for root, dirs, files in os.walk(dest):
+				if "package.bin" in files:
+					binary = os.path.join(root, "package.bin")
+					break
+			if not binary:
+				raise Exception("package.bin not found in {}".format(dest))
 			os.chmod(binary, 0o755)
-			os.chdir(dest)
+			os.chdir(os.path.dirname(binary))
 			# The launcher env points to the bundled python libs, not for the installer
 			env = {k: v for k, v in os.environ.items() if k not in ("LD_LIBRARY_PATH", "APPIMAGE", "APPDIR")}
 			os.execve(binary, [binary], env)

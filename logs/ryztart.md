@@ -1,3 +1,7 @@
+## 2026-11-12 — Fix the Linux installer launch from the News module
+
+On Linux, `call_Install` looked for `package.bin` at the root of the extracted archive, but `ryztart_installer_64.tgz` holds it inside a folder (`ryztart_installer/package.bin`), so the button raised `FileNotFoundError`. The code now searches the extracted folder for `package.bin` (`os.walk`), runs it from its own folder, and raises a clear error if it is missing. Version 2.985.
+
 ## 2026-11-11 — Offer the Ryztart 3.0 installer to players on stable
 
 On startup, the News module (`ryzom_news`) downloads the installer matching the OS
