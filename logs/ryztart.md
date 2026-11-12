@@ -1,3 +1,7 @@
+## 2026-11-12 — Keep the old launcher environment out of the Linux installer
+
+Launching the new installer from the News module passed it the old launcher's environment. Besides `LD_LIBRARY_PATH`, `APPIMAGE` and `APPDIR`, the bundled python's launcher sets variables pointing into `<install>/python` (e.g. the certificates file), and the installer replaces that folder: `curl` then failed with `error adding trust anchors from file: .../python/opt/_internal/certs.pem` and the pre-warm of the app files and of kyss failed. `_installerEnv()` now drops every variable whose value points into `APPDIR` (and filters those entries out of path lists such as `PATH`). The update page text now says an update is required and that Ryztart may have to be started manually after the installation (en, fr, de, es, ru). Version 2.986.
+
 ## 2026-11-12 — Fix the Linux installer launch from the News module
 
 On Linux, `call_Install` looked for `package.bin` at the root of the extracted archive, but `ryztart_installer_64.tgz` holds it inside a folder (`ryztart_installer/package.bin`), so the button raised `FileNotFoundError`. The code now searches the extracted folder for `package.bin` (`os.walk`), runs it from its own folder, and raises a clear error if it is missing. Version 2.985.

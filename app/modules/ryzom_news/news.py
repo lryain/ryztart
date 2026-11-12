@@ -23,11 +23,11 @@ INSTALLERS = {
 
 # lang -> (message, button)
 UPDATE_TEXTS = {
-	"en": ("Ryztart needs an update.", "INSTALL THE NEW VERSION"),
-	"fr": ("Ryztart a besoin d'une mise à jour.", "INSTALLER LA NOUVELLE VERSION"),
-	"de": ("Ryztart benötigt ein Update.", "NEUE VERSION INSTALLIEREN"),
-	"es": ("Ryztart necesita una actualización.", "INSTALAR LA NUEVA VERSIÓN"),
-	"ru": ("Ryztart требуется обновление.", "УСТАНОВИТЬ НОВУЮ ВЕРСИЮ"),
+	"en": ("An update is required.", "INSTALL THE NEW VERSION", "After the installation, you may have to start Ryztart manually."),
+	"fr": ("Une mise à jour est nécessaire.", "INSTALLER LA NOUVELLE VERSION", "Après l'installation, il sera peut-être nécessaire de lancer Ryztart à la main."),
+	"de": ("Ein Update ist erforderlich.", "NEUE VERSION INSTALLIEREN", "Nach der Installation musst du Ryztart eventuell manuell starten."),
+	"es": ("Es necesaria una actualización.", "INSTALAR LA NUEVA VERSIÓN", "Después de la instalación, puede que tengas que iniciar Ryztart manualmente."),
+	"ru": ("Требуется обновление.", "УСТАНОВИТЬ НОВУЮ ВЕРСИЮ", "После установки, возможно, потребуется запустить Ryztart вручную."),
 }
 
 class RyzomNews(KyssModule):
@@ -57,10 +57,11 @@ class RyzomNews(KyssModule):
 		if not path:
 			return
 		self.installer_path = path
-		message, button = UPDATE_TEXTS.get((KyssModule.lang or "en")[:2].lower(), UPDATE_TEXTS["en"])
+		message, button, note = UPDATE_TEXTS.get((KyssModule.lang or "en")[:2].lower(), UPDATE_TEXTS["en"])
 		html = ("<div style='position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 9999; background: #000; color: #fff; "
 			"display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; font-size: 24px;'>"
 			"<div>"+self.esc(message)+"</div>"
+			"<div style='font-size: 16px; color: #aaa; max-width: 600px; text-align: center;'>"+self.esc(note)+"</div>"
 			"<a href='#' onclick=\"pywebview.api.run('ryzom_news', 'Install'); return false\" "
 			"style='color: #fff; border: 2px solid #fff; padding: 10px 20px; text-decoration: none;'>"+self.esc(button)+"</a></div>")
 		self.setZone("main", html)
@@ -99,6 +100,22 @@ class RyzomNews(KyssModule):
 			tar.extractall(dest)
 		return dest
 
+	def _installerEnv(self):
+		# The launcher env points to the bundled python (APPDIR): libs, certificates...
+		# The installer replaces that folder, so nothing of it must leak into the installer.
+		appdir = os.environ.get("APPDIR", "")
+		env = {}
+		for k, v in os.environ.items():
+			if k in ("LD_LIBRARY_PATH", "APPIMAGE", "APPDIR"):
+				continue
+			if appdir and appdir in v:
+				if os.pathsep in v:
+					v = os.pathsep.join(x for x in v.split(os.pathsep) if appdir not in x)
+				else:
+					continue
+			env[k] = v
+		return env
+
 	def call_Install(self):
 		path = self.installer_path
 		if not path:
@@ -120,8 +137,6 @@ class RyzomNews(KyssModule):
 				raise Exception("package.bin not found in {}".format(dest))
 			os.chmod(binary, 0o755)
 			os.chdir(os.path.dirname(binary))
-			# The launcher env points to the bundled python libs, not for the installer
-			env = {k: v for k, v in os.environ.items() if k not in ("LD_LIBRARY_PATH", "APPIMAGE", "APPDIR")}
-			os.execve(binary, [binary], env)
+			os.execve(binary, [binary], self._installerEnv())
 		else:
 			os.execvp("open", ["open", path])
